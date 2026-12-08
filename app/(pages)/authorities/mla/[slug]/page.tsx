@@ -154,7 +154,7 @@ export default async function MlaProfilePage({ params }: { params: Promise<{ slu
             <div className="bg-green-600 p-6 rounded-3xl shadow-xl text-white flex flex-col justify-between">
               <div className="w-10 h-10 bg-white/20 rounded-xl flex items-center justify-center mb-4"><Zap size={20} /></div>
               <div>
-                <div className="text-3xl font-bold tracking-tight mb-0.5">{avgResolutionDays != null ? `${avgResolutionDays.toFixed(1)}d` : "—"}</div>
+                <div className="text-3xl font-bold tracking-tight mb-0.5">{avgResolutionDays != null ? `${avgResolutionDays.toFixed(1)}d` : "-"}</div>
                 <p className="text-[9px] font-bold text-white/60 uppercase tracking-widest">Avg Resolution Time</p>
               </div>
             </div>

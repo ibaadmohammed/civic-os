@@ -435,7 +435,7 @@ export default function Home() {
                 lineHeight: 1.75, maxWidth: 620, margin: "0 auto 40px",
               }}>
               Report urban issues, track resolutions in real time, and hold your
-              MLAs publicly accountable — all on a live civic intelligence map of Hyderabad.
+              MLAs publicly accountable - all on a live civic intelligence map of Hyderabad.
             </motion.p>
 
             <motion.div
@@ -443,7 +443,7 @@ export default function Home() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, delay: 0.38 }}
               style={{ display: "flex", gap: 14, justifyContent: "center", flexWrap: "wrap", marginBottom: 60 }}>
-              <Link href="/reports/new" className="btn-primary">
+              <Link href="/upload" className="btn-primary">
                 Report an Issue <ChevronRight size={16} />
               </Link>
               <Link href="/feed" className="btn-secondary">

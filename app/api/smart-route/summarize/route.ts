@@ -18,7 +18,7 @@ export async function POST(req: Request) {
     
     const fallback =
       flaggedComplaints.length === 0
-        ? `Your route from ${source} to ${destination} (${distKm} km, ~${durationMin} min) looks clear — no open civic issues found along the way. Have a safe journey!`
+        ? `Your route from ${source} to ${destination} (${distKm} km, ~${durationMin} min) looks clear - no open civic issues found along the way. Have a safe journey!`
         : `Your route from ${source} to ${destination} (${distKm} km, ~${durationMin} min) passes near ${flaggedComplaints.length} open civic issue(s). Review the flagged locations on the map before travelling.`;
 
     const apiKey = process.env.GEMINI_API_KEY;

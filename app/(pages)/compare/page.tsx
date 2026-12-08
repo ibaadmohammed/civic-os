@@ -63,7 +63,7 @@ export default async function ComparePage({
       <div className="p-4 lg:p-8 max-w-full overflow-x-hidden">
         <div className="mb-6 lg:mb-8">
           <h1 className="text-2xl lg:text-3xl font-bold text-gray-900 tracking-tight mb-1.5">Ward Comparison</h1>
-          <p className="text-gray-500 text-sm font-medium">Compare two wards side by side — civic performance, resolution rates, and live issue maps.</p>
+          <p className="text-gray-500 text-sm font-medium">Compare two wards side by side - civic performance, resolution rates, and live issue maps.</p>
         </div>
 
         <form action="/compare" method="get" className="bg-white border border-gray-100 rounded-3xl p-4 lg:p-6 shadow-xl mb-8 lg:mb-10">
@@ -116,15 +116,15 @@ export default async function ComparePage({
                   <div className="relative z-10">
                     <p className="text-[9px] font-bold text-white/60 uppercase tracking-[0.2em] mb-1.5">Ward {side}</p>
                     <h2 className="text-xl font-bold text-white tracking-tight mb-1.5">{area}</h2>
-                    <p className="text-xs text-white/60 font-medium">MLA: <span className="text-white font-bold">{mlaData?.mla_name ?? "—"}</span></p>
+                    <p className="text-xs text-white/60 font-medium">MLA: <span className="text-white font-bold">{mlaData?.mla_name ?? "-"}</span></p>
                   </div>
                 </div>
                 <div className="p-4 lg:p-6">
                   <div className="grid grid-cols-3 gap-2 lg:gap-3 mb-6">
                     {[
                       { label: "Total Issues", value: mla?.totalIssues ?? 0, icon: AlertTriangle },
-                      { label: "Resolved %", value: mla ? `${mla.resolutionRate.toFixed(0)}%` : "—", icon: CheckCircle2 },
-                      { label: "Avg Days", value: mla?.avgResolutionDays != null ? `${mla.avgResolutionDays.toFixed(1)}d` : "—", icon: Clock },
+                      { label: "Resolved %", value: mla ? `${mla.resolutionRate.toFixed(0)}%` : "-", icon: CheckCircle2 },
+                      { label: "Avg Days", value: mla?.avgResolutionDays != null ? `${mla.avgResolutionDays.toFixed(1)}d` : "-", icon: Clock },
                     ].map(({ label, value, icon: Icon }) => (
                       <div key={label} className={`p-3 lg:p-4 rounded-xl border ${accent} text-center`}>
                         <Icon size={14} className="mx-auto mb-1 lg:mb-1.5 opacity-60" />

@@ -27,7 +27,7 @@ function buildMessage(report: ReportForWhatsApp): string {
   const baseUrl = getAppBaseUrl();
 
   return [
-    `CIVICOS Alert — ${report.areaName}`,
+    `CIVICOS Alert - ${report.areaName}`,
     "",
     `New civic issue reported:`,
     `"${report.title}"`,

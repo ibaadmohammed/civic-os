@@ -107,7 +107,7 @@ export function AssistantSidebar({ isOpen, onClose }: { isOpen: boolean; onClose
                   </div>
                   <h3 className="text-lg font-bold mb-2 tracking-tight">Intelligence Hub</h3>
                   <p className="text-white/70 text-[11px] leading-relaxed mb-6 font-medium">
-                    Ask questions about Hyderabad&apos;s live civic data — issue counts, MLA rankings, ward performance, and category trends.
+                    Ask questions about Hyderabad&apos;s live civic data - issue counts, MLA rankings, ward performance, and category trends.
                   </p>
                   <div className="space-y-2">
                     {[

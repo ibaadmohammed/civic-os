@@ -53,6 +53,6 @@ export async function POST(req: Request) {
       destCoords: dstCoords,
     });
   } catch {
-    return NextResponse.json({ error: "Routing failed — please try again" }, { status: 500 });
+    return NextResponse.json({ error: "Routing failed - please try again" }, { status: 500 });
   }
 }

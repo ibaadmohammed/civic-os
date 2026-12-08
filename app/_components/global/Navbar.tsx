@@ -65,7 +65,7 @@ export default function Navbar({ user }: NavbarProps) {
           </Link>
 
           <Link
-            href="/report-issue"
+            href="/upload"
             className="flex items-center justify-center gap-2 p-2.5 lg:px-4 lg:py-2 bg-green-600 text-white font-bold rounded-xl shadow-md shadow-green-600/10 hover:scale-105 active:scale-95 transition-all text-xs no-underline"
             aria-label="New Report"
             title="New Report"

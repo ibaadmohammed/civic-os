@@ -22,7 +22,7 @@ export default async function QrPosterPage() {
           Scan to report
         </h1>
         <p className="mt-2 text-sm" style={{ color: "var(--text-muted, #6b7280)" }}>
-          Citizens can scan this QR code to report civic issues instantly — no login required.
+          Citizens can scan this QR code to report civic issues instantly - no login required.
         </p>
       </div>
 

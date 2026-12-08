@@ -164,7 +164,7 @@ export default async function LeaderboardPage({
             {[
               { label: "Total Issues", value: totalReports.toLocaleString(), icon: AlertTriangle, color: "text-amber-500", bg: "bg-amber-50" },
               { label: "Resolution Rate", value: `${resolutionRate.toFixed(1)}%`, icon: TrendingUp, color: "text-green-600", bg: "bg-green-50" },
-              { label: "Avg Fix Time", value: avgDays > 0 ? `${avgDays.toFixed(1)}d` : "—", icon: Clock, color: "text-blue-500", bg: "bg-blue-50" },
+              { label: "Avg Fix Time", value: avgDays > 0 ? `${avgDays.toFixed(1)}d` : "-", icon: Clock, color: "text-blue-500", bg: "bg-blue-50" },
               { label: "Escalated (30+ days)", value: escalatedCount.toLocaleString(), icon: XCircle, color: "text-red-500", bg: "bg-red-50" },
             ].map((stat, i) => (
               <div key={i} className="p-4 lg:p-6 rounded-3xl bg-white border border-gray-100 shadow-lg flex flex-col justify-between group hover:-translate-y-1 transition-transform">
@@ -416,7 +416,7 @@ export default async function LeaderboardPage({
                         </td>
                         <td className="px-6 py-4">
                           <div className="text-xs font-bold text-gray-900">
-                            {mla.avgResolutionDays != null ? `${mla.avgResolutionDays.toFixed(1)}d` : "—"}
+                            {mla.avgResolutionDays != null ? `${mla.avgResolutionDays.toFixed(1)}d` : "-"}
                           </div>
                         </td>
                         <td className="px-6 py-4">

@@ -5,7 +5,7 @@ export const PUBLIC_ROUTES = [
 
 export const PROTECTED_ROUTES = [
   "/dashboard",
-  "/reports/new",
+  "/upload",
   "/notifications",
   "/profile",
 ] as const;

@@ -391,7 +391,7 @@ export default function IssueDetailClient({
                 >
                   <img
                     src={mainSrc}
-                    alt="Before — Citizen's Report"
+                    alt="Before - Citizen's Report"
                     className="w-full h-full object-cover"
                   />
                   <div className="absolute bottom-4 right-4 flex gap-2">
@@ -446,7 +446,7 @@ export default function IssueDetailClient({
               <div className="bg-white border border-green-200 rounded-2xl overflow-hidden shadow-sm">
                 <div className="px-5 py-3 bg-green-50 border-b border-green-100 flex items-center gap-2">
                   <CheckCircle2 size={16} className="text-green-600" />
-                  <span className="text-xs font-bold text-green-700">After — Authority's Fix (Proof of Work)</span>
+                  <span className="text-xs font-bold text-green-700">After - Authority's Fix (Proof of Work)</span>
                 </div>
                 <div 
                   className="aspect-video cursor-pointer"
@@ -476,7 +476,7 @@ export default function IssueDetailClient({
             {isPendingVerification && isReporter && (
               <div className="bg-purple-50 border border-purple-200 rounded-2xl p-6 shadow-sm">
                 <h2 className="text-base font-bold text-purple-900 mb-2">
-                  Your Approval Required — Verify the Fix
+                  Your Approval Required - Verify the Fix
                 </h2>
                 <p className="text-sm text-purple-700 mb-5 leading-relaxed">
                   The authority has marked this issue as resolved and uploaded a fix photo. Is the fix satisfactory?
@@ -633,7 +633,7 @@ export default function IssueDetailClient({
                       value={selectedStatus}
                       onChange={(e) => setSelectedStatus(e.target.value)}
                     >
-                      <option value="">— Select action —</option>
+                      <option value="">- Select action -</option>
                       {availableTransitions.map((opt) => (
                         <option key={opt.value} value={opt.value}>{opt.label}</option>
                       ))}

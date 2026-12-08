@@ -50,7 +50,7 @@ export async function POST(
   const action = verified ? "CITIZEN_VERIFIED" : "CITIZEN_REOPENED";
   const noteText = verified
     ? "Fix confirmed by citizen. Issue closed."
-    : "Reopened by citizen — fix not confirmed. Issue returned to In Progress.";
+    : "Reopened by citizen - fix not confirmed. Issue returned to In Progress.";
 
   const [updatedIssue] = await prisma.$transaction([
     prisma.report.update({

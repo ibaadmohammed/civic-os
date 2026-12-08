@@ -173,7 +173,7 @@ export default async function ProfilePage() {
             {reports.length === 0 && (
               <p className="text-sm" style={{ color: "var(--text-muted)" }}>
                 You haven&apos;t reported any issues yet.{" "}
-                <Link href="/reports/new" style={{ color: "var(--text-green)" }}>
+                <Link href="/upload" style={{ color: "var(--text-green)" }}>
                   Report one now →
                 </Link>
               </p>

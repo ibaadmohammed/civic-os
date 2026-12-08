@@ -205,7 +205,7 @@ export default async function DashboardPage({
     {
       id: 3,
       label: "Avg Resolution",
-      value: avgResolutionDays != null ? `${avgResolutionDays.toFixed(1)}d` : "—",
+      value: avgResolutionDays != null ? `${avgResolutionDays.toFixed(1)}d` : "-",
       icon: Clock,
       color: "bg-amber-500",
       trend: "Days avg",

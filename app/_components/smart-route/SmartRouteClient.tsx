@@ -508,7 +508,7 @@ export default function SmartRouteClient() {
                       <CheckCircle2 size={20} className="text-white" />
                     </div>
                     <div>
-                      <p className="font-bold text-green-900 text-sm mb-1">All Clear — Optimal Route</p>
+                      <p className="font-bold text-green-900 text-sm mb-1">All Clear - Optimal Route</p>
                       <p className="text-green-800 text-xs leading-relaxed font-medium">{result.summary}</p>
                     </div>
                   </div>

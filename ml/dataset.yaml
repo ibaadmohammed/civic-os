@@ -1,0 +1,11 @@
+
+path: ./dataset
+
+train: images/train
+val: images/val
+
+names:
+  0: waterlogging
+  1: road_damage
+  2: drainage
+  3: potholes

@@ -1,13 +1,16 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
+import { signIn } from "next-auth/react";
 import { motion, useInView, animate } from "framer-motion";
 import Link from "next/link";
+import Image from "next/image";
 import {
   MapPin, AlertTriangle, TrendingUp, Users, Shield,
   ChevronRight, Zap, BarChart2, CheckCircle, Flag,
-  Leaf, TreePine, Eye, Star
+  Leaf, TreePine, Eye, Star, X
 } from "lucide-react";
+import QrModal from "@/components/QrModal";
 
 
 const FontLoader = () => (
@@ -257,6 +260,7 @@ const InfiniteCarousel = () => {
   useEffect(() => {
     const track = trackRef.current;
     if (!track) return;
+
     let pos = 0;
     const speed = 0.5;
     const cardWidth = 280;
@@ -281,6 +285,15 @@ const InfiniteCarousel = () => {
   );
 };
 
+
+const GoogleG = () => (
+  <svg width="16" height="16" viewBox="0 0 48 48" style={{ display: "inline", verticalAlign: "middle" }}>
+    <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+    <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+    <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+    <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.18 1.48-4.97 2.31-8.16 2.31-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+  </svg>
+);
 
 const Nav = () => (
   <motion.nav
@@ -307,22 +320,22 @@ const Nav = () => (
         CIVICOS
       </span>
     </div>
-    <div className="landing-nav-links">
-      <Link href="/login" style={{ fontFamily: "Arvo, serif", fontSize: 14, color: "#374151", textDecoration: "none", transition: "color 0.2s" }}>Sign In</Link>
-      <Link href="/signup" style={{ fontFamily: "Arvo, serif", fontSize: 14, color: "#374151", textDecoration: "none", transition: "color 0.2s" }}>Join Platform</Link>
-    </div>
     <div className="landing-nav-mobile-actions">
-      <Link href="/login" style={{ padding: "8px 10px", borderRadius: 8, border: "1.5px solid #e5e7eb", display: "flex", alignItems: "center", textDecoration: "none" }} title="Sign In">
-        <Users size={16} color="#374151" />
-      </Link>
-      <Link href="/signup" className="btn-primary" style={{ padding: "9px 12px", fontSize: 13 }} title="Join Now">
-        <ChevronRight size={16} />
-      </Link>
+      <button
+        onClick={() => signIn("google", { callbackUrl: "/dashboard" })}
+        style={{ padding: "9px 12px", borderRadius: 8, border: "none", background: "#16a34a", display: "flex", alignItems: "center", gap: 6, cursor: "pointer", color: "white", fontFamily: "Arvo, serif", fontWeight: 700, fontSize: 13 }}
+      >
+        Join Now <GoogleG />
+      </button>
     </div>
-    <Link href="/signup" className="btn-primary landing-nav-desktop-cta" style={{ padding: "9px 20px", fontSize: 13 }}>
+    <button
+      onClick={() => signIn("google", { callbackUrl: "/dashboard" })}
+      className="landing-nav-desktop-cta btn-primary"
+      style={{ padding: "9px 20px", fontSize: 13, border: "none", cursor: "pointer", display: "inline-flex", alignItems: "center", gap: 8 }}
+    >
       <span className="landing-nav-cta-label">Join Now</span>
-      <ChevronRight size={14} />
-    </Link>
+      <GoogleG />
+    </button>
   </motion.nav>
 );
 
@@ -335,6 +348,8 @@ const stats = [
 ];
 
 export default function Home() {
+  const [qrOpen, setQrOpen] = useState(false);
+
   const badgeVariants = {
     hidden: { opacity: 0, scale: 0.8, y: 10 },
     visible: (i: number) => ({ opacity: 1, scale: 1, y: 0, transition: { delay: i * 0.12, duration: 0.5, ease: "easeOut" } as object })
@@ -576,17 +591,67 @@ export default function Home() {
             <p style={{ fontFamily: "Arvo, serif", color: "rgba(255,255,255,0.82)", fontSize: 16, marginBottom: 30 }}>
               Join 12,800+ citizens building a more accountable city.
             </p>
-            <Link href="/signup" style={{
-              background: "white", color: "#16a34a", border: "none",
-              padding: "14px 30px", borderRadius: 8,
-              fontFamily: "Arvo, serif", fontWeight: 700, fontSize: 15,
-              cursor: "pointer", display: "inline-flex", alignItems: "center", gap: 8,
-              boxShadow: "0 4px 20px rgba(0,0,0,0.15)", transition: "transform 0.2s",
-              textDecoration: "none"
-            }}
+            <div style={{ display: "flex", gap: 12, justifyContent: "center", flexWrap: "wrap" }}>
+              <button
+                onClick={() => signIn("google", { callbackUrl: "/dashboard" })}
+                style={{
+                  fontFamily: "Arvo, serif", fontSize: 15, fontWeight: 700,
+                  padding: "14px 30px", background: "white", color: "#16a34a",
+                  border: "none", borderRadius: 10, cursor: "pointer",
+                  transition: "transform 0.15s ease", display: "inline-flex",
+                  alignItems: "center", gap: 8
+                }}
+                onMouseOver={(e: any) => e.currentTarget.style.transform = "translateY(-2px)"}
+                onMouseOut={(e: any) => e.currentTarget.style.transform = "translateY(0)"}
+              >
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
+                  <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
+                  <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/>
+                  <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/>
+                </svg>
+                Join Now <ChevronRight size={16} />
+              </button>
+
+              <button
+                onClick={() => setQrOpen(true)}
+                style={{
+                  fontFamily: "Arvo, serif", fontSize: 15, fontWeight: 700,
+                  padding: "14px 30px", background: "rgba(255,255,255,0.15)", color: "white",
+                  border: "2px solid rgba(255,255,255,0.3)", borderRadius: 10, cursor: "pointer",
+                  transition: "all 0.15s ease", display: "inline-flex",
+                  alignItems: "center", gap: 8
+                }}
+                onMouseOver={(e: any) => {
+                  e.currentTarget.style.background = "rgba(255,255,255,0.25)";
+                  e.currentTarget.style.transform = "translateY(-2px)";
+                }}
+                onMouseOut={(e: any) => {
+                  e.currentTarget.style.background = "rgba(255,255,255,0.15)";
+                  e.currentTarget.style.transform = "translateY(0)";
+                }}
+              >
+                <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <rect x="3" y="3" width="7" height="7" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                  <rect x="14" y="3" width="7" height="7" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                  <rect x="14" y="14" width="7" height="7" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                  <rect x="3" y="14" width="7" height="7" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                </svg>
+                Scan QR
+              </button>
+            </div>
+            <button
+              style={{
+                background: "white", color: "#16a34a", border: "none",
+                padding: "14px 30px", borderRadius: 8,
+                fontFamily: "Arvo, serif", fontWeight: 700, fontSize: 15,
+                cursor: "pointer", display: "inline-flex", alignItems: "center", gap: 8,
+                boxShadow: "0 4px 20px rgba(0,0,0,0.15)", transition: "transform 0.2s",
+              }}
             >
-              Get Started Free <ChevronRight size={16} />
-            </Link>
+              Get Started Free {" "}
+              <GoogleG />
+            </button>
           </div>
         </motion.section>
 
@@ -605,6 +670,8 @@ export default function Home() {
           </div>
         </div>
       </div>
+
+      {qrOpen && <QrModal onClose={() => setQrOpen(false)} />}
     </>
   );
 }

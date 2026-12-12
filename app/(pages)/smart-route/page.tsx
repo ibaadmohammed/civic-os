@@ -1,5 +1,8 @@
-import { PageShell } from "@/app/_components/global/AppSidebar";
-import SmartRouteClient from "@/app/_components/smart-route/SmartRouteClient";
+import type { Metadata } from "next";
+import { PageShell } from "@/components/global/AppSidebar";
+import SmartRouteClient from "@/app/(pages)/smart-route/_components/SmartRouteClient";
+
+export const metadata: Metadata = { title: "AI Smart Route" };
 
 export default function SmartRoutePage() {
   return (

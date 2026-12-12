@@ -1,7 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { requireServerSession } from "@/lib/authServer";
-import { uploadToCloudinary } from "@/lib/cloudinaryUpload";
 import { notifyOnReportCreatedAsync } from "@/lib/notifications/notifyOnReportCreated";
 import { lookupMlaByArea } from "@/public/data/areaToMla";
 
@@ -67,17 +66,9 @@ export async function POST(req: Request) {
 
   const imagesToCreate: { isMain: boolean; url: string }[] = [];
 
-  const mainImageFile = form.get("mainImage");
-  if (mainImageFile instanceof File && mainImageFile.size > 0) {
-    const url = await uploadToCloudinary(mainImageFile);
-    if (url) imagesToCreate.push({ isMain: true, url });
-  }
-
-  for (const entry of form.getAll("bodyImages").slice(0, 4)) {
-    if (!(entry instanceof File) || entry.size === 0) continue;
-    const url = await uploadToCloudinary(entry);
-    if (url) imagesToCreate.push({ isMain: false, url });
-  }
+  // Image upload placeholder — wire up a storage provider here when ready
+  void form.get("mainImage");
+  void form.getAll("bodyImages");
 
   const mla = lookupMlaByArea(areaName);
 

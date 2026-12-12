@@ -1,8 +1,9 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { getMlaBySlug } from "@/lib/mlaStats";
-import MlaProfileClient from "@/app/_components/profiles/MlaProfileClient";
-import { PageShell } from "@/app/_components/global/AppSidebar";
+import MlaProfileClient from "@/app/(pages)/authorities/_components/MlaProfileClient";
+import { PageShell } from "@/components/global/AppSidebar";
 import {
   ChevronLeft, MapPin, ArrowUpRight, TrendingUp, Activity,
   Zap, AlertCircle, FileText, AlertTriangle, CheckCircle2,
@@ -21,6 +22,12 @@ const STATUS_CONFIG: Record<string, { label: string; class: string }> = {
   REJECTED: { label: "Rejected", class: "status-rejected" },
 };
 
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const { slug } = await params;
+  const mla = await getMlaBySlug(slug);
+  return { title: mla ? `${mla.mlaName} – MLA Profile` : "MLA Profile" };
+}
+
 export default async function MlaProfilePage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const mla = await getMlaBySlug(slug);
@@ -31,7 +38,7 @@ export default async function MlaProfilePage({ params }: { params: Promise<{ slu
         <div className="flex items-center justify-center min-h-screen p-10">
           <div className="text-center">
             <h1 className="text-2xl font-bold text-gray-900 mb-4">MLA not found</h1>
-            <Link href="/authorities" className="inline-flex items-center gap-2 px-6 py-3 bg-green-600 text-white font-bold rounded-2xl text-sm no-underline">
+            <Link href="/authorities" className="inline-flex items-center gap-2 px-6 py-3 bg-green-600 text-white font-bold rounded-md text-sm no-underline">
               <ChevronLeft size={18} /> Back to Authorities
             </Link>
           </div>
@@ -102,7 +109,7 @@ export default async function MlaProfilePage({ params }: { params: Promise<{ slu
 
           <div className="absolute bottom-0 left-0 w-full p-4 lg:p-8 z-20 flex flex-col md:flex-row md:items-end justify-between gap-4 lg:gap-6">
             <div className="flex items-center gap-4 lg:gap-6 min-w-0">
-              <div className="w-20 h-20 lg:w-28 lg:h-28 rounded-2xl lg:rounded-[2rem] bg-green-600 border-4 border-white shadow-2xl overflow-hidden flex items-center justify-center text-white text-2xl lg:text-4xl font-bold shrink-0">
+              <div className="w-20 h-20 lg:w-28 lg:h-28 rounded-md lg:rounded-md bg-green-600 border-4 border-white shadow-2xl overflow-hidden flex items-center justify-center text-white text-2xl lg:text-4xl font-bold shrink-0">
                 {mla.photoUrl ? (
                   <img src={mla.photoUrl} alt={mla.mlaName} className="w-full h-full object-cover" />
                 ) : (
@@ -126,7 +133,7 @@ export default async function MlaProfilePage({ params }: { params: Promise<{ slu
                 </div>
               </div>
             </div>
-            <Link href="/leaderboard" className="flex items-center justify-center gap-2 p-2.5 lg:px-6 lg:py-3 bg-green-600 text-white font-bold rounded-xl shadow-xl hover:scale-105 active:scale-95 transition-all text-xs no-underline self-start md:self-auto shrink-0" title="View Leaderboard">
+            <Link href="/leaderboard" className="flex items-center justify-center gap-2 p-2.5 lg:px-6 lg:py-3 bg-green-600 text-white font-bold rounded-md shadow-xl hover:scale-105 active:scale-95 transition-all text-xs no-underline self-start md:self-auto shrink-0" title="View Leaderboard">
               <Trophy size={16} />
               <span className="hidden lg:inline">View Leaderboard</span>
               <ArrowUpRight size={16} className="hidden lg:block" />
@@ -136,7 +143,7 @@ export default async function MlaProfilePage({ params }: { params: Promise<{ slu
 
         <div className="p-4 lg:p-8 -mt-4 lg:-mt-6 relative z-30 max-w-full overflow-x-hidden">
           <div className="grid grid-cols-1 md:grid-cols-4 gap-5 mb-10">
-            <div className="md:col-span-2 bg-white p-6 rounded-3xl border border-gray-100 shadow-xl flex items-center justify-between overflow-hidden relative group">
+            <div className="md:col-span-2 bg-white p-6 rounded-md border border-gray-100 shadow-xl flex items-center justify-between overflow-hidden relative group">
               <div className="absolute -right-8 -bottom-8 opacity-[0.04] group-hover:scale-110 transition-transform duration-700 pointer-events-none"><Activity size={140} /></div>
               <div className="relative z-10">
                 <p className="text-[9px] font-bold text-gray-400 uppercase tracking-widest mb-1.5">Resolution Rate</p>
@@ -147,19 +154,19 @@ export default async function MlaProfilePage({ params }: { params: Promise<{ slu
                   <TrendingUp size={14} />{confirmedFixed} total issues resolved
                 </div>
               </div>
-              <div className="w-16 h-16 bg-green-50 rounded-2xl flex items-center justify-center">
+              <div className="w-16 h-16 bg-green-50 rounded-md flex items-center justify-center">
                 <Activity size={32} className="text-green-600" />
               </div>
             </div>
-            <div className="bg-green-600 p-6 rounded-3xl shadow-xl text-white flex flex-col justify-between">
-              <div className="w-10 h-10 bg-white/20 rounded-xl flex items-center justify-center mb-4"><Zap size={20} /></div>
+            <div className="bg-green-600 p-6 rounded-md shadow-xl text-white flex flex-col justify-between">
+              <div className="w-10 h-10 bg-white/20 rounded-md flex items-center justify-center mb-4"><Zap size={20} /></div>
               <div>
                 <div className="text-3xl font-bold tracking-tight mb-0.5">{avgResolutionDays != null ? `${avgResolutionDays.toFixed(1)}d` : "-"}</div>
                 <p className="text-[9px] font-bold text-white/60 uppercase tracking-widest">Avg Resolution Time</p>
               </div>
             </div>
-            <div className="bg-white p-6 rounded-3xl border border-gray-100 shadow-xl flex flex-col justify-between">
-              <div className="w-10 h-10 bg-red-50 text-red-500 rounded-xl flex items-center justify-center mb-4"><AlertCircle size={20} /></div>
+            <div className="bg-white p-6 rounded-md border border-gray-100 shadow-xl flex flex-col justify-between">
+              <div className="w-10 h-10 bg-red-50 text-red-500 rounded-md flex items-center justify-center mb-4"><AlertCircle size={20} /></div>
               <div>
                 <div className="text-3xl font-bold text-gray-900 tracking-tight mb-0.5">{ignoredCount}</div>
                 <p className="text-[9px] font-bold text-gray-400 uppercase tracking-widest">Critical Backlog (30+ days)</p>
@@ -174,7 +181,7 @@ export default async function MlaProfilePage({ params }: { params: Promise<{ slu
                   <h2 className="text-xl font-bold text-gray-900 flex items-center gap-2.5">
                     <FileText className="text-green-600" size={20} /> Recent Issues in Jurisdiction
                   </h2>
-                  <Link href="/feed" className="px-3.5 py-1.5 bg-white border border-gray-200 rounded-lg text-[10px] font-bold text-gray-500 hover:text-green-600 hover:border-green-300 transition-colors no-underline">
+                  <Link href="/feed" className="px-3.5 py-1.5 bg-white border border-gray-200 rounded-md text-[10px] font-bold text-gray-500 hover:text-green-600 hover:border-green-300 transition-colors no-underline">
                     All Issues
                   </Link>
                 </div>
@@ -184,7 +191,7 @@ export default async function MlaProfilePage({ params }: { params: Promise<{ slu
                     const imgSrc = main ? main.url : null;
                     const sc = STATUS_CONFIG[r.status] ?? { label: r.status, class: "" };
                     return (
-                      <Link key={r.id} href={`/reports/${r.id}`} className="group flex gap-4 bg-white border border-gray-100 rounded-2xl overflow-hidden shadow-sm hover:shadow-lg hover:-translate-y-0.5 transition-all no-underline">
+                      <Link key={r.id} href={`/reports/${r.id}`} className="group flex gap-4 bg-white border border-gray-100 rounded-md overflow-hidden shadow-sm hover:shadow-lg hover:-translate-y-0.5 transition-all no-underline">
                         <div className="w-24 h-24 flex-shrink-0 bg-green-50 overflow-hidden">
                           {imgSrc
                             ? <img src={imgSrc} alt="" className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" />
@@ -211,7 +218,7 @@ export default async function MlaProfilePage({ params }: { params: Promise<{ slu
                     );
                   })}
                   {reports.length === 0 && (
-                    <div className="py-10 text-center bg-white rounded-2xl border border-gray-100">
+                    <div className="py-10 text-center bg-white rounded-md border border-gray-100">
                       <p className="text-xs text-gray-400 font-bold">No issues reported in this jurisdiction yet.</p>
                     </div>
                   )}
@@ -219,7 +226,7 @@ export default async function MlaProfilePage({ params }: { params: Promise<{ slu
               </div>
 
               <div className="space-y-6">
-                <div className="bg-white p-6 rounded-3xl border border-gray-100 shadow-lg">
+                <div className="bg-white p-6 rounded-md border border-gray-100 shadow-lg">
                   <h3 className="text-base font-bold text-gray-900 mb-6 flex items-center gap-2">
                     <Layers size={16} className="text-green-600" /> Issue Distribution
                   </h3>
@@ -239,7 +246,7 @@ export default async function MlaProfilePage({ params }: { params: Promise<{ slu
                   </div>
                 </div>
 
-                <div className="bg-white p-6 rounded-3xl border border-gray-100 shadow-lg relative overflow-hidden group">
+                <div className="bg-white p-6 rounded-md border border-gray-100 shadow-lg relative overflow-hidden group">
                   <h3 className="text-base font-bold text-gray-900 mb-6 relative z-10">Ward Summary</h3>
                   <div className="space-y-4 relative z-10">
                     {[
@@ -249,7 +256,7 @@ export default async function MlaProfilePage({ params }: { params: Promise<{ slu
                       { label: "Reopened", value: reopened, icon: AlertCircle, color: "text-red-500", bg: "bg-red-50" },
                     ].map((stat) => (
                       <div key={stat.label} className="flex items-center gap-3">
-                        <div className={`w-9 h-9 ${stat.bg} rounded-xl flex items-center justify-center`}>
+                        <div className={`w-9 h-9 ${stat.bg} rounded-md flex items-center justify-center`}>
                           <stat.icon size={16} className={stat.color} />
                         </div>
                         <div className="flex-1 flex items-center justify-between">

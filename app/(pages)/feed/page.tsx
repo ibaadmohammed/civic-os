@@ -1,24 +1,14 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
+import { requireServerSession } from "@/lib/authServer";
 import { REPORT_CATEGORIES } from "@/lib/reportCategories";
-import { AREA_TO_MLA } from "@/public/data/areaToMla";
-import FeedCard from "@/app/_components/common/FeedCard";
-import ReportsGlobalMapClient from "@/app/_components/reports/ReportsGlobalMapClient";
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/lib/authServer";
-import {
-  Filter,
-  Navigation,
-  ChevronRight,
-  Plus,
-} from "lucide-react";
+import FeedCard from "@/app/(pages)/dashboard/_components/FeedCard";
+import ReportsGlobalMapClient from "@/app/(pages)/reports/_components/ReportsGlobalMapClient";
+import { PageShell } from "@/components/global/AppSidebar";
+import { Filter, ChevronRight, Map as MapIcon } from "lucide-react";
 
-const PAGE_SIZE = 12;
-const SORT_OPTIONS = [
-  { value: "latest", label: "Newest First" },
-  { value: "upvoted", label: "Most Upvoted" },
-  { value: "oldest-unresolved", label: "Oldest Unresolved" },
-] as const;
+export const metadata: Metadata = { title: "Reports Feed" };
 
 const STATUS_FILTER_OPTIONS = [
   { value: "", label: "All Status" },
@@ -28,269 +18,189 @@ const STATUS_FILTER_OPTIONS = [
   { value: "reopened", label: "Reopened" },
 ] as const;
 
+const SORT_OPTIONS = [
+  { value: "latest", label: "Newest First" },
+  { value: "upvoted", label: "Most Upvoted" },
+  { value: "oldest-unresolved", label: "Oldest Unresolved" },
+] as const;
+
+const PAGE_SIZE = 12;
+
 export default async function FeedPage({
   searchParams,
 }: {
   searchParams: Promise<{
     sort?: string;
     category?: string;
-    area?: string;
     status?: string;
     page?: string;
   }>;
 }) {
   const params = await searchParams;
-  const sort = (SORT_OPTIONS.find((s) => s.value === params.sort)?.value ?? "latest") as (typeof SORT_OPTIONS)[number]["value"];
-  const category = params.category ?? "";
-  const area = params.area ?? "";
-  const statusFilter = params.status ?? "";
-  const page = Math.max(1, parseInt(params.page ?? "1", 10));
 
-  const session = await getServerSession(authOptions);
-  const userId = (session?.user as { id: string } | undefined)?.id ?? null;
+  const feedSort = (SORT_OPTIONS.find((s) => s.value === params.sort)?.value ?? "latest") as (typeof SORT_OPTIONS)[number]["value"];
+  const feedCategory = params.category ?? "";
+  const feedStatus = params.status ?? "";
+  const feedPage = Math.max(1, parseInt(params.page ?? "1", 10));
 
-  const where: Record<string, unknown> = {};
-  if (category) where.category = category;
-  if (area) where.areaName = area;
-  if (sort === "oldest-unresolved") {
-    where.status = { in: ["REPORTED", "ASSIGNED", "IN_PROGRESS", "RESOLVED_PENDING_VERIFICATION", "REOPENED"] };
+  const session = await requireServerSession();
+  const user = session?.user as { id: string; name: string; role: string } | undefined;
+  const userId = user?.id ?? null;
+
+  // Build query
+  const feedWhere: Record<string, unknown> = {};
+  if (feedCategory) feedWhere.category = feedCategory;
+  if (feedSort === "oldest-unresolved") {
+    feedWhere.status = { in: ["REPORTED", "ASSIGNED", "IN_PROGRESS", "RESOLVED_PENDING_VERIFICATION", "REOPENED"] };
   }
-  if (statusFilter === "open") {
-    where.status = { in: ["REPORTED", "ASSIGNED"] };
-  } else if (statusFilter === "in_progress") {
-    where.status = "IN_PROGRESS";
-  } else if (statusFilter === "resolved") {
-    where.status = { in: ["CONFIRMED_FIXED", "RESOLVED_PENDING_VERIFICATION"] };
-  } else if (statusFilter === "reopened") {
-    where.status = "REOPENED";
-  }
+  if (feedStatus === "open") feedWhere.status = { in: ["REPORTED", "ASSIGNED"] };
+  else if (feedStatus === "in_progress") feedWhere.status = "IN_PROGRESS";
+  else if (feedStatus === "resolved") feedWhere.status = { in: ["CONFIRMED_FIXED", "RESOLVED_PENDING_VERIFICATION"] };
+  else if (feedStatus === "reopened") feedWhere.status = "REOPENED";
 
-  const orderBy =
-    sort === "upvoted"
-      ? [{ upvoteCount: "desc" as const }, { createdAt: "desc" as const }]
-      : sort === "oldest-unresolved"
-      ? { createdAt: "asc" as const }
-      : { createdAt: "desc" as const };
+  const feedOrderBy =
+    feedSort === "upvoted" ? [{ upvoteCount: "desc" as const }, { createdAt: "desc" as const }]
+    : feedSort === "oldest-unresolved" ? { createdAt: "asc" as const }
+    : { createdAt: "desc" as const };
 
-  const [reports, total] = await Promise.all([
+  const [feedReports, feedTotal] = await Promise.all([
     prisma.report.findMany({
-      where,
-      orderBy,
-      skip: (page - 1) * PAGE_SIZE,
+      where: feedWhere,
+      orderBy: feedOrderBy,
+      skip: (feedPage - 1) * PAGE_SIZE,
       take: PAGE_SIZE,
       include: {
         images: { where: { isMain: true }, take: 1 },
         _count: { select: { comments: true } },
       },
     }),
-    prisma.report.count({ where }),
+    prisma.report.count({ where: feedWhere }),
   ]);
 
   const upvotedIds = userId
-    ? (
-        await prisma.upvote.findMany({
-          where: { userId, issueId: { in: reports.map((r : any) => r.id) } },
-          select: { issueId: true },
-        })
-      ).map((u: any) => u.issueId)
+    ? (await prisma.upvote.findMany({
+        where: { userId, issueId: { in: feedReports.map((r: any) => r.id) } },
+        select: { issueId: true },
+      })).map((u: any) => u.issueId)
     : [];
 
-  
-  const allMapReports = await prisma.report.findMany({
-    where: {
-      latitude: { not: null },
-      longitude: { not: null },
-      ...where 
-    },
-    select: {
-      id: true,
-      title: true,
-      areaName: true,
-      category: true,
-      latitude: true,
-      longitude: true,
-    }
+  const feedMapReports = await prisma.report.findMany({
+    where: { latitude: { not: null }, longitude: { not: null }, ...feedWhere },
+    select: { id: true, title: true, areaName: true, category: true, latitude: true, longitude: true },
   });
+  const feedMapReportsClean = feedMapReports
+    .filter((r: any) => r.latitude !== null && r.longitude !== null)
+    .map((r: any) => ({ id: r.id, title: r.title, areaName: r.areaName, category: r.category, latitude: r.latitude as number, longitude: r.longitude as number }));
 
-  
-  const reportsWithCoords = allMapReports
-    .filter((r : any) => r.latitude !== null && r.longitude !== null)
-    .map((r : any) => ({
-      id: r.id,
-      title: r.title,
-      areaName: r.areaName,
-      category: r.category,
-      latitude: r.latitude as number,
-      longitude: r.longitude as number,
-    }));
+  const feedTotalPages = Math.ceil(feedTotal / PAGE_SIZE);
 
-  const totalPages = Math.ceil(total / PAGE_SIZE);
+  const feedParams = (overrides: Record<string, string>) =>
+    new URLSearchParams({
+      ...(feedSort && { sort: feedSort }),
+      ...(feedCategory && { category: feedCategory }),
+      ...(feedStatus && { status: feedStatus }),
+      ...overrides,
+    }).toString();
 
   return (
-    <div className="px-4 py-6 lg:p-10 max-w-full overflow-x-hidden">
-      <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between mb-8 lg:mb-10">
-        <div className="min-w-0">
-          <h1 className="text-2xl lg:text-4xl font-bold text-gray-900 tracking-tight mb-2">Public Reports</h1>
-          <p className="text-sm lg:text-base text-gray-500 font-medium">Browse and track active community issues across Hyderabad.</p>
-        </div>
-        <div className="flex flex-col gap-3 w-full lg:w-auto lg:flex-row lg:items-center">
-          <form action="/feed" method="get" className="grid grid-cols-2 gap-2 w-full lg:flex lg:items-center lg:gap-3">
-            <input type="hidden" name="page" value="1" />
-            <select
-              name="category"
-              defaultValue={category}
-              className="h-10 px-3 lg:px-4 bg-white border border-gray-200 rounded-2xl text-xs lg:text-sm font-bold text-gray-600 outline-none hover:border-green-300 transition-all cursor-pointer min-w-0"
-            >
-              <option value="">All Categories</option>
-              {REPORT_CATEGORIES.map((c) => (
-                <option key={c.value} value={c.value}>{c.label}</option>
-              ))}
-            </select>
-            <select
-              name="status"
-              defaultValue={statusFilter}
-              className="h-10 px-3 lg:px-4 bg-white border border-gray-200 rounded-2xl text-xs lg:text-sm font-bold text-gray-600 outline-none hover:border-green-300 transition-all cursor-pointer min-w-0"
-            >
-              {STATUS_FILTER_OPTIONS.map((o) => (
-                <option key={o.value} value={o.value}>{o.label}</option>
-              ))}
-            </select>
-            <button
-              type="submit"
-              className="col-span-2 lg:col-span-1 flex items-center justify-center gap-2 h-10 px-4 bg-white border border-gray-200 rounded-2xl text-xs lg:text-sm font-bold text-gray-500 hover:border-green-300 transition-all"
-              title="Apply filters"
-            >
-              <Filter size={18} />
-              <span className="lg:inline">Filters</span>
-            </button>
-          </form>
-          <form action="/feed" method="get" className="w-full lg:w-auto">
-            <input type="hidden" name="page" value="1" />
-            <input type="hidden" name="category" value={category} />
-            <input type="hidden" name="status" value={statusFilter} />
-            <input type="hidden" name="sort" value={sort} />
-            <button
-              type="submit"
-              name="near"
-              value="1"
-              className="flex w-full lg:w-auto items-center justify-center gap-2 h-10 px-4 bg-gray-900 text-white font-bold rounded-2xl shadow-xl hover:scale-[1.02] active:scale-95 transition-all text-xs lg:text-sm"
-              title="Near Me"
-            >
-              <Navigation size={18} />
-              <span>Near Me</span>
-            </button>
-          </form>
-        </div>
-      </div>
+    <PageShell>
+      <div className="p-4 lg:p-8 max-w-full overflow-x-hidden">
 
-      <div className="mb-10 lg:mb-16 lg:-mx-10">
-        <div className="bg-white shadow-2xl overflow-hidden relative group rounded-2xl lg:rounded-none">
-          <div className="h-[min(50vh,380px)] lg:h-[550px]">
-            <ReportsGlobalMapClient reports={reportsWithCoords} />
-          </div>
-        </div>
-      </div>
-
-      <div className="space-y-8 lg:space-y-10">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div className="min-w-0">
-            <h2 className="text-2xl lg:text-3xl font-bold text-gray-900 tracking-tight">Recent Feed</h2>
+        {/* Header */}
+        <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between mb-6">
+          <div>
+            <h1 className="text-2xl lg:text-3xl font-bold text-gray-900 tracking-tight">Public Reports</h1>
             <p className="text-xs text-gray-400 font-bold uppercase tracking-widest mt-1">
-              Showing {reports.length} of {total.toLocaleString()} results
+              Showing {feedReports.length} of {feedTotal.toLocaleString()} results
             </p>
           </div>
-          <div className="flex items-center gap-2 lg:gap-3 shrink-0">
-            <span className="hidden sm:inline text-xs font-bold text-gray-400 uppercase tracking-widest">Sort:</span>
-            <form action="/feed" method="get" className="w-full sm:w-auto">
-              <input type="hidden" name="page" value="1" />
-              <input type="hidden" name="category" value={category} />
-              <input type="hidden" name="status" value={statusFilter} />
-              <select
-                name="sort"
-                defaultValue={sort}
-                className="w-full sm:w-auto bg-green-50 px-3 lg:px-4 py-2 rounded-xl text-xs font-bold text-green-600 outline-none cursor-pointer border border-green-100"
-              >
-                {SORT_OPTIONS.map((o) => (
-                  <option key={o.value} value={o.value}>{o.label}</option>
-                ))}
-              </select>
-            </form>
+
+          {/* Filters */}
+          <form action="/feed" method="get" className="flex flex-col gap-3 lg:flex-row lg:items-center">
+            <input type="hidden" name="page" value="1" />
+            <select name="category" defaultValue={feedCategory} className="h-10 px-3 bg-white border border-gray-200 rounded-md text-xs font-bold text-gray-600 outline-none hover:border-green-300 transition-all cursor-pointer">
+              <option value="">All Categories</option>
+              {REPORT_CATEGORIES.map((c) => <option key={c.value} value={c.value}>{c.label}</option>)}
+            </select>
+            <select name="status" defaultValue={feedStatus} className="h-10 px-3 bg-white border border-gray-200 rounded-md text-xs font-bold text-gray-600 outline-none hover:border-green-300 transition-all cursor-pointer">
+              {STATUS_FILTER_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+            </select>
+            <select name="sort" defaultValue={feedSort} className="h-10 px-3 bg-green-50 border border-green-100 rounded-md text-xs font-bold text-green-600 outline-none cursor-pointer">
+              {SORT_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+            </select>
+            <button type="submit" className="flex items-center justify-center gap-2 h-10 px-4 bg-white border border-gray-200 rounded-md text-xs font-bold text-gray-500 hover:border-green-300 transition-all">
+              <Filter size={16} /> Apply
+            </button>
+          </form>
+        </div>
+
+        {/* Map */}
+        <div className="bg-white border border-gray-100 rounded-md overflow-hidden  mb-8">
+          <div className="px-4 lg:px-6 py-3 lg:py-4 border-b border-gray-100 flex items-center gap-3">
+            <div className="w-10 h-10 bg-green-50 text-green-600 rounded-md flex items-center justify-center">
+              <MapIcon size={20} />
+            </div>
+            <div>
+              <h2 className="text-lg font-bold text-gray-900">Issue Map</h2>
+              <p className="text-[10px] text-gray-400 font-bold uppercase tracking-widest">{feedMapReportsClean.length} geo-tagged reports</p>
+            </div>
+          </div>
+          <div className="h-[min(50vh,350px)] lg:h-[480px]">
+            <ReportsGlobalMapClient reports={feedMapReportsClean} />
           </div>
         </div>
 
-            {reports.length === 0 ? (
-              <div className="py-20 text-center">
-                <p className="text-gray-400 font-bold">No issues match your filters.</p>
-              </div>
-            ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-                {reports.map((r : any, i : any) => {
-                  const main = r.images[0];
-                  const imgSrc = main ? main.url : null;
-                  const daysOpen = Math.floor(
-                    (Date.now() - new Date(r.createdAt).getTime()) / (1000 * 60 * 60 * 24)
-                  );
-                  const isEscalated = daysOpen >= 30 && !["CONFIRMED_FIXED", "REJECTED"].includes(r.status);
-
-                  return (
-                    <FeedCard
-                      key={r.id}
-                      id={r.id}
-                      title={r.title}
-                      areaName={r.areaName}
-                      category={r.category}
-                      status={r.status}
-                      upvoteCount={r.upvoteCount}
-                      commentCount={r._count.comments}
-                      imgSrc={imgSrc}
-                      isEscalated={isEscalated}
-                      userUpvoted={upvotedIds.includes(r.id)}
-                    />
-                  );
-                })}
-              </div>
-            )}
-
-            {totalPages > 1 && (
-              <div className="flex justify-center pt-8 lg:pt-12">
-                <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 sm:gap-3 w-full sm:w-auto max-w-full px-0">
-                  {page > 1 && (
-                    <Link
-                      href={`/feed?${new URLSearchParams({
-                        ...(sort && { sort }),
-                        ...(category && { category }),
-                        ...(area && { area }),
-                        ...(statusFilter && { status: statusFilter }),
-                        page: String(page - 1),
-                      }).toString()}`}
-                      className="flex items-center justify-center gap-2 px-5 lg:px-8 py-3 lg:py-4 bg-white border-2 border-gray-100 rounded-2xl lg:rounded-[2.5rem] text-sm font-bold text-gray-500 hover:border-green-600 hover:text-green-600 transition-all no-underline"
-                    >
-                      ← Previous
-                    </Link>
-                  )}
-                  <span className="flex items-center justify-center px-4 lg:px-6 py-3 lg:py-4 bg-green-50 text-green-600 font-bold text-sm rounded-2xl lg:rounded-[2.5rem] border border-green-100 text-center">
-                    Page {page} of {totalPages}
-                  </span>
-                  {page < totalPages && (
-                    <Link
-                      href={`/feed?${new URLSearchParams({
-                        ...(sort && { sort }),
-                        ...(category && { category }),
-                        ...(area && { area }),
-                        ...(statusFilter && { status: statusFilter }),
-                        page: String(page + 1),
-                      }).toString()}`}
-                      className="group flex items-center justify-center gap-2 px-5 lg:px-8 py-3 lg:py-4 bg-white border-2 border-gray-100 rounded-2xl lg:rounded-[2.5rem] text-sm font-bold text-gray-500 hover:border-green-600 hover:text-green-600 transition-all no-underline"
-                    >
-                      <span className="sm:hidden">More</span>
-                      <span className="hidden sm:inline">Load More Reports</span>
-                      <ChevronRight size={18} className="group-hover:translate-x-1 transition-transform" />
-                    </Link>
-                  )}
-                </div>
-              </div>
-            )}
+        {/* Feed cards */}
+        {feedReports.length === 0 ? (
+          <div className="py-20 text-center">
+            <p className="text-gray-400 font-bold">No issues match your filters.</p>
           </div>
-        </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {feedReports.map((r: any) => {
+              const main = r.images[0];
+              const daysOpen = Math.floor((Date.now() - new Date(r.createdAt).getTime()) / (1000 * 60 * 60 * 24));
+              return (
+                <FeedCard
+                  key={r.id}
+                  id={r.id}
+                  title={r.title}
+                  areaName={r.areaName}
+                  category={r.category}
+                  status={r.status}
+                  upvoteCount={r.upvoteCount}
+                  commentCount={r._count.comments}
+                  imgSrc={main ? main.url : null}
+                  isEscalated={daysOpen >= 30 && !["CONFIRMED_FIXED", "REJECTED"].includes(r.status)}
+                  userUpvoted={upvotedIds.includes(r.id)}
+                />
+              );
+            })}
+          </div>
+        )}
+
+        {/* Pagination */}
+        {feedTotalPages > 1 && (
+          <div className="flex justify-center pt-8 lg:pt-12">
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 sm:gap-3 w-full sm:w-auto max-w-full">
+              {feedPage > 1 && (
+                <Link href={`/feed?${feedParams({ page: String(feedPage - 1) })}`} className="flex items-center justify-center gap-2 px-5 lg:px-8 py-3 lg:py-4 bg-white border-2 border-gray-100 rounded-md text-sm font-bold text-gray-500 hover:border-green-600 hover:text-green-600 transition-all no-underline">
+                  ← Previous
+                </Link>
+              )}
+              <span className="flex items-center justify-center px-4 lg:px-6 py-3 lg:py-4 bg-green-50 text-green-600 font-bold text-sm rounded-md border border-green-100">
+                Page {feedPage} of {feedTotalPages}
+              </span>
+              {feedPage < feedTotalPages && (
+                <Link href={`/feed?${feedParams({ page: String(feedPage + 1) })}`} className="group flex items-center justify-center gap-2 px-5 lg:px-8 py-3 lg:py-4 bg-white border-2 border-gray-100 rounded-md text-sm font-bold text-gray-500 hover:border-green-600 hover:text-green-600 transition-all no-underline">
+                  Load More <ChevronRight size={18} className="group-hover:translate-x-1 transition-transform" />
+                </Link>
+              )}
+            </div>
+          </div>
+        )}
+
+      </div>
+    </PageShell>
   );
 }

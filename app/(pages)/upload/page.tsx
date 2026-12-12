@@ -9,6 +9,8 @@ import {
 } from "react";
 import dynamic from "next/dynamic";
 import { toast } from "sonner";
+import { useSession, signIn } from "next-auth/react";
+import { useCreateReportMutation } from "@/hooks/useCreateReportMutation";
 
 import {
   REPORT_CATEGORIES,
@@ -16,10 +18,10 @@ import {
 } from "@/lib/reportCategories";
 
 import { AREA_TO_MLA } from "@/public/data/areaToMla";
-import type { ClientMapMarker } from "@/app/_components/maps/ClientMap";
+import type { ClientMapMarker } from "@/components/maps/ClientMap";
 
 const ClientMap = dynamic(
-  () => import("@/app/_components/maps/ClientMap"),
+  () => import("@/components/maps/ClientMap"),
   { ssr: false }
 );
 
@@ -42,6 +44,8 @@ type DetectionResponse = {
 type Mode = "photo" | "camera";
 
 export default function NewReportPage() {
+  const { data: session, status } = useSession();
+
   const [title, setTitle] = useState("");
   const [areaName, setAreaName] = useState(AREA_TO_MLA[0]?.area ?? "");
   const [mapAreaText, setMapAreaText] = useState("");
@@ -56,12 +60,13 @@ export default function NewReportPage() {
   const [mainImage, setMainImage] = useState<File | null>(null);
   const [bodyImages, setBodyImages] = useState<File[]>([]);
 
-  const [submitting, setSubmitting] = useState(false);
-  const [error, setError] = useState<string | null>(null);
   const [geoLoading, setGeoLoading] = useState(false);
 
   const [previewMain, setPreviewMain] = useState<string | null>(null);
   const [previewBody, setPreviewBody] = useState<string[]>([]);
+
+  // TanStack Query Mutation
+  const createReportMutation = useCreateReportMutation();
 
   // ML detection state
   const [mode, setMode] = useState<Mode>("photo");
@@ -75,6 +80,13 @@ export default function NewReportPage() {
   const cameraCanvasRef = useRef<HTMLCanvasElement>(null);
   const cameraStreamRef = useRef<MediaStream | null>(null);
   const cameraBusyRef = useRef(false);
+
+  // Auto-trigger login if not authenticated
+  useEffect(() => {
+    if (status === "unauthenticated") {
+      signIn("google", { callbackUrl: "/upload" });
+    }
+  }, [status]);
 
   // Image previews
   useEffect(() => {
@@ -135,7 +147,6 @@ export default function NewReportPage() {
     if (!q) return;
 
     setGeoLoading(true);
-    setError(null);
 
     try {
       const query = encodeURIComponent(
@@ -172,7 +183,7 @@ export default function NewReportPage() {
           ? e.message
           : "Failed to locate area on map";
 
-      setError(msg);
+      //setError(msg);
       toast.error(msg);
     } finally {
       setGeoLoading(false);
@@ -471,7 +482,7 @@ export default function NewReportPage() {
     );
   }
 
-  // Report submission - existing API contract preserved
+  // Report submission with TanStack Query
   async function onSubmit(
     e: React.FormEvent<HTMLFormElement>
   ) {
@@ -479,61 +490,39 @@ export default function NewReportPage() {
 
     if (!canSubmit) return;
 
-    setSubmitting(true);
-    setError(null);
+    const form = new FormData();
 
-    try {
-      const form = new FormData();
+    form.set("title", title);
+    form.set("areaName", areaName);
+    form.set("mapAreaText", mapAreaText);
+    form.set("description", description);
+    form.set("category", category);
+    form.set("latitude", latitude);
+    form.set("longitude", longitude);
 
-      form.set("title", title);
-      form.set("areaName", areaName);
-      form.set("mapAreaText", mapAreaText);
-      form.set("description", description);
-      form.set("category", category);
-      form.set("latitude", latitude);
-      form.set("longitude", longitude);
-
-      if (mainImage) {
-        form.set("mainImage", mainImage);
-      }
-
-      for (const file of bodyImages.slice(0, 5)) {
-        form.append("bodyImages", file);
-      }
-
-      const res = await fetch("/api/reports", {
-        method: "POST",
-        body: form,
-      });
-
-      const data = await res.json();
-
-      if (!res.ok) {
-        throw new Error(
-          data?.error || "Failed to create report"
-        );
-      }
-
-      if (data.whatsapp?.sent > 0) {
-        toast.success(
-          `WhatsApp alert sent to ${data.whatsapp.sent} resident(s) in ${areaName}`
-        );
-      } else {
-        toast.success("Report created successfully!");
-      }
-
-      window.location.href = `/reports/${data.report.id}`;
-    } catch (err: unknown) {
-      const msg =
-        err instanceof Error
-          ? err.message
-          : "Something went wrong";
-
-      setError(msg);
-      toast.error(msg);
-    } finally {
-      setSubmitting(false);
+    if (mainImage) {
+      form.set("mainImage", mainImage);
     }
+
+    for (const file of bodyImages.slice(0, 5)) {
+      form.append("bodyImages", file);
+    }
+
+    createReportMutation.mutate(form);
+  }
+
+  // Show loading while checking auth
+  if (status === "loading" || status === "unauthenticated") {
+    return (
+      <div className="min-h-screen flex items-center justify-center" style={{ background: "var(--bg)" }}>
+        <div className="text-center">
+          <div className="w-16 h-16 border-4 border-green-600 border-t-transparent rounded-full animate-spin mx-auto mb-4" />
+          <p className="text-sm font-bold text-gray-600">
+            {status === "loading" ? "Loading..." : "Redirecting to login..."}
+          </p>
+        </div>
+      </div>
+    );
   }
 
   return (
@@ -543,7 +532,7 @@ export default function NewReportPage() {
     >
       <div className="mx-auto w-full max-w-2xl px-4 py-6 sm:px-6 lg:py-10">
         <div
-          className="rounded-2xl border p-4 sm:p-6"
+          className="rounded-md border p-4 sm:p-6"
           style={{
             background: "var(--surface)",
             borderColor: "var(--border)",
@@ -558,7 +547,7 @@ export default function NewReportPage() {
 
           {/* AI Detection Section */}
           <section
-            className="mt-6 rounded-2xl border p-4"
+            className="mt-6 rounded-md border p-4"
             style={{
               borderColor: "var(--border)",
               background: "var(--primary-light)",
@@ -587,7 +576,7 @@ export default function NewReportPage() {
                   stopCamera();
                   setMode("photo");
                 }}
-                className="rounded-xl px-3 py-3 text-sm font-medium"
+                className="rounded-md px-3 py-3 text-sm font-medium"
                 style={{
                   background:
                     mode === "photo"
@@ -599,14 +588,14 @@ export default function NewReportPage() {
                       : "var(--text-primary)",
                 }}
               >
-                <span className="block text-lg">📷</span>
+                <span className="block text-lg">??</span>
                 Photo detection
               </button>
 
               <button
                 type="button"
                 onClick={() => setMode("camera")}
-                className="rounded-xl px-3 py-3 text-sm font-medium"
+                className="rounded-md px-3 py-3 text-sm font-medium"
                 style={{
                   background:
                     mode === "camera"
@@ -618,7 +607,7 @@ export default function NewReportPage() {
                       : "var(--text-primary)",
                 }}
               >
-                <span className="block text-lg">🎥</span>
+                <span className="block text-lg">??</span>
                 Live camera
               </button>
             </div>
@@ -631,7 +620,7 @@ export default function NewReportPage() {
                   <input
                     type="file"
                     accept="image/*"
-                    className="w-full rounded-xl border p-3 text-sm"
+                    className="w-full rounded-md border p-3 text-sm"
                     style={{
                       background: "var(--surface)",
                       borderColor: "var(--border)",
@@ -647,7 +636,7 @@ export default function NewReportPage() {
                 </label>
 
                 {previewMain && (
-                  <div className="relative overflow-hidden rounded-xl border">
+                  <div className="relative overflow-hidden rounded-md border">
                     <img
                       src={previewMain}
                       alt="Selected report"
@@ -699,7 +688,7 @@ export default function NewReportPage() {
                   type="button"
                   onClick={detectPhoto}
                   disabled={!mainImage || detecting}
-                  className="h-11 rounded-xl px-4 text-sm font-semibold disabled:opacity-50"
+                  className="h-11 rounded-md px-4 text-sm font-semibold disabled:opacity-50"
                   style={{
                     background: "var(--primary)",
                     color: "var(--text-on-primary)",
@@ -714,7 +703,7 @@ export default function NewReportPage() {
 
             {mode === "camera" && (
               <div className="grid gap-3">
-                <div className="relative overflow-hidden rounded-xl bg-black">
+                <div className="relative overflow-hidden rounded-md bg-black">
                   <video
                     ref={videoRef}
                     autoPlay
@@ -774,7 +763,7 @@ export default function NewReportPage() {
                   <button
                     type="button"
                     onClick={startCamera}
-                    className="h-11 rounded-xl font-semibold"
+                    className="h-11 rounded-md font-semibold"
                     style={{
                       background: "var(--primary)",
                       color: "var(--text-on-primary)",
@@ -787,7 +776,7 @@ export default function NewReportPage() {
                     <button
                       type="button"
                       onClick={captureFrame}
-                      className="h-11 rounded-xl text-sm font-semibold"
+                      className="h-11 rounded-md text-sm font-semibold"
                       style={{
                         background: "var(--primary)",
                         color: "var(--text-on-primary)",
@@ -799,7 +788,7 @@ export default function NewReportPage() {
                     <button
                       type="button"
                       onClick={stopCamera}
-                      className="h-11 rounded-xl border text-sm font-semibold"
+                      className="h-11 rounded-md border text-sm font-semibold"
                       style={{
                         borderColor: "var(--border)",
                         color: "var(--text-primary)",
@@ -822,7 +811,7 @@ export default function NewReportPage() {
 
             {/* Detection Results */}
             {detections.length > 0 && (
-              <div className="mt-4 rounded-xl border p-3"
+              <div className="mt-4 rounded-md border p-3"
                 style={{
                   background: "var(--surface)",
                   borderColor: "var(--border)",
@@ -868,7 +857,7 @@ export default function NewReportPage() {
                 <img
                   src={previewMain}
                   alt="Main report"
-                  className="h-48 w-full rounded-xl object-cover"
+                  className="h-48 w-full rounded-md object-cover"
                 />
               </div>
             )}
@@ -877,7 +866,7 @@ export default function NewReportPage() {
               Title
 
               <input
-                className="h-11 rounded-xl border px-3 text-sm outline-none"
+                className="h-11 rounded-md border px-3 text-sm outline-none"
                 style={{
                   background: "var(--surface)",
                   borderColor: "var(--border)",
@@ -893,7 +882,7 @@ export default function NewReportPage() {
               Area
 
               <select
-                className="h-11 rounded-xl border px-3 text-sm"
+                className="h-11 rounded-md border px-3 text-sm"
                 style={{
                   background: "var(--surface)",
                   borderColor: "var(--border)",
@@ -914,7 +903,7 @@ export default function NewReportPage() {
                 Map location
 
                 <input
-                  className="h-11 rounded-xl border px-3 text-sm"
+                  className="h-11 rounded-md border px-3 text-sm"
                   style={{
                     background: "var(--surface)",
                     borderColor: "var(--border)",
@@ -929,7 +918,7 @@ export default function NewReportPage() {
                 type="button"
                 onClick={findOnMap}
                 disabled={geoLoading || !mapAreaText.trim()}
-                className="h-11 rounded-xl border text-sm"
+                className="h-11 rounded-md border text-sm"
                 style={{
                   borderColor: "var(--border)",
                   color: "var(--text-primary)",
@@ -943,7 +932,7 @@ export default function NewReportPage() {
               Category
 
               <select
-                className="h-11 rounded-xl border px-3 text-sm"
+                className="h-11 rounded-md border px-3 text-sm"
                 style={{
                   background: "var(--surface)",
                   borderColor: "var(--border)",
@@ -964,7 +953,7 @@ export default function NewReportPage() {
             </label>
 
             <div
-              className="mt-2 rounded-2xl border p-3"
+              className="mt-2 rounded-md border p-3"
               style={{
                 borderColor: "var(--border)",
                 background: "var(--primary-light)",
@@ -974,7 +963,7 @@ export default function NewReportPage() {
                 Click on the map to set the location pin, or type latitude/longitude.
               </p>
 
-              <div className="mt-3 overflow-hidden rounded-2xl border"
+              <div className="mt-3 overflow-hidden rounded-md border"
                 style={{ borderColor: "var(--border)" }}
               >
                 <div className="h-72 w-full">
@@ -995,7 +984,7 @@ export default function NewReportPage() {
                 Latitude (optional)
 
                 <input
-                  className="h-11 rounded-xl border px-3 text-sm"
+                  className="h-11 rounded-md border px-3 text-sm"
                   style={{
                     background: "var(--surface)",
                     borderColor: "var(--border)",
@@ -1010,7 +999,7 @@ export default function NewReportPage() {
                 Longitude (optional)
 
                 <input
-                  className="h-11 rounded-xl border px-3 text-sm"
+                  className="h-11 rounded-md border px-3 text-sm"
                   style={{
                     background: "var(--surface)",
                     borderColor: "var(--border)",
@@ -1026,7 +1015,7 @@ export default function NewReportPage() {
               Description
 
               <textarea
-                className="min-h-[120px] rounded-xl border px-3 py-2 text-sm"
+                className="min-h-[120px] rounded-md border px-3 py-2 text-sm"
                 style={{
                   background: "var(--surface)",
                   borderColor: "var(--border)",
@@ -1045,7 +1034,7 @@ export default function NewReportPage() {
                 type="file"
                 accept="image/*"
                 multiple
-                className="h-11 rounded-xl border px-3 text-sm"
+                className="h-11 rounded-md border px-3 text-sm"
                 style={{
                   background: "var(--surface)",
                   borderColor: "var(--border)",
@@ -1063,7 +1052,7 @@ export default function NewReportPage() {
                 {previewBody.map((src) => (
                   <div
                     key={src}
-                    className="overflow-hidden rounded-xl border"
+                    className="overflow-hidden rounded-md border"
                     style={{ borderColor: "var(--border)" }}
                   >
                     <img
@@ -1076,23 +1065,25 @@ export default function NewReportPage() {
               </div>
             )}
 
-            {error && (
-              <div className="rounded-xl border px-3 py-2 text-sm text-red-600">
-                {error}
+            {createReportMutation.isError && (
+              <div className="rounded-md border px-3 py-2 text-sm text-red-600">
+                {createReportMutation.error instanceof Error 
+                  ? createReportMutation.error.message 
+                  : 'Failed to create report'}
               </div>
             )}
 
             <button
               type="submit"
-              disabled={!canSubmit || submitting}
-              className="mt-2 h-11 rounded-xl px-4 text-sm font-medium disabled:opacity-50"
+              disabled={!canSubmit || createReportMutation.isPending}
+              className="mt-2 h-11 rounded-md px-4 text-sm font-medium disabled:opacity-50 disabled:cursor-wait"
               style={{
                 background: "var(--primary)",
                 color: "var(--text-on-primary)",
                 boxShadow: "var(--shadow-green)",
               }}
             >
-              {submitting ? "Creating..." : "Create report"}
+              {createReportMutation.isPending ? "Creating..." : "Create report"}
             </button>
           </form>
         </div>

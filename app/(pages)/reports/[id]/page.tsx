@@ -1,11 +1,18 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { requireServerSession } from "@/lib/authServer";
-import IssueDetailClient from "@/app/_components/common/IssueDetailClient";
-import { PageShell } from "@/app/_components/global/AppSidebar";
+import IssueDetailClient from "@/app/(pages)/reports/_components/IssueDetailClient";
+import { PageShell } from "@/components/global/AppSidebar";
 import { ChevronLeft, FileText } from "lucide-react";
 
 export const dynamic = "force-dynamic";
+
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
+  const { id } = await params;
+  const report = await prisma.report.findUnique({ where: { id }, select: { title: true } });
+  return { title: report?.title ?? "Report Detail" };
+}
 
 export default async function ReportDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -31,11 +38,11 @@ export default async function ReportDetailPage({ params }: { params: Promise<{ i
       <PageShell>
         <div className="flex items-center justify-center min-h-screen p-10">
           <div className="text-center">
-            <div className="w-16 h-16 bg-green-50 text-green-600 rounded-2xl flex items-center justify-center mx-auto mb-6">
+            <div className="w-16 h-16 bg-green-50 text-green-600 rounded-md flex items-center justify-center mx-auto mb-6">
               <FileText size={32} />
             </div>
             <h1 className="text-2xl font-bold text-gray-900 mb-2">Report not found</h1>
-            <Link href="/feed" className="inline-flex items-center gap-2 px-6 py-3 bg-green-600 text-white font-bold rounded-2xl text-sm no-underline mt-4">
+            <Link href="/feed" className="inline-flex items-center gap-2 px-6 py-3 bg-green-600 text-white font-bold rounded-md text-sm no-underline mt-4">
               <ChevronLeft size={18} /> Back to Feed
             </Link>
           </div>

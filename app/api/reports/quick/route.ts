@@ -1,6 +1,5 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { uploadToCloudinary } from "@/lib/cloudinaryUpload";
 import { getOrCreateQrGuestUser } from "@/lib/qrGuestUser";
 import { notifyOnReportCreatedAsync } from "@/lib/notifications/notifyOnReportCreated";
 import { lookupMlaByArea } from "@/public/data/areaToMla";
@@ -32,12 +31,8 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Invalid category" }, { status: 400 });
   }
 
-  const imagesToCreate: { isMain: boolean; url: string }[] = [];
-  const formMainImage = form.get("mainImage");
-  if (formMainImage instanceof File && formMainImage.size > 0) {
-    const url = await uploadToCloudinary(formMainImage);
-    if (url) imagesToCreate.push({ isMain: true, url });
-  }
+  // Image upload placeholder — wire up a storage provider here when ready
+  void form.get("mainImage");
 
   const guestUser = await getOrCreateQrGuestUser();
   const mla = lookupMlaByArea(areaName);
@@ -53,7 +48,7 @@ export async function POST(req: Request) {
       createdById: guestUser.id,
       reporterName,
       reportSource: "QR",
-      images: { create: imagesToCreate },
+      images: { create: [] },
     },
     include: {
       createdBy: { select: { id: true, name: true, role: true } },

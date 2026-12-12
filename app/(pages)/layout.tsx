@@ -1,5 +1,5 @@
-import SidebarLayout from "@/app/_components/global/SidebarLayout";
-import NavbarServer from "@/app/_components/global/NavbarServer";
+import SidebarLayout from "@/components/global/SidebarLayout";
+import NavbarServer from "@/components/global/NavbarServer";
 
 export default function PagesLayout({ children }: { children: React.ReactNode }) {
   return (

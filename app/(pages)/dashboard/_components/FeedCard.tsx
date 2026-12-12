@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ArrowUp, FileText, MapPin, MessageSquare, ChevronRight } from "lucide-react";
 import { useState, useEffect } from "react";
 import { useUpvoteMutation } from "@/hooks/useUpvoteMutation";
+import { getStatusStyle, type ReportStatus } from "@/lib/styleHelpers";
 
 type FeedCardProps = {
   id: string;
@@ -16,16 +17,6 @@ type FeedCardProps = {
   imgSrc: string | null;
   isEscalated: boolean;
   userUpvoted?: boolean;
-};
-
-const STATUS_CLASS: Record<string, string> = {
-  REPORTED: "status-reported",
-  ASSIGNED: "status-assigned",
-  IN_PROGRESS: "status-inprogress",
-  RESOLVED_PENDING_VERIFICATION: "status-pending",
-  CONFIRMED_FIXED: "status-confirmed",
-  REOPENED: "status-reopened",
-  REJECTED: "status-rejected",
 };
 
 const STATUS_LABEL: Record<string, string> = {
@@ -84,7 +75,7 @@ export default function FeedCard({
     }
   }, [upvoteMutation.isError, initialUpvote, initialUpvoted]);
 
-  const sc = STATUS_CLASS[status] ?? "";
+  const statusStyle = getStatusStyle(status as ReportStatus);
 
   return (
     <Link
@@ -104,7 +95,7 @@ export default function FeedCard({
         )}
         
         <div className="absolute top-4 left-4 flex flex-wrap gap-2">
-          <span className={`rounded-full px-3 py-1 text-[10px] font-bold uppercase tracking-widest  ${sc}`}>
+          <span className="rounded-full px-3 py-1 text-[10px] font-bold uppercase tracking-widest" style={statusStyle}>
             {STATUS_LABEL[status] ?? status.replace(/_/g, " ")}
           </span>
           {isEscalated && (

@@ -80,22 +80,13 @@ export default function AppSidebar({ user: serverUser }: { user?: SidebarUser | 
         <button
           type="button"
           aria-label="Close menu"
-          className="fixed inset-0 bg-black/40 z-[55] lg:hidden border-0 p-0 cursor-pointer"
+          className="fixed inset-0 bg-black/40 z-[9995] lg:hidden border-0 p-0 cursor-pointer"
           onClick={() => setSidebarOpen(false)}
         />
       )}
 
-      <button
-        type="button"
-        onClick={toggleSidebar}
-        className="fixed top-3.5 left-3 z-[100] lg:hidden p-2 bg-white border border-gray-100 rounded-md  text-gray-600"
-        aria-label={sidebarOpen ? "Close menu" : "Open menu"}
-      >
-        {sidebarOpen ? <X size={20} /> : <Menu size={20} />}
-      </button>
-
       <aside
-        className={`border-r border-gray-100 flex flex-col fixed h-full bg-white z-[60] overflow-hidden transition-transform duration-300 ease-in-out ${
+        className={`border-r border-gray-100 flex flex-col fixed h-full bg-white z-[9996] overflow-hidden transition-transform duration-300 ease-in-out ${
           sidebarOpen ? "translate-x-0 w-64" : "-translate-x-full lg:translate-x-0 lg:w-20"
         }`}
       >

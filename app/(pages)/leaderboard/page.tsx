@@ -166,7 +166,7 @@ export default async function LeaderboardPage({
             <p className="text-gray-500 text-sm font-medium">This month&apos;s snapshot</p>
           </div>
           <div className="flex items-center gap-2">
-            <div className="px-5 py-2.5 bg-green-50 text-green-600 text-xs font-bold rounded-md border border-green-100">
+            <div className="px-5 py-2.5 bg-white text-gray-900 text-xs font-bold rounded-md border-2 border-gray-200">
               {monthLabel}
             </div>
           </div>
@@ -191,7 +191,7 @@ export default async function LeaderboardPage({
                 <span className="text-xl font-bold opacity-60">/100</span>
               </div>
               <h3 className="text-xl font-bold mb-3 tracking-tight">Civic Health Score</h3>
-              <p className="text-white/80 text-xs leading-relaxed font-medium flex items-center gap-2">
+              <p style={{ color: '#ffffff', fontSize: '12px', lineHeight: '1.75', fontWeight: 500, display: 'flex', alignItems: 'center', gap: '8px' }}>
                 <CheckCircle2 size={14} />
                 {confirmedThisMonth} confirmed fixed this month
               </p>
@@ -200,10 +200,10 @@ export default async function LeaderboardPage({
 
           <div className="lg:col-span-2 grid grid-cols-2 gap-4">
             {[
-              { label: "Total Issues", value: totalReports.toLocaleString(), icon: AlertTriangle, color: "text-amber-500", bg: "bg-amber-50" },
-              { label: "Resolution Rate", value: `${resolutionRate.toFixed(1)}%`, icon: TrendingUp, color: "text-green-600", bg: "bg-green-50" },
-              { label: "Avg Fix Time", value: avgDays > 0 ? `${avgDays.toFixed(1)}d` : "-", icon: Clock, color: "text-blue-500", bg: "bg-blue-50" },
-              { label: "Escalated (30+ days)", value: escalatedCount.toLocaleString(), icon: XCircle, color: "text-red-500", bg: "bg-red-50" },
+              { label: "Total Issues", value: totalReports.toLocaleString(), icon: AlertTriangle, color: "text-amber-500", bg: "bg-amber-50 border border-amber-100" },
+              { label: "Resolution Rate", value: `${resolutionRate.toFixed(1)}%`, icon: TrendingUp, color: "text-green-600", bg: "bg-white border-2 border-green-100" },
+              { label: "Avg Fix Time", value: avgDays > 0 ? `${avgDays.toFixed(1)}d` : "-", icon: Clock, color: "text-blue-500", bg: "bg-blue-50 border border-blue-100" },
+              { label: "Escalated (30+ days)", value: escalatedCount.toLocaleString(), icon: XCircle, color: "text-red-500", bg: "bg-red-50 border border-red-100" },
             ].map((stat, i) => (
               <div key={i} className="p-4 lg:p-6 rounded-md bg-white border border-gray-100  flex flex-col justify-between group hover:-translate-y-1 transition-transform">
                 <div className={`w-10 h-10 ${stat.bg} ${stat.color} rounded-md flex items-center justify-center mb-4 group-hover:scale-110 transition-transform`}>
@@ -240,7 +240,7 @@ export default async function LeaderboardPage({
                   <Link
                     key={mla.slug}
                     href={`/authorities/mla/${mla.slug}`}
-                    className="flex items-center justify-between p-3.5 rounded-md bg-green-50 border border-green-100 hover:border-green-300 transition-all cursor-pointer group/item no-underline"
+                    className="flex items-center justify-between p-3.5 rounded-md bg-white border-2 border-green-200 hover:border-green-400 transition-all cursor-pointer group/item no-underline"
                   >
                     <div className="flex items-center gap-3">
                       <div className="w-7 h-7 bg-green-600 text-white rounded-md flex items-center justify-center font-bold text-[10px]  group-hover/item:scale-110 transition-transform">
@@ -330,7 +330,7 @@ export default async function LeaderboardPage({
                 </div>
                 <div className="relative z-10">
                   <div className="flex items-center justify-between mb-4">
-                    <div className={`w-12 h-12 rounded-md flex items-center justify-center text-xl font-bold ${i === 0 ? "bg-white/20" : "bg-green-50 text-green-600"}`}>
+                    <div className={`w-12 h-12 rounded-md flex items-center justify-center text-xl font-bold ${i === 0 ? "bg-white/20" : "bg-white text-green-600 border-2 border-green-200"}`}>
                       #{i + 1}
                     </div>
                     <TrendingUp size={20} className={i === 0 ? "text-white/60" : "text-green-600"} />
@@ -374,7 +374,7 @@ export default async function LeaderboardPage({
                           <div className="text-sm font-bold text-gray-900 truncate">{mla.mlaName}</div>
                           <div className="text-[9px] font-bold text-gray-400 uppercase tracking-widest truncate">{mla.constituency}</div>
                           <div className="mt-2 flex flex-wrap gap-2">
-                            <span className="inline-flex items-center gap-1 text-[10px] font-bold text-green-600 bg-green-50 px-2 py-0.5 rounded-full">
+                            <span className="inline-flex items-center gap-1 text-[10px] font-bold text-green-600 bg-white px-2 py-0.5 rounded-full border-2 border-green-100">
                               <CheckCircle2 size={12} /> {mla.resolutionRate.toFixed(0)}%
                             </span>
                             <span className="inline-flex items-center gap-1 text-[10px] font-bold text-gray-500 bg-gray-50 px-2 py-0.5 rounded-full">
@@ -394,9 +394,9 @@ export default async function LeaderboardPage({
               <div className="hidden lg:block overflow-x-auto">
             <table className="w-full text-left border-collapse min-w-[800px]">
                 <thead>
-                  <tr className="bg-green-50/50 border-b border-gray-100">
+                  <tr className="bg-white border-b-2 border-gray-200">
                     {["Rank", "MLA & Ward", "Resolution %", "Fixed", "Pending", "Avg Days", "Reopened", "Ignored"].map((h) => (
-                      <th key={h} className="px-6 py-4 text-[9px] font-bold text-gray-400 uppercase tracking-[0.2em]">{h}</th>
+                      <th key={h} className="px-6 py-4 text-[9px] font-bold text-gray-500 uppercase tracking-[0.2em]">{h}</th>
                     ))}
                   </tr>
                 </thead>
@@ -416,7 +416,7 @@ export default async function LeaderboardPage({
                         </td>
                         <td className="px-6 py-4">
                           <Link href={`/authorities/mla/${mla.slug}`} className="no-underline flex items-center gap-3">
-                            <div className="w-8 h-8 rounded-md bg-green-50 overflow-hidden flex-shrink-0 flex items-center justify-center text-green-600 font-bold text-sm border border-gray-100">
+                            <div className="w-8 h-8 rounded-md bg-white overflow-hidden flex-shrink-0 flex items-center justify-center text-green-600 font-bold text-sm border-2 border-green-100">
                               {mla.photoUrl ? (
                                 <img src={mla.photoUrl} alt={mla.mlaName} className="w-full h-full object-cover" />
                               ) : (
@@ -431,7 +431,7 @@ export default async function LeaderboardPage({
                         </td>
                         <td className="px-6 py-4">
                           <div className="flex items-center gap-2">
-                            <div className="flex-1 h-1 bg-green-50 rounded-full overflow-hidden max-w-[60px]">
+                            <div className="flex-1 h-1 bg-gray-100 rounded-full overflow-hidden max-w-[60px]">
                               <div
                                 className="h-full bg-green-600 rounded-full transition-all duration-1000"
                                 style={{ width: `${mla.resolutionRate}%` }}
@@ -499,18 +499,18 @@ export default async function LeaderboardPage({
             </div>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               {MUNICIPAL_BODIES.map((body) => (
-                <div key={body.name} className={`relative overflow-hidden p-6 rounded-md border  group hover:-translate-y-1 transition-all cursor-pointer ${body.color}`}>
+                <div key={body.name} className={`relative overflow-hidden p-6 rounded-md border group hover:-translate-y-1 transition-all cursor-pointer bg-white ${body.color.replace('bg-', 'border-').replace('text-', '')} hover:shadow-md`}>
                   <div className="absolute -bottom-8 -right-8 opacity-[0.06] group-hover:scale-110 transition-transform duration-700 pointer-events-none">
-                    <Shield size={120} />
+                    <Shield size={120} className={body.color.split(' ')[1]} />
                   </div>
                   <div className="relative z-10">
-                    <div className={`w-12 h-12 ${body.iconBg} rounded-md flex items-center justify-center mb-4 group-hover:scale-110 transition-transform`}>
+                    <div className={`w-12 h-12 ${body.iconBg} rounded-md flex items-center justify-center mb-4 group-hover:scale-110 transition-transform ${body.color.split(' ')[1]}`}>
                       <Shield size={24} />
                     </div>
-                    <h4 className="text-lg font-bold mb-0.5 tracking-tight">{body.name}</h4>
-                    <p className="text-[10px] font-bold opacity-60 uppercase tracking-widest mb-3">{body.fullName}</p>
-                    <p className="text-xs font-medium opacity-70 leading-relaxed">{body.desc}</p>
-                    <div className="mt-4 flex items-center gap-2 text-[10px] font-bold opacity-70">View Reports <ArrowUpRight size={12} /></div>
+                    <h4 className="text-lg font-bold mb-0.5 tracking-tight text-gray-900">{body.name}</h4>
+                    <p className="text-[10px] font-bold text-gray-500 uppercase tracking-widest mb-3">{body.fullName}</p>
+                    <p className="text-xs font-medium text-gray-600 leading-relaxed">{body.desc}</p>
+                    <div className={`mt-4 flex items-center gap-2 text-[10px] font-bold ${body.color.split(' ')[1]}`}>View Reports <ArrowUpRight size={12} /></div>
                   </div>
                 </div>
               ))}
@@ -531,11 +531,11 @@ export default async function LeaderboardPage({
               </div>
               <form action="/leaderboard" method="get" className="relative w-full lg:w-auto">
                 {sort !== "overall" && <input type="hidden" name="sort" value={sort} />}
-                <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-300" size={16} />
+                <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400" size={16} />
                 <input
                   type="search" name="q" defaultValue={q ?? ""}
                   placeholder="Search by name or ward..."
-                  className="w-full lg:w-64 pl-10 pr-4 py-2 bg-green-50 border border-green-100 focus:border-green-300 rounded-md text-xs font-medium outline-none transition-all"
+                  className="w-full lg:w-64 pl-10 pr-4 py-2 bg-white border-2 border-gray-200 focus:border-green-400 rounded-md text-xs font-medium outline-none transition-all"
                 />
               </form>
             </div>
@@ -578,7 +578,7 @@ export default async function LeaderboardPage({
                             <span className="text-[9px] font-bold text-gray-400 uppercase tracking-widest">Resolution</span>
                             <span className="text-xs font-bold text-green-600">{mla.resolutionRate.toFixed(0)}%</span>
                           </div>
-                          <div className="h-1 bg-green-50 rounded-full overflow-hidden">
+                          <div className="h-1 bg-gray-100 rounded-full overflow-hidden">
                             <div className="h-full bg-green-600 rounded-full" style={{ width: `${mla.resolutionRate}%` }} />
                           </div>
                         </div>

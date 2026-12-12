@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { getMlaBySlug } from "@/lib/mlaStats";
 import MlaProfileClient from "@/app/(pages)/authorities/_components/MlaProfileClient";
 import { PageShell } from "@/components/global/AppSidebar";
+import { getStatusStyle } from "@/lib/styleHelpers";
 import {
   ChevronLeft, MapPin, ArrowUpRight, TrendingUp, Activity,
   Zap, AlertCircle, FileText, AlertTriangle, CheckCircle2,
@@ -12,14 +13,14 @@ import {
 
 const UNRESOLVED = ["REPORTED", "ASSIGNED", "IN_PROGRESS", "RESOLVED_PENDING_VERIFICATION", "REOPENED"];
 
-const STATUS_CONFIG: Record<string, { label: string; class: string }> = {
-  REPORTED: { label: "Reported", class: "status-reported" },
-  ASSIGNED: { label: "Assigned", class: "status-assigned" },
-  IN_PROGRESS: { label: "In Progress", class: "status-inprogress" },
-  RESOLVED_PENDING_VERIFICATION: { label: "Pending Verification", class: "status-pending" },
-  CONFIRMED_FIXED: { label: "Confirmed Fixed", class: "status-confirmed" },
-  REOPENED: { label: "Reopened", class: "status-reopened" },
-  REJECTED: { label: "Rejected", class: "status-rejected" },
+const STATUS_CONFIG: Record<string, { label: string }> = {
+  REPORTED: { label: "Reported" },
+  ASSIGNED: { label: "Assigned" },
+  IN_PROGRESS: { label: "In Progress" },
+  RESOLVED_PENDING_VERIFICATION: { label: "Pending Verification" },
+  CONFIRMED_FIXED: { label: "Confirmed Fixed" },
+  REOPENED: { label: "Reopened" },
+  REJECTED: { label: "Rejected" },
 };
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
@@ -189,7 +190,8 @@ export default async function MlaProfilePage({ params }: { params: Promise<{ slu
                   {reports.slice(0, 6).map((r: any) => {
                     const main = r.images[0];
                     const imgSrc = main ? main.url : null;
-                    const sc = STATUS_CONFIG[r.status] ?? { label: r.status, class: "" };
+                    const sc = STATUS_CONFIG[r.status] ?? { label: r.status };
+                    const statusStyle = getStatusStyle(r.status);
                     return (
                       <Link key={r.id} href={`/reports/${r.id}`} className="group flex gap-4 bg-white border border-gray-100 rounded-md overflow-hidden shadow-sm hover:shadow-lg hover:-translate-y-0.5 transition-all no-underline">
                         <div className="w-24 h-24 flex-shrink-0 bg-green-50 overflow-hidden">
@@ -201,7 +203,12 @@ export default async function MlaProfilePage({ params }: { params: Promise<{ slu
                           <div>
                             <div className="flex items-start justify-between gap-3 mb-1.5">
                               <h3 className="text-sm font-bold text-gray-900 group-hover:text-green-600 transition-colors line-clamp-1">{r.title}</h3>
-                              <span className={`text-[9px] font-bold px-2.5 py-0.5 rounded-full flex-shrink-0 ${sc.class}`}>{sc.label}</span>
+                              <span 
+                                className="text-[9px] font-bold px-2.5 py-0.5 rounded-full flex-shrink-0"
+                                style={statusStyle}
+                              >
+                                {sc.label}
+                              </span>
                             </div>
                             <p className="text-[10px] text-gray-400 font-bold uppercase tracking-widest">{r.category.replaceAll("_", " ")} · {r.areaName}</p>
                           </div>

@@ -8,6 +8,7 @@ import { useAddCommentMutation } from "@/hooks/useAddCommentMutation";
 import { useUpdateStatusMutation } from "@/hooks/useUpdateStatusMutation";
 import { useVerifyFixMutation } from "@/hooks/useVerifyFixMutation";
 import { useUIStore } from "@/app/_store/ui";
+import { getStatusStyle, type ReportStatus } from "@/lib/styleHelpers";
 import {
   ArrowUp,
   CheckCircle2,
@@ -95,14 +96,14 @@ type Report = {
 
 
 
-const STATUS_CONFIG: Record<string, { label: string; class: string }> = {
-  REPORTED: { label: "Reported", class: "status-reported" },
-  ASSIGNED: { label: "Assigned", class: "status-assigned" },
-  IN_PROGRESS: { label: "In Progress", class: "status-in_progress" },
-  RESOLVED_PENDING_VERIFICATION: { label: "Resolved (Awaiting Citizen Approval)", class: "status-pending" },
-  CONFIRMED_FIXED: { label: "Confirmed Fixed", class: "status-confirmed" },
-  REOPENED: { label: "Reopened", class: "status-reopened" },
-  REJECTED: { label: "Rejected", class: "status-rejected" },
+const STATUS_CONFIG: Record<string, { label: string }> = {
+  REPORTED: { label: "Reported" },
+  ASSIGNED: { label: "Assigned" },
+  IN_PROGRESS: { label: "In Progress" },
+  RESOLVED_PENDING_VERIFICATION: { label: "Resolved (Awaiting Citizen Approval)" },
+  CONFIRMED_FIXED: { label: "Confirmed Fixed" },
+  REOPENED: { label: "Reopened" },
+  REJECTED: { label: "Rejected" },
 };
 
 const STATUS_OPTIONS_FOR_AUTHORITY: Record<string, { value: string; label: string }[]> = {
@@ -310,7 +311,8 @@ export default function IssueDetailClient({
   const mainImage = report.images.find((x) => x.isMain);
   const bodyImages = report.images.filter((x) => !x.isMain);
   const mainSrc = mainImage ? mainImage.url : null;
-  const statusConfig = STATUS_CONFIG[report.status] ?? { label: report.status, class: "" };
+  const statusConfig = STATUS_CONFIG[report.status] ?? { label: report.status };
+  const statusStyle = getStatusStyle(report.status as ReportStatus);
   const isReporter = user?.id === report.createdById;
   const isAuthority = user?.role === "AUTHORITY";
   const isPendingVerification = report.status === "RESOLVED_PENDING_VERIFICATION";
@@ -385,7 +387,10 @@ export default function IssueDetailClient({
               {upvoteCount}
             </button>
 
-            <div className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-[10px] font-bold uppercase tracking-wider border ${statusConfig.class}`}>
+            <div 
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-md text-[10px] font-bold uppercase tracking-wider border"
+              style={statusStyle}
+            >
               <Clock size={11} />
               {statusConfig.label}
             </div>

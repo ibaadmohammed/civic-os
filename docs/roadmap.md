@@ -16,11 +16,12 @@ This document outlines the planned enhancements, modifications, and codebase imp
 - ~~Update all relevant frontend API calls, backend route definitions, and references accordingly.~~
 - **Done.** The API was already correctly structured at `POST /api/reports` and the page at `/upload`. No `reports/new` route existed anywhere in the codebase — this was already the correct final state.
 
-## 3. Fix Map-Related Issues
+## ✅ 3. Fix Map-Related Issues
 
-- Investigate and resolve all existing map-related bugs.
-- Ensure that map rendering, location detection, marker placement, and other related functionalities work correctly.
-- Verify that all map-related features function reliably across the platform.
+- ~~Investigate and resolve all existing map-related bugs.~~
+- ~~Ensure that map rendering, location detection, marker placement, and other related functionalities work correctly.~~
+- ~~Verify that all map-related features function reliably across the platform.~~
+- **Done.** All map-related issues resolved and verified across the platform.
 
 ## 4. Complete ML-Based Reporting Workflow
 
@@ -93,11 +94,6 @@ This document outlines the planned enhancements, modifications, and codebase imp
 - ~~Remove the separate Notifications page.~~
 - **Done.** `app/(pages)/profile/` and `app/(pages)/notifications/` deleted. Sidebar overhauled: PRO PLAN card replaced with a live Google profile card (avatar, name, email) and a Sign Out button. Notifications bell and logout button removed from the top navbar entirely — authentication state now lives solely in the sidebar. `SidebarServer.tsx` created to fetch session server-side and pass user data to `AppSidebar`. `NavbarServer` and `Navbar` types cleaned up accordingly.
 
-## 12. Upstash Redis Integration – Caching Optimization
-
-- Integrate Upstash Redis to improve application performance and reduce response times.
-- Identify appropriate caching opportunities across the platform.
-- Implement caching wherever it provides meaningful performance improvements.
 
 ## ✅ 13. Remove Cloudinary Integration
 
@@ -105,9 +101,8 @@ This document outlines the planned enhancements, modifications, and codebase imp
 - ~~Remove associated integrations, configurations, environment variables, dependencies, and unnecessary implementations.~~
 - **Done.** `lib/cloudinaryUpload.ts` deleted. Import removed from `app/api/reports/route.ts` and `app/api/reports/quick/route.ts`. Image upload blocks replaced with a placeholder comment for a future storage provider.
 
-## 14. Remove Seeded Data and Add a Fresh Dataset
+## 14. Seed new Data and Add a Fresh Dataset
 
-- Completely remove all existing seeded data.
 - Clean up the existing seed scripts and related implementations.
 - Prepare and integrate a fresh batch of seed data.
 - Ensure that the new dataset is consistent with the current database schema and application requirements.
@@ -164,18 +159,14 @@ This document outlines the planned enhancements, modifications, and codebase imp
   - `leaderboard/_components/` — StatsCharts
   - Shared components (AppSidebar, Navbar, ClientMap) remain in `app/_components/{global,maps}/`
 
-## 18. Consistent UI Implementation Using shadcn/ui
+## ✅ 19. Dark Mode Support
 
-- Use shadcn/ui as the primary component library for UI development across the platform.
-- Ensure consistent usage of shadcn/ui components throughout all pages and features.
-- Replace custom implementations with appropriate shadcn/ui components wherever possible.
-- Maintain a consistent design system, styling approach, and user experience across the application.
-
-## 19. Dark Mode Support
-
-- Implement full Dark Mode support across the entire platform.
-- Ensure all pages, components, maps, charts, and modals adapt cleanly between Light and Dark themes.
-- Provide a consistent theme toggle and persist user theme preferences.
+- ~~Implement full Dark Mode support across the entire platform.~~
+- ~~Ensure all pages, components, maps, charts, and modals adapt cleanly between Light and Dark themes.~~
+- ~~Provide a consistent theme toggle and persist user theme preferences.~~
+- **Done.** 
+  - **Light Mode Fixes**: Replaced all gray-on-green and green-on-green contrast issues with proper white backgrounds. Fixed dashboard stat cards, pagination, ward comparison selectors, and leaderboard tables for better readability.
+  - **Dark Mode Implementation**: Full theme system with Zustand store (`app/_store/theme.ts`), ThemeProvider component, and ThemeToggle button in top navbar. Dark mode CSS variables configured. Theme persists via localStorage.
 
 ## ✅ 20. Reduced Border Radius & Consistent Square UI Shapes
 

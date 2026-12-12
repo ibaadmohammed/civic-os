@@ -14,6 +14,7 @@ import DashboardCharts from "@/app/(pages)/dashboard/_components/DashboardCharts
 import FeedCard from "@/app/(pages)/dashboard/_components/FeedCard";
 import ReportsGlobalMapClient from "@/app/(pages)/reports/_components/ReportsGlobalMapClient";
 import CompareMapWrapper from "@/app/(pages)/dashboard/_components/CompareMapWrapper";
+import { getStatusStyle } from "@/lib/styleHelpers";
 import {
   FileText,
   CheckCircle2,
@@ -31,14 +32,14 @@ import {
   GitCompare,
 } from "lucide-react";
 
-const STATUS_CONFIG: Record<string, { label: string; class: string }> = {
-  REPORTED: { label: "Reported", class: "status-reported" },
-  ASSIGNED: { label: "Assigned", class: "status-assigned" },
-  IN_PROGRESS: { label: "In Progress", class: "status-inprogress" },
-  RESOLVED_PENDING_VERIFICATION: { label: "Pending Verification", class: "status-pending" },
-  CONFIRMED_FIXED: { label: "Confirmed Fixed", class: "status-confirmed" },
-  REOPENED: { label: "Reopened", class: "status-reopened" },
-  REJECTED: { label: "Rejected", class: "status-rejected" },
+const STATUS_CONFIG: Record<string, { label: string }> = {
+  REPORTED: { label: "Reported" },
+  ASSIGNED: { label: "Assigned" },
+  IN_PROGRESS: { label: "In Progress" },
+  RESOLVED_PENDING_VERIFICATION: { label: "Pending Verification" },
+  CONFIRMED_FIXED: { label: "Confirmed Fixed" },
+  REOPENED: { label: "Reopened" },
+  REJECTED: { label: "Rejected" },
 };
 
 const STATUS_FILTER_OPTIONS = [
@@ -260,22 +261,48 @@ export default async function DashboardPage({
     <div className="px-4 py-5 lg:p-6 max-w-full overflow-x-hidden">
 
       {/* -- Stat cards -- */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 lg:gap-4 mb-6 lg:mb-8">
+      <div 
+        className="stat-cards-container lg:grid lg:grid-cols-4"
+        style={{ 
+          display: 'flex',
+          gap: '16px', 
+          marginBottom: '32px',
+          overflowX: 'auto',
+          scrollbarWidth: 'none',
+          msOverflowStyle: 'none',
+          WebkitOverflowScrolling: 'touch'
+        }}
+      >
         {statCards.map((stat, i) => {
           const Icon = stat.icon;
+          const bgColor = stat.color === "bg-green-600" ? "#16a34a" : stat.color === "bg-amber-500" ? "#f59e0b" : "#1f2937";
           return (
-            <div key={stat.id} className={`relative overflow-hidden p-3.5 lg:p-5 rounded-md  ${stat.color} text-white group cursor-pointer`}>
-              <div className="absolute -bottom-4 -right-4 opacity-20 group-hover:scale-110 transition-transform duration-700 pointer-events-none">
+            <div 
+              key={stat.id} 
+              className="flex-shrink-0 lg:flex-shrink"
+              style={{ 
+                position: 'relative', 
+                overflow: 'hidden', 
+                padding: '20px', 
+                borderRadius: '6px', 
+                backgroundColor: bgColor, 
+                color: '#ffffff', 
+                cursor: 'pointer', 
+                minHeight: '160px',
+                minWidth: '220px'
+              }}
+            >
+              <div style={{ position: 'absolute', bottom: '-16px', right: '-16px', opacity: 0.2, pointerEvents: 'none' }}>
                 <Icon size={80} />
               </div>
-              <div className="relative z-10">
-                <div className="flex items-center justify-between mb-4">
-                  <div className="w-9 h-9 bg-white/20 rounded-md flex items-center justify-center"><Icon size={18} /></div>
-                  <div className="text-xs font-bold bg-white/20 px-2 py-0.5 rounded-full">{stat.trend}</div>
+              <div style={{ position: 'relative', zIndex: 10 }}>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px' }}>
+                  <div style={{ width: '36px', height: '36px', backgroundColor: 'rgba(255,255,255,0.2)', borderRadius: '6px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Icon size={18} /></div>
+                  <div style={{ fontSize: '11px', fontWeight: 700, backgroundColor: 'rgba(255,255,255,0.3)', padding: '4px 10px', borderRadius: '999px', color: '#ffffff' }}>{stat.trend}</div>
                 </div>
-                <div className="text-xl lg:text-2xl font-bold mb-1 tracking-tight">{stat.value}</div>
-                <div className="text-[10px] lg:text-xs font-bold opacity-90 uppercase tracking-widest">{stat.label}</div>
-                <p className="text-[10px] opacity-60 mt-2">{stat.desc}</p>
+                <div style={{ fontSize: '28px', fontWeight: 700, marginBottom: '6px', letterSpacing: '-0.02em', color: '#ffffff' }}>{stat.value}</div>
+                <div style={{ fontSize: '11px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.1em', color: '#ffffff', marginBottom: '8px' }}>{stat.label}</div>
+                <p style={{ fontSize: '11px', marginTop: '8px', color: '#ffffff', lineHeight: '1.5' }}>{stat.desc}</p>
               </div>
             </div>
           );
@@ -288,7 +315,7 @@ export default async function DashboardPage({
         <div className="bg-white overflow-hidden group">
           <div className="px-4 lg:px-6 py-3 lg:py-4 border-b border-gray-100 flex items-center gap-3 relative overflow-hidden">
             <div className="absolute top-0 right-0 p-4 opacity-5 group-hover:opacity-10 transition-opacity pointer-events-none"><MapIcon size={60} /></div>
-            <div className="w-10 h-10 bg-green-50 text-green-600 rounded-md flex items-center justify-center relative z-10"><MapIcon size={20} /></div>
+            <div className="w-10 h-10 bg-white text-gray-900 rounded-md flex items-center justify-center relative z-10 border border-gray-200"><MapIcon size={20} /></div>
             <div className="relative z-10">
               <h2 className="text-lg font-bold text-gray-900">Live Heatmap</h2>
               <p className="text-[10px] text-gray-400 font-bold uppercase tracking-widest">Zone-wise density</p>
@@ -322,11 +349,12 @@ export default async function DashboardPage({
                 <p className="text-sm text-gray-400">No issues assigned to you.</p>
               ) : (
                 authorityReports.slice(0, 6).map((r: any) => {
-                  const sc = STATUS_CONFIG[r.status] ?? { label: r.status, class: "" };
+                  const sc = STATUS_CONFIG[r.status] ?? { label: r.status };
+                  const statusStyle = getStatusStyle(r.status as any);
                   return (
                     <Link key={r.id} href={`/reports/${r.id}`} className="flex items-center justify-between rounded-md border border-blue-200 bg-white px-3 py-2 transition hover:bg-blue-50 no-underline">
                       <span className="truncate text-xs font-medium text-blue-900">{r.title}</span>
-                      <span className={`shrink-0 rounded-full px-1.5 py-0.5 text-[8px] font-medium ${sc.class}`}>{sc.label}</span>
+                      <span className="shrink-0 rounded-full px-1.5 py-0.5 text-[8px] font-medium" style={statusStyle}>{sc.label}</span>
                     </Link>
                   );
                 })
@@ -358,7 +386,7 @@ export default async function DashboardPage({
                 <select name="status" defaultValue={feedStatus} className="h-10 px-3 bg-white border border-gray-200 rounded-md text-xs font-bold text-gray-600 outline-none hover:border-green-300 transition-all cursor-pointer">
                   {STATUS_FILTER_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
                 </select>
-                <select name="sort" defaultValue={feedSort} className="h-10 px-3 bg-green-50 border border-green-100 rounded-md text-xs font-bold text-green-600 outline-none cursor-pointer col-span-2 lg:col-span-1">
+                <select name="sort" defaultValue={feedSort} className="h-10 px-3 bg-white border border-gray-200 rounded-md text-xs font-bold text-gray-600 outline-none hover:border-green-300 transition-all cursor-pointer col-span-2 lg:col-span-1">
                   {SORT_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
                 </select>
                 <button type="submit" className="col-span-2 lg:col-span-1 flex items-center justify-center gap-2 h-10 px-4 bg-white border border-gray-200 rounded-md text-xs font-bold text-gray-500 hover:border-green-300 transition-all">
@@ -413,7 +441,7 @@ export default async function DashboardPage({
                     ? Previous
                   </Link>
                 )}
-                <span className="flex items-center justify-center px-4 lg:px-6 py-3 lg:py-4 bg-green-50 text-green-600 font-bold text-sm rounded-md border border-green-100">
+                <span className="flex items-center justify-center px-4 lg:px-6 py-3 lg:py-4 bg-white text-gray-900 font-bold text-sm rounded-md border-2 border-gray-200">
                   Page {feedPage} of {feedTotalPages}
                 </span>
                 {feedPage < feedTotalPages && (
@@ -447,7 +475,7 @@ export default async function DashboardPage({
             <div className="flex flex-col gap-4 lg:flex-row lg:items-center">
               <div className="flex-1 min-w-[180px]">
                 <label className="text-[10px] font-bold text-gray-500 uppercase tracking-widest block mb-1.5">Ward 1</label>
-                <select name="ward1" defaultValue={area1} className="w-full h-10 px-3 bg-green-50 border border-green-100 focus:border-green-400 text-xs font-bold text-gray-900 rounded-md outline-none cursor-pointer">
+                <select name="ward1" defaultValue={area1} className="w-full h-10 px-3 bg-white border border-gray-200 focus:border-green-400 text-xs font-bold text-gray-900 rounded-md outline-none cursor-pointer">
                   {uniqueAreas.map((a) => <option key={a} value={a}>{a}</option>)}
                 </select>
               </div>
@@ -483,12 +511,12 @@ export default async function DashboardPage({
                       ?? Leading
                     </div>
                   )}
-                  <div className={`bg-gradient-to-br ${grad} to-gray-900 p-6 relative overflow-hidden`}>
-                    <div className="absolute -bottom-8 -right-8 opacity-10 pointer-events-none"><GitCompare size={120} color="white" /></div>
-                    <div className="relative z-10">
-                      <p className="text-[9px] font-bold text-white/60 uppercase tracking-[0.2em] mb-1.5">Ward {side}</p>
-                      <h3 className="text-xl font-bold text-white tracking-tight mb-1.5">{area}</h3>
-                      <p className="text-xs text-white/60 font-medium">MLA: <span className="text-white font-bold">{mlaData?.mla_name ?? "-"}</span></p>
+                  <div style={{ background: side === 1 ? 'linear-gradient(to bottom right, #16a34a, #1f2937)' : 'linear-gradient(to bottom right, #2563eb, #1f2937)', padding: '24px', position: 'relative', overflow: 'hidden' }}>
+                    <div style={{ position: 'absolute', bottom: '-32px', right: '-32px', opacity: 0.1, pointerEvents: 'none' }}><GitCompare size={120} color="white" /></div>
+                    <div style={{ position: 'relative', zIndex: 10 }}>
+                      <p style={{ fontSize: '9px', fontWeight: 700, color: '#ffffff', textTransform: 'uppercase', letterSpacing: '0.2em', marginBottom: '6px' }}>Ward {side}</p>
+                      <h3 style={{ fontSize: '20px', fontWeight: 700, color: '#ffffff', letterSpacing: '-0.02em', marginBottom: '6px' }}>{area}</h3>
+                      <p style={{ fontSize: '12px', color: '#ffffff', fontWeight: 500 }}>MLA: <span style={{ color: '#ffffff', fontWeight: 700 }}>{mlaData?.mla_name ?? "-"}</span></p>
                     </div>
                   </div>
                   <div className="p-4 lg:p-6">

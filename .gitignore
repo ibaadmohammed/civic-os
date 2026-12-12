@@ -39,3 +39,28 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+
+# Python ML environment
+ml/.venv/
+ml/__pycache__/
+ml/**/__pycache__/
+ml/*.pyc
+
+# YOLO model weights and training outputs
+ml/*.pt
+ml/runs/
+
+# Local raw dataset images
+ml/dataset/raw/
+
+# Python cache
+.pytest_cache/
+
+
+# Local Civicos YOLO dataset
+ml/dataset/raw/
+ml/dataset/train/
+ml/dataset/valid/
+ml/dataset/test/
+ml/dataset/**/*.cache

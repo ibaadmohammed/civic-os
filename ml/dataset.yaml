@@ -1,11 +1,14 @@
 
-path: ./dataset
+path: .
 
-train: images/train
-val: images/val
+train: train/images
+val: valid/images
+test: test/images
 
+nc: 5
 names:
-  0: waterlogging
-  1: road_damage
-  2: drainage
-  3: potholes
+  0: Drainage
+  1: Garbage_overflow
+  2: pothole
+  3: road_damage
+  4: waterlogging

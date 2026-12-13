@@ -4,7 +4,6 @@
 import {
   useEffect,
   useMemo,
-  useRef,
   useState,
 } from "react";
 import dynamic from "next/dynamic";
@@ -25,26 +24,8 @@ const ClientMap = dynamic(
   { ssr: false }
 );
 
-type Detection = {
-  label: string;
-  confidence: number;
-  bbox?: number[] | {
-    x: number;
-    y: number;
-    width: number;
-    height: number;
-  };
-};
-
-type DetectionResponse = {
-  detections: Detection[];
-  suggestedCategory?: string;
-};
-
-type Mode = "photo" | "camera";
-
 export default function NewReportPage() {
-  const { data: session, status } = useSession();
+  const { status } = useSession();
 
   const [title, setTitle] = useState("");
   const [areaName, setAreaName] = useState(AREA_TO_MLA[0]?.area ?? "");
@@ -67,19 +48,6 @@ export default function NewReportPage() {
 
   // TanStack Query Mutation
   const createReportMutation = useCreateReportMutation();
-
-  // ML detection state
-  const [mode, setMode] = useState<Mode>("photo");
-  const [detecting, setDetecting] = useState(false);
-  const [detections, setDetections] = useState<Detection[]>([]);
-  const [suggestedCategory, setSuggestedCategory] = useState("");
-  const [cameraActive, setCameraActive] = useState(false);
-  const [cameraError, setCameraError] = useState("");
-
-  const videoRef = useRef<HTMLVideoElement>(null);
-  const cameraCanvasRef = useRef<HTMLCanvasElement>(null);
-  const cameraStreamRef = useRef<MediaStream | null>(null);
-  const cameraBusyRef = useRef(false);
 
   // Auto-trigger login if not authenticated
   useEffect(() => {
@@ -131,15 +99,6 @@ export default function NewReportPage() {
     setMarker({ lat, lng });
   }, [latitude, longitude]);
 
-  // Stop camera when page is closed
-  useEffect(() => {
-    return () => {
-      cameraStreamRef.current?.getTracks().forEach((track) =>
-        track.stop()
-      );
-    };
-  }, []);
-
   // Location search
   async function findOnMap() {
     const q = mapAreaText.trim();
@@ -188,298 +147,6 @@ export default function NewReportPage() {
     } finally {
       setGeoLoading(false);
     }
-  }
-
-  // ML detection API
-  async function runDetection(
-    file: File
-  ): Promise<DetectionResponse> {
-    const formData = new FormData();
-    formData.append("image", file);
-
-    const response = await fetch("/api/ml/detect", {
-      method: "POST",
-      body: formData,
-    });
-
-    const data = await response.json();
-
-    if (!response.ok) {
-      throw new Error(
-        data?.error || "AI detection failed"
-      );
-    }
-
-    return data as DetectionResponse;
-  }
-
-  // Photo detection
-  async function detectPhoto() {
-    if (!mainImage) {
-      toast.error("Please select a photo first");
-      return;
-    }
-
-    setDetecting(true);
-    setDetections([]);
-    setSuggestedCategory("");
-
-    try {
-      const result = await runDetection(mainImage);
-
-      setDetections(result.detections ?? []);
-
-      if (result.suggestedCategory) {
-        const validCategory = REPORT_CATEGORIES.find(
-          (item) => item.value === result.suggestedCategory
-        );
-
-        if (validCategory) {
-          setCategory(
-            validCategory.value as ReportCategoryValue
-          );
-
-          setSuggestedCategory(validCategory.label);
-        }
-      }
-
-      if (result.detections?.length) {
-        toast.success(
-          `${result.detections.length} object(s) detected`
-        );
-      } else {
-        toast.info("No objects detected");
-      }
-    } catch (e: unknown) {
-      const msg =
-        e instanceof Error
-          ? e.message
-          : "Detection failed";
-
-      toast.error(msg);
-    } finally {
-      setDetecting(false);
-    }
-  }
-
-  // Bounding box coordinate helper
-  function getBox(
-    bbox: Detection["bbox"],
-    width: number,
-    height: number
-  ) {
-    if (!bbox) return null;
-
-    let x: number;
-    let y: number;
-    let w: number;
-    let h: number;
-
-    if (Array.isArray(bbox)) {
-      [x, y, w, h] = bbox;
-    } else {
-      ({ x, y, width: w, height: h } = bbox);
-    }
-
-    if (![x, y, w, h].every(Number.isFinite)) {
-      return null;
-    }
-
-    // Support normalized or pixel coordinates
-    if (
-      x >= 0 && x <= 1 &&
-      y >= 0 && y <= 1 &&
-      w >= 0 && w <= 1 &&
-      h >= 0 && h <= 1
-    ) {
-      x *= width;
-      y *= height;
-      w *= width;
-      h *= height;
-    }
-
-    return { x, y, w, h };
-  }
-
-  // Camera setup
-  async function startCamera() {
-    try {
-      setCameraError("");
-
-      if (!navigator.mediaDevices?.getUserMedia) {
-        throw new Error(
-          "Camera access is unavailable. Use HTTPS or localhost."
-        );
-      }
-
-      const stream =
-        await navigator.mediaDevices.getUserMedia({
-          video: {
-            facingMode: { ideal: "environment" },
-          },
-          audio: false,
-        });
-
-      cameraStreamRef.current = stream;
-
-      if (videoRef.current) {
-        videoRef.current.srcObject = stream;
-        await videoRef.current.play();
-      }
-
-      setCameraActive(true);
-      toast.success("Camera started");
-    } catch (e: unknown) {
-      const msg =
-        e instanceof Error
-          ? e.message
-          : "Unable to access camera";
-
-      setCameraError(msg);
-      toast.error(msg);
-    }
-  }
-
-  function stopCamera() {
-    cameraStreamRef.current?.getTracks().forEach((track) =>
-      track.stop()
-    );
-
-    cameraStreamRef.current = null;
-    setCameraActive(false);
-    setDetections([]);
-
-    if (videoRef.current) {
-      videoRef.current.srcObject = null;
-    }
-
-    const canvas = cameraCanvasRef.current;
-    const ctx = canvas?.getContext("2d");
-
-    if (canvas && ctx) {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-    }
-  }
-
-  // Live detection every 1000ms
-  useEffect(() => {
-    if (!cameraActive) return;
-
-    const interval = window.setInterval(async () => {
-      const video = videoRef.current;
-
-      if (
-        !video ||
-        video.readyState < 2 ||
-        cameraBusyRef.current
-      ) {
-        return;
-      }
-
-      const canvas = document.createElement("canvas");
-
-      canvas.width = video.videoWidth;
-      canvas.height = video.videoHeight;
-
-      const ctx = canvas.getContext("2d");
-
-      if (!ctx) return;
-
-      ctx.drawImage(video, 0, 0);
-
-      cameraBusyRef.current = true;
-
-      try {
-        const blob = await new Promise<Blob | null>(
-          (resolve) =>
-            canvas.toBlob(
-              resolve,
-              "image/jpeg",
-              0.8
-            )
-        );
-
-        if (!blob) return;
-
-        const file = new File(
-          [blob],
-          "camera-frame.jpg",
-          { type: "image/jpeg" }
-        );
-
-        const result = await runDetection(file);
-
-        setDetections(result.detections ?? []);
-
-        if (result.suggestedCategory) {
-          const valid = REPORT_CATEGORIES.find(
-            (item) =>
-              item.value === result.suggestedCategory
-          );
-
-          if (valid) {
-            setCategory(
-              valid.value as ReportCategoryValue
-            );
-
-            setSuggestedCategory(valid.label);
-          }
-        }
-      } catch (e) {
-        console.error("Live detection error:", e);
-      } finally {
-        cameraBusyRef.current = false;
-      }
-    }, 1000);
-
-    return () => window.clearInterval(interval);
-  }, [cameraActive]);
-
-  // Capture current camera frame for report
-  async function captureFrame() {
-    const video = videoRef.current;
-
-    if (!video || video.readyState < 2) {
-      toast.error("Camera is not ready");
-      return;
-    }
-
-    const canvas = document.createElement("canvas");
-
-    canvas.width = video.videoWidth;
-    canvas.height = video.videoHeight;
-
-    const ctx = canvas.getContext("2d");
-
-    if (!ctx) return;
-
-    ctx.drawImage(video, 0, 0);
-
-    canvas.toBlob(
-      (blob) => {
-        if (!blob) {
-          toast.error("Failed to capture frame");
-          return;
-        }
-
-        const file = new File(
-          [blob],
-          `civicos-capture-${Date.now()}.jpg`,
-          { type: "image/jpeg" }
-        );
-
-        setMainImage(file);
-        setMode("photo");
-
-        toast.success(
-          "Camera frame added to report"
-        );
-
-        stopCamera();
-      },
-      "image/jpeg",
-      0.9
-    );
   }
 
   // Report submission with TanStack Query
@@ -545,310 +212,28 @@ export default function NewReportPage() {
             Create report
           </h1>
 
-          {/* AI Detection Section */}
-          <section
-            className="mt-6 rounded-md border p-4"
-            style={{
-              borderColor: "var(--border)",
-              background: "var(--primary-light)",
-            }}
-          >
-            <div className="mb-4">
-              <h2
-                className="text-lg font-semibold"
-                style={{ color: "var(--text-heading)" }}
-              >
-                AI-powered issue detection
-              </h2>
-
-              <p
-                className="mt-1 text-sm"
-                style={{ color: "var(--text-muted)" }}
-              >
-                Detect civic issues using a photo or live camera.
-              </p>
-            </div>
-
-            <div className="mb-4 grid grid-cols-2 gap-2">
-              <button
-                type="button"
-                onClick={() => {
-                  stopCamera();
-                  setMode("photo");
-                }}
-                className="rounded-md px-3 py-3 text-sm font-medium"
-                style={{
-                  background:
-                    mode === "photo"
-                      ? "var(--primary)"
-                      : "var(--surface)",
-                  color:
-                    mode === "photo"
-                      ? "var(--text-on-primary)"
-                      : "var(--text-primary)",
-                }}
-              >
-                <span className="block text-lg">??</span>
-                Photo detection
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setMode("camera")}
-                className="rounded-md px-3 py-3 text-sm font-medium"
-                style={{
-                  background:
-                    mode === "camera"
-                      ? "var(--primary)"
-                      : "var(--surface)",
-                  color:
-                    mode === "camera"
-                      ? "var(--text-on-primary)"
-                      : "var(--text-primary)",
-                }}
-              >
-                <span className="block text-lg">??</span>
-                Live camera
-              </button>
-            </div>
-
-            {mode === "photo" && (
-              <div className="grid gap-3">
-                <label className="grid gap-2 text-sm">
-                  Select an image for AI analysis
-
-                  <input
-                    type="file"
-                    accept="image/*"
-                    className="w-full rounded-md border p-3 text-sm"
-                    style={{
-                      background: "var(--surface)",
-                      borderColor: "var(--border)",
-                    }}
-                    onChange={(e) => {
-                      setMainImage(
-                        e.target.files?.[0] ?? null
-                      );
-                      setDetections([]);
-                      setSuggestedCategory("");
-                    }}
-                  />
-                </label>
-
-                {previewMain && (
-                  <div className="relative overflow-hidden rounded-md border">
-                    <img
-                      src={previewMain}
-                      alt="Selected report"
-                      className="block w-full object-contain"
-                      id="civicos-photo-preview"
-                    />
-
-                    <div className="pointer-events-none absolute inset-0">
-                      {detections.map((detection, index) => {
-                        const image = document.getElementById(
-                          "civicos-photo-preview"
-                        ) as HTMLImageElement | null;
-
-                        if (!image?.naturalWidth || !image?.naturalHeight) {
-                          return null;
-                        }
-
-                        const box = getBox(
-                          detection.bbox,
-                          image.naturalWidth,
-                          image.naturalHeight
-                        );
-
-                        if (!box) return null;
-
-                        return (
-                          <div
-                            key={index}
-                            className="absolute border-2 border-green-500"
-                            style={{
-                              left: `${(box.x / image.naturalWidth) * 100}%`,
-                              top: `${(box.y / image.naturalHeight) * 100}%`,
-                              width: `${(box.w / image.naturalWidth) * 100}%`,
-                              height: `${(box.h / image.naturalHeight) * 100}%`,
-                            }}
-                          >
-                            <span className="absolute -top-6 left-0 whitespace-nowrap rounded bg-green-600 px-2 py-1 text-xs text-white">
-                              {detection.label}{" "}
-                              {(detection.confidence * 100).toFixed(1)}%
-                            </span>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  </div>
-                )}
-
-                <button
-                  type="button"
-                  onClick={detectPhoto}
-                  disabled={!mainImage || detecting}
-                  className="h-11 rounded-md px-4 text-sm font-semibold disabled:opacity-50"
-                  style={{
-                    background: "var(--primary)",
-                    color: "var(--text-on-primary)",
-                  }}
-                >
-                  {detecting
-                    ? "Analyzing image..."
-                    : "Detect civic issues"}
-                </button>
-              </div>
-            )}
-
-            {mode === "camera" && (
-              <div className="grid gap-3">
-                <div className="relative overflow-hidden rounded-md bg-black">
-                  <video
-                    ref={videoRef}
-                    autoPlay
-                    playsInline
-                    muted
-                    className="block w-full"
-                  />
-
-                  <canvas
-                    ref={cameraCanvasRef}
-                    className="hidden"
-                  />
-
-                  <div className="pointer-events-none absolute inset-0">
-                    {videoRef.current &&
-                      detections.map((detection, index) => {
-                        const video = videoRef.current;
-
-                        if (!video?.videoWidth) return null;
-
-                        const box = getBox(
-                          detection.bbox,
-                          video.videoWidth,
-                          video.videoHeight
-                        );
-
-                        if (!box) return null;
-
-                        return (
-                          <div
-                            key={index}
-                            className="absolute border-2 border-green-400"
-                            style={{
-                              left: `${(box.x / video.videoWidth) * 100}%`,
-                              top: `${(box.y / video.videoHeight) * 100}%`,
-                              width: `${(box.w / video.videoWidth) * 100}%`,
-                              height: `${(box.h / video.videoHeight) * 100}%`,
-                            }}
-                          >
-                            <span className="absolute -top-6 left-0 whitespace-nowrap rounded bg-green-600 px-2 py-1 text-xs text-white">
-                              {detection.label}{" "}
-                              {(detection.confidence * 100).toFixed(1)}%
-                            </span>
-                          </div>
-                        );
-                      })}
-                  </div>
-                </div>
-
-                {cameraError && (
-                  <p className="text-sm text-red-500">
-                    {cameraError}
-                  </p>
-                )}
-
-                {!cameraActive ? (
-                  <button
-                    type="button"
-                    onClick={startCamera}
-                    className="h-11 rounded-md font-semibold"
-                    style={{
-                      background: "var(--primary)",
-                      color: "var(--text-on-primary)",
-                    }}
-                  >
-                    Start live camera
-                  </button>
-                ) : (
-                  <div className="grid grid-cols-2 gap-2">
-                    <button
-                      type="button"
-                      onClick={captureFrame}
-                      className="h-11 rounded-md text-sm font-semibold"
-                      style={{
-                        background: "var(--primary)",
-                        color: "var(--text-on-primary)",
-                      }}
-                    >
-                      Capture for report
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={stopCamera}
-                      className="h-11 rounded-md border text-sm font-semibold"
-                      style={{
-                        borderColor: "var(--border)",
-                        color: "var(--text-primary)",
-                      }}
-                    >
-                      Stop camera
-                    </button>
-                  </div>
-                )}
-
-                <p
-                  className="text-xs"
-                  style={{ color: "var(--text-muted)" }}
-                >
-                  Live detection runs approximately once per second.
-                  Camera access requires permission.
-                </p>
-              </div>
-            )}
-
-            {/* Detection Results */}
-            {detections.length > 0 && (
-              <div className="mt-4 rounded-md border p-3"
-                style={{
-                  background: "var(--surface)",
-                  borderColor: "var(--border)",
-                }}
-              >
-                <h3 className="mb-3 text-sm font-semibold">
-                  Detection results
-                </h3>
-
-                <div className="grid gap-2">
-                  {detections.map((item, index) => (
-                    <div
-                      key={index}
-                      className="flex items-center justify-between text-sm"
-                    >
-                      <span>{item.label}</span>
-                      <span className="font-semibold text-green-600">
-                        {(item.confidence * 100).toFixed(1)}%
-                      </span>
-                    </div>
-                  ))}
-                </div>
-
-                {suggestedCategory && (
-                  <p className="mt-3 text-sm text-green-600">
-                    Suggested category: {suggestedCategory}
-                  </p>
-                )}
-              </div>
-            )}
-          </section>
-
           {/* Existing Report Form */}
           <form
             className="mt-6 grid gap-4"
             onSubmit={onSubmit}
           >
+            <label className="grid gap-2 text-sm">
+              Main report image (optional)
+
+              <input
+                type="file"
+                accept="image/*"
+                className="h-11 rounded-md border px-3 text-sm"
+                style={{
+                  background: "var(--surface)",
+                  borderColor: "var(--border)",
+                }}
+                onChange={(e) =>
+                  setMainImage(e.target.files?.[0] ?? null)
+                }
+              />
+            </label>
+
             {previewMain && (
               <div>
                 <p className="mb-2 text-sm font-medium">
@@ -1067,8 +452,8 @@ export default function NewReportPage() {
 
             {createReportMutation.isError && (
               <div className="rounded-md border px-3 py-2 text-sm text-red-600">
-                {createReportMutation.error instanceof Error 
-                  ? createReportMutation.error.message 
+                {createReportMutation.error instanceof Error
+                  ? createReportMutation.error.message
                   : 'Failed to create report'}
               </div>
             )}

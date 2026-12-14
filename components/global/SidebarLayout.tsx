@@ -9,14 +9,16 @@ export default function SidebarLayout({
   navbar: React.ReactNode;
 }) {
   return (
-    <div className="flex min-h-screen bg-[var(--bg)] text-[var(--text-primary)] overflow-x-hidden max-w-[100vw]">
+    <div className="flex min-h-screen w-full max-w-[100vw] overflow-x-hidden bg-[var(--bg)] text-[var(--text-primary)] antialiased">
       <SidebarServer />
 
-      <div className="flex-1 flex flex-col min-h-screen min-w-0 lg:ml-64">
+      <div className="flex min-h-screen min-w-0 flex-1 flex-col lg:ml-64">
         {navbar}
 
-        <main className="flex-1 min-w-0 overflow-x-hidden bg-[var(--bg)] text-[var(--text-primary)]">
-          {children}
+        <main className="relative min-w-0 flex-1 overflow-x-hidden bg-[var(--bg)] text-[var(--text-primary)]">
+          <div className="min-h-full w-full">
+            {children}
+          </div>
         </main>
       </div>
     </div>

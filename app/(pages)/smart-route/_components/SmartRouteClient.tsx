@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useCallback, useEffect } from "react";
@@ -5,7 +6,6 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import {
   Route,
-  Search,
   AlertTriangle,
   CheckCircle2,
   MapPin,
@@ -18,6 +18,10 @@ import {
   Lightbulb,
   ShieldCheck,
   Zap,
+  Navigation,
+  Activity,
+  Sparkles,
+  ArrowUpRight,
 } from "lucide-react";
 import {
   AreaChart,
@@ -27,12 +31,11 @@ import {
   CartesianGrid,
   Tooltip,
   ResponsiveContainer,
-  LineChart,
-  Line,
 } from "recharts";
 
-
-const SmartRouteMap = dynamic(() => import("./SmartRouteMap"), { ssr: false });
+const SmartRouteMap = dynamic(() => import("./SmartRouteMap"), {
+  ssr: false,
+});
 
 interface Report {
   id: string;
@@ -75,6 +78,18 @@ const STEP_LABELS: Record<Step, string> = {
   summarizing: "Generating safety summary...",
 };
 
+const PROCESS_STEPS: Step[] = [
+  "routing",
+  "analyzing",
+  "summarizing",
+];
+
+const QUICK_ROUTES = [
+  { s: "Tolichowki", d: "Banjara Hills" },
+  { s: "Kukatpally", d: "Secunderabad" },
+  { s: "Mehdipatnam", d: "Jubilee Hills" },
+];
+
 export default function SmartRouteClient() {
   const [sourceInput, setSourceInput] = useState("");
   const [destInput, setDestInput] = useState("");
@@ -90,6 +105,7 @@ export default function SmartRouteClient() {
       try {
         const res = await fetch("/api/reports");
         const data = await res.json();
+
         if (res.ok) {
           setAllReports(data.reports || []);
         }
@@ -97,335 +113,662 @@ export default function SmartRouteClient() {
         console.error("Failed to fetch reports for map pins", err);
       }
     }
+
     fetchReports();
   }, []);
 
-  const analyze = useCallback(async (src?: string, dest?: string) => {
-    const source = (src ?? sourceInput).trim();
-    const destination = (dest ?? destInput).trim();
-    if (!source || !destination) return;
+  const analyze = useCallback(
+    async (src?: string, dest?: string) => {
+      const source = (src ?? sourceInput).trim();
+      const destination = (dest ?? destInput).trim();
 
-    setLoading(true);
-    setError(null);
-    setResult(null);
-    setExpandedHazard(null);
+      if (!source || !destination) return;
 
-    try {
-      
-      setActiveStep("routing");
-      const routeRes = await fetch("/api/smart-route/route", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ source, destination }),
-      });
-      const routeData = await routeRes.json();
-      if (!routeRes.ok) throw new Error(routeData.error);
-      const { routePoints, totalDistance, totalDuration, sourceCoords, destCoords } = routeData;
+      setLoading(true);
+      setError(null);
+      setResult(null);
+      setExpandedHazard(null);
 
-      
-      setActiveStep("analyzing");
-      const analyzeRes = await fetch("/api/smart-route/analyze", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ routePoints }),
-      });
-      const analyzeData = await analyzeRes.json();
-      if (!analyzeRes.ok) throw new Error(analyzeData.error);
-      const { flaggedComplaints } = analyzeData;
+      try {
+        setActiveStep("routing");
 
-      
-      setActiveStep("summarizing");
-      const summaryRes = await fetch("/api/smart-route/summarize", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ source, destination, flaggedComplaints, totalDistance, totalDuration }),
-      });
-      const summaryData = await summaryRes.json();
-      const summary = summaryData.summary ?? "Route analysis complete.";
+        const routeRes = await fetch("/api/smart-route/route", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ source, destination }),
+        });
 
-      setResult({ source, destination, routePoints, totalDistance, totalDuration, sourceCoords, destCoords, flaggedComplaints, summary });
-    } catch (err: any) {
-      setError(err.message ?? "Something went wrong. Please try again.");
-    } finally {
-      setLoading(false);
-      setActiveStep(null);
-    }
-  }, [sourceInput, destInput]);
+        const routeData = await routeRes.json();
 
-  const distKm = result ? (result.totalDistance / 1000).toFixed(1) : null;
-  const durationMin = result ? Math.round(result.totalDuration / 60) : null;
-  const isAllClear = result && result.flaggedComplaints.length === 0;
+        if (!routeRes.ok) {
+          throw new Error(routeData.error || "Unable to calculate route.");
+        }
 
-  
-  const riskChartData = result ? [
-    { name: result.source, risk: 10 },
-    ...result.flaggedComplaints.map(c => ({
-      name: c.areaName,
-      risk: 40 + Math.random() * 40,
-    })),
-    { name: result.destination, risk: 15 },
-  ] : [];
+        const {
+          routePoints,
+          totalDistance,
+          totalDuration,
+          sourceCoords,
+          destCoords,
+        } = routeData;
 
-  
-  const peakArea = riskChartData.length > 2
-    ? riskChartData.reduce((max, d) => d.risk > max.risk ? d : max, riskChartData[0])
+        setActiveStep("analyzing");
+
+        const analyzeRes = await fetch("/api/smart-route/analyze", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ routePoints }),
+        });
+
+        const analyzeData = await analyzeRes.json();
+
+        if (!analyzeRes.ok) {
+          throw new Error(
+            analyzeData.error || "Unable to analyze route hazards."
+          );
+        }
+
+        const { flaggedComplaints } = analyzeData;
+
+        setActiveStep("summarizing");
+
+        const summaryRes = await fetch("/api/smart-route/summarize", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            source,
+            destination,
+            flaggedComplaints,
+            totalDistance,
+            totalDuration,
+          }),
+        });
+
+        const summaryData = await summaryRes.json();
+        const summary =
+          summaryData.summary ?? "Route analysis complete.";
+
+        setResult({
+          source,
+          destination,
+          routePoints,
+          totalDistance,
+          totalDuration,
+          sourceCoords,
+          destCoords,
+          flaggedComplaints,
+          summary,
+        });
+      } catch (err: unknown) {
+        setError(
+          err instanceof Error
+            ? err.message
+            : "Something went wrong. Please try again."
+        );
+      } finally {
+        setLoading(false);
+        setActiveStep(null);
+      }
+    },
+    [sourceInput, destInput]
+  );
+
+  const distKm = result
+    ? (result.totalDistance / 1000).toFixed(1)
     : null;
 
+  const durationMin = result
+    ? Math.round(result.totalDuration / 60)
+    : null;
+
+  const isAllClear = result
+    ? result.flaggedComplaints.length === 0
+    : false;
+
+  const riskChartData = result
+    ? [
+        { name: result.source, risk: 10 },
+        ...result.flaggedComplaints.map((c) => ({
+          name: c.areaName,
+          risk: 40 + Math.random() * 40,
+        })),
+        { name: result.destination, risk: 15 },
+      ]
+    : [];
+
+  const peakArea =
+    riskChartData.length > 2
+      ? riskChartData.reduce(
+          (max, d) => (d.risk > max.risk ? d : max),
+          riskChartData[0]
+        )
+      : null;
+
   return (
-    <div className="max-w-7xl mx-auto space-y-6 lg:space-y-8 pb-8 lg:pb-12 max-w-full overflow-x-hidden">
-      <div className="bg-white/80 backdrop-blur-md border border-gray-100 rounded-md lg:rounded-md p-4 lg:p-8  relative z-20">
-        <div className="flex items-center gap-3 mb-6">
-          <div className="w-12 h-12 bg-gradient-to-br from-green-500 to-green-700 text-white rounded-md flex items-center justify-center-200">
-            <Route size={24} />
+    <div className="mx-auto w-full max-w-7xl space-y-6 overflow-x-hidden pb-10 lg:space-y-8">
+      {/* Page heading */}
+      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+        <div>
+          <div className="mb-2 flex items-center gap-2">
+            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary/10 text-primary">
+              <Route size={15} />
+            </span>
+            <span className="text-xs font-bold uppercase tracking-[0.16em] text-muted-foreground">
+              Civic Intelligence
+            </span>
           </div>
-          <div>
-            <h2 className="text-xl font-bold text-gray-900">Route Explorer</h2>
-            <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">Plan your safest journey with AI-driven civic insights</p>
-          </div>
+
+          <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+            Smart Route
+          </h1>
+
+          <p className="mt-1 max-w-xl text-sm text-muted-foreground">
+            Find your way through the city with route intelligence and
+            real-time civic issue insights.
+          </p>
         </div>
 
-        <form
-          onSubmit={(e) => { e.preventDefault(); analyze(); }}
-          className="flex flex-col gap-4"
-        >
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="relative group">
-              <MapPin className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-green-600 transition-colors" size={20} />
-              <input
-                type="text"
-                value={sourceInput}
-                onChange={(e) => setSourceInput(e.target.value)}
-                placeholder="Starting from (e.g. Tolichowki)"
-                disabled={loading}
-                className="w-full pl-12 pr-4 py-4 bg-gray-50 border border-gray-100 focus:border-green-400 focus:bg-white rounded-md text-sm font-medium text-gray-900 outline-none transition-all disabled:opacity-60 "
-              />
-            </div>
-            <div className="relative group">
-              <MapPin className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-blue-600 transition-colors" size={20} />
-              <input
-                type="text"
-                value={destInput}
-                onChange={(e) => setDestInput(e.target.value)}
-                placeholder="Going to (e.g. Banjara Hills)"
-                disabled={loading}
-                className="w-full pl-12 pr-4 py-4 bg-gray-50 border border-gray-100 focus:border-blue-400 focus:bg-white rounded-md text-sm font-medium text-gray-900 outline-none transition-all disabled:opacity-60 "
-              />
-            </div>
-          </div>
-          <button
-            type="submit"
-            disabled={loading || !sourceInput.trim() || !destInput.trim()}
-            className="flex items-center justify-center gap-2 px-6 lg:px-10 py-3.5 lg:py-4 bg-gray-900 text-white font-bold text-sm rounded-md  hover:bg-black active:scale-[0.98] transition-all disabled:opacity-50 disabled:cursor-not-allowed w-full md:w-auto md:self-end group"
-          >
-            {loading ? <Loader2 size={18} className="animate-spin" /> : <TrendingUp size={18} className="group-hover:translate-x-1 transition-transform" />}
-            {loading ? "Analyzing City Data�" : "Start Safety Analysis"}
-          </button>
-        </form>
-
-        <div className="mt-6 flex flex-wrap gap-2 items-center">
-          <span className="text-[10px] font-bold text-gray-400 uppercase tracking-widest mr-2">Quick Routes:</span>
-          {[
-            { s: "Tolichowki", d: "Banjara Hills" },
-            { s: "Kukatpally", d: "Secunderabad" },
-            { s: "Mehdipatnam", d: "Jubilee Hills" },
-          ].map((ex) => (
-            <button
-              key={`${ex.s}-${ex.d}`}
-              onClick={() => { setSourceInput(ex.s); setDestInput(ex.d); analyze(ex.s, ex.d); }}
-              disabled={loading}
-              className="px-4 py-2 bg-gray-50 hover:bg-white border border-gray-100 hover:border-green-200 text-gray-600 hover:text-green-600 text-xs font-semibold rounded-md transition-all disabled:opacity-50 hover:"
-            >
-              {ex.s} ? {ex.d}
-            </button>
-          ))}
+        <div className="flex w-fit items-center gap-2 rounded-full border border-border bg-card px-3 py-2 text-xs font-semibold text-muted-foreground">
+          <span className="relative flex h-2 w-2">
+            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-500 opacity-50" />
+            <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
+          </span>
+          Civic data enabled
         </div>
       </div>
 
-      {loading && activeStep && (
-        <div className="bg-white border border-gray-100 rounded-md p-8  relative z-10">
-          <div className="flex items-center gap-4 mb-6">
-            <div className="w-12 h-12 bg-green-50 rounded-md flex items-center justify-center">
-              <Loader2 size={24} className="text-green-600 animate-spin" />
+      {/* Route input panel */}
+      <section className="relative z-20 overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
+        <div className="border-b border-border bg-muted/30 px-5 py-4 sm:px-7">
+          <div className="flex items-center gap-3">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-sm">
+              <Navigation size={19} />
             </div>
+
             <div>
-              <p className="text-base font-bold text-gray-900">{STEP_LABELS[activeStep]}</p>
-              <p className="text-xs text-gray-500">Cross-referencing real-time complaint data...</p>
+              <h2 className="text-base font-bold text-foreground">
+                Plan your journey
+              </h2>
+              <p className="text-xs text-muted-foreground">
+                Enter two locations to begin your safety analysis.
+              </p>
             </div>
           </div>
-          <div className="space-y-4">
-            <div className="flex gap-3">
-              {(["routing", "analyzing", "summarizing"] as Step[]).map((step, i) => {
-                const steps: Step[] = ["routing", "analyzing", "summarizing"];
-                const currentIdx = steps.indexOf(activeStep);
-                const isDone = i < currentIdx;
-                const isActive = i === currentIdx;
-                return (
-                  <div key={step} className={`flex-1 h-2 rounded-full transition-all duration-500 ${isDone ? "bg-green-600" : isActive ? "bg-green-300 animate-pulse" : "bg-gray-100"}`} />
-                );
-              })}
+        </div>
+
+        <div className="p-5 sm:p-7">
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              analyze();
+            }}
+            className="space-y-5"
+          >
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+              {/* Starting location */}
+              <div className="space-y-2">
+                <label
+                  htmlFor="route-source"
+                  className="text-xs font-semibold text-muted-foreground"
+                >
+                  Starting location
+                </label>
+
+                <div className="group relative">
+                  <div className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-emerald-500 transition-colors">
+                    <MapPin size={18} />
+                  </div>
+
+                  <input
+                    id="route-source"
+                    type="text"
+                    value={sourceInput}
+                    onChange={(e) => setSourceInput(e.target.value)}
+                    placeholder="e.g. Tolichowki"
+                    disabled={loading}
+                    className="h-12 w-full rounded-xl border border-border bg-background pl-11 pr-4 text-sm font-medium text-foreground outline-none transition-all placeholder:text-muted-foreground/60 focus:border-primary focus:ring-4 focus:ring-primary/10 disabled:opacity-60"
+                  />
+                </div>
+              </div>
+
+              {/* Destination */}
+              <div className="space-y-2">
+                <label
+                  htmlFor="route-destination"
+                  className="text-xs font-semibold text-muted-foreground"
+                >
+                  Destination
+                </label>
+
+                <div className="group relative">
+                  <div className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-primary">
+                    <MapPin size={18} />
+                  </div>
+
+                  <input
+                    id="route-destination"
+                    type="text"
+                    value={destInput}
+                    onChange={(e) => setDestInput(e.target.value)}
+                    placeholder="e.g. Banjara Hills"
+                    disabled={loading}
+                    className="h-12 w-full rounded-xl border border-border bg-background pl-11 pr-4 text-sm font-medium text-foreground outline-none transition-all placeholder:text-muted-foreground/60 focus:border-primary focus:ring-4 focus:ring-primary/10 disabled:opacity-60"
+                  />
+                </div>
+              </div>
             </div>
-            <div className="flex justify-between">
-              {["Route Mapping", "Safety Check", "AI Summary"].map((label, i) => {
-                const steps: Step[] = ["routing", "analyzing", "summarizing"];
-                const currentIdx = steps.indexOf(activeStep);
-                return (
-                  <p key={label} className={`text-[10px] font-bold uppercase tracking-widest ${i <= currentIdx ? "text-green-600" : "text-gray-300"}`}>
-                    {label}
+
+            <div className="flex flex-col gap-3 border-t border-border pt-5 sm:flex-row sm:items-center sm:justify-between">
+              <p className="flex items-center gap-2 text-xs text-muted-foreground">
+                <ShieldCheck size={15} className="text-emerald-500" />
+                Routes are checked against reported civic issues.
+              </p>
+
+              <button
+                type="submit"
+                disabled={
+                  loading ||
+                  !sourceInput.trim() ||
+                  !destInput.trim()
+                }
+                className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-primary px-6 text-sm font-bold text-primary-foreground shadow-sm transition-all hover:opacity-90 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
+              >
+                {loading ? (
+                  <Loader2 size={17} className="animate-spin" />
+                ) : (
+                  <Sparkles size={17} />
+                )}
+
+                {loading ? "Analyzing route..." : "Analyze my route"}
+
+                {!loading && <ArrowUpRight size={16} />}
+              </button>
+            </div>
+          </form>
+
+          {/* Quick routes */}
+          <div className="mt-6 border-t border-border pt-5">
+            <div className="mb-3 flex items-center gap-2">
+              <Zap size={14} className="text-amber-500" />
+              <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+                Suggested routes
+              </span>
+            </div>
+
+            <div className="flex flex-wrap gap-2">
+              {QUICK_ROUTES.map((ex) => (
+                <button
+                  key={`${ex.s}-${ex.d}`}
+                  type="button"
+                  onClick={() => {
+                    setSourceInput(ex.s);
+                    setDestInput(ex.d);
+                    analyze(ex.s, ex.d);
+                  }}
+                  disabled={loading}
+                  className="inline-flex items-center gap-2 rounded-lg border border-border bg-background px-3 py-2 text-xs font-semibold text-muted-foreground transition-all hover:border-primary/40 hover:bg-primary/5 hover:text-primary disabled:opacity-50"
+                >
+                  <span>{ex.s}</span>
+                  <ChevronRight size={12} />
+                  <span>{ex.d}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Loading progress */}
+      {loading && activeStep && (
+        <section className="relative z-10 rounded-2xl border border-border bg-card p-6 shadow-sm sm:p-8">
+          <div className="mb-7 flex items-center gap-4">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+              <Loader2 size={23} className="animate-spin" />
+            </div>
+
+            <div>
+              <p className="font-bold text-foreground">
+                {STEP_LABELS[activeStep]}
+              </p>
+              <p className="mt-1 text-xs text-muted-foreground">
+                Cross-referencing route and civic complaint data.
+              </p>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-3 gap-3">
+            {PROCESS_STEPS.map((step, i) => {
+              const currentIdx = PROCESS_STEPS.indexOf(activeStep);
+              const isDone = i < currentIdx;
+              const isActive = i === currentIdx;
+
+              const labels = [
+                "Route mapping",
+                "Safety check",
+                "AI summary",
+              ];
+
+              return (
+                <div key={step} className="space-y-2">
+                  <div className="h-1.5 overflow-hidden rounded-full bg-muted">
+                    <div
+                      className={`h-full rounded-full transition-all duration-500 ${
+                        isDone
+                          ? "w-full bg-emerald-500"
+                          : isActive
+                            ? "w-2/3 animate-pulse bg-primary"
+                            : "w-0"
+                      }`}
+                    />
+                  </div>
+
+                  <p
+                    className={`text-[10px] font-bold uppercase tracking-wider ${
+                      isDone || isActive
+                        ? "text-primary"
+                        : "text-muted-foreground"
+                    }`}
+                  >
+                    {labels[i]}
                   </p>
-                );
-              })}
-            </div>
+                </div>
+              );
+            })}
           </div>
-        </div>
+        </section>
       )}
 
+      {/* Error */}
       {error && (
-        <div className="bg-red-50 border border-red-100 rounded-md p-6 flex items-start gap-4 relative z-10">
-          <div className="w-10 h-10 bg-red-100 rounded-md flex items-center justify-center flex-shrink-0">
-            <AlertTriangle size={20} className="text-red-600" />
+        <div className="relative z-10 flex items-start gap-4 rounded-2xl border border-destructive/20 bg-destructive/5 p-5">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-destructive/10 text-destructive">
+            <AlertTriangle size={20} />
           </div>
+
           <div>
-            <p className="font-bold text-red-900 text-sm">Analysis Interrupted</p>
-            <p className="text-red-700 text-xs mt-1">{error}</p>
+            <p className="text-sm font-bold text-foreground">
+              Analysis interrupted
+            </p>
+            <p className="mt-1 text-sm text-muted-foreground">{error}</p>
           </div>
         </div>
       )}
 
+      {/* Analysis results */}
       {result && (
-        <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-700 relative z-10">
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div className="relative z-10 space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
+          <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+            <div>
+              <div className="mb-1 flex items-center gap-2">
+                <Activity size={16} className="text-primary" />
+                <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                  Analysis results
+                </span>
+              </div>
+              <h2 className="text-xl font-bold tracking-tight text-foreground">
+                Your journey overview
+              </h2>
+            </div>
 
-            <div className="lg:col-span-2 space-y-5">
+            <span className="w-fit rounded-full border border-border bg-card px-3 py-1.5 text-xs font-semibold text-muted-foreground">
+              Analysis complete
+            </span>
+          </div>
 
-              <div className="bg-white border border-gray-100 rounded-md p-6 ">
-                <div className="flex items-start justify-between">
-                  <div className="flex gap-4">
-                    <div className="flex flex-col items-center gap-0 pt-1">
-                      <div className="w-2.5 h-2.5 rounded-full bg-green-500 ring-4 ring-green-100" />
-                      <div className="w-px flex-1 min-h-[28px] bg-gray-200 my-1" />
-                      <div className="w-2.5 h-2.5 rounded-full bg-amber-500 ring-4 ring-amber-100" />
+          <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
+            {/* Main results column */}
+            <div className="space-y-5 lg:col-span-2">
+              {/* Route overview */}
+              <section className="rounded-2xl border border-border bg-card p-5 shadow-sm sm:p-6">
+                <div className="mb-5 flex items-center justify-between">
+                  <h3 className="text-sm font-bold text-foreground">
+                    Route overview
+                  </h3>
+
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                    Journey details
+                  </span>
+                </div>
+
+                <div className="flex items-stretch gap-4">
+                  <div className="flex w-4 shrink-0 flex-col items-center pt-1">
+                    <div className="h-3 w-3 rounded-full bg-emerald-500 ring-4 ring-emerald-500/10" />
+                    <div className="my-2 min-h-8 w-px flex-1 bg-border" />
+                    <div className="h-3 w-3 rounded-full bg-primary ring-4 ring-primary/10" />
+                  </div>
+
+                  <div className="flex flex-1 flex-col justify-between gap-5">
+                    <div>
+                      <p className="mb-1 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                        Starting point
+                      </p>
+                      <p className="break-words text-sm font-bold text-foreground">
+                        {result.source}
+                      </p>
                     </div>
-                    <div className="space-y-3">
-                      <div>
-                        <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-0.5">From</p>
-                        <p className="text-base font-bold text-gray-900">{result.source}</p>
-                      </div>
-                      <div>
-                        <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-0.5">To</p>
-                        <p className="text-base font-bold text-gray-900">{result.destination}</p>
-                      </div>
+
+                    <div>
+                      <p className="mb-1 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                        Destination
+                      </p>
+                      <p className="break-words text-sm font-bold text-foreground">
+                        {result.destination}
+                      </p>
                     </div>
                   </div>
 
-                  {!isAllClear ? (
-                    <div className="flex items-center gap-2 px-4 py-2 bg-amber-50 border border-amber-200 rounded-md">
-                      <AlertTriangle size={14} className="text-amber-500" />
-                      <span className="text-sm font-bold text-amber-700">
-                        {result.flaggedComplaints.length} Hazard{result.flaggedComplaints.length > 1 ? "s" : ""}
+                  <div className="flex shrink-0 items-start">
+                    {isAllClear ? (
+                      <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/20 bg-emerald-500/10 px-3 py-2 text-xs font-bold text-emerald-600">
+                        <CheckCircle2 size={14} />
+                        All clear
                       </span>
-                    </div>
-                  ) : (
-                    <div className="flex items-center gap-2 px-4 py-2 bg-green-50 border border-green-200 rounded-md">
-                      <CheckCircle2 size={14} className="text-green-500" />
-                      <span className="text-sm font-bold text-green-700">All Clear</span>
-                    </div>
-                  )}
+                    ) : (
+                      <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-500/20 bg-amber-500/10 px-3 py-2 text-xs font-bold text-amber-600">
+                        <AlertTriangle size={14} />
+                        {result.flaggedComplaints.length} hazard
+                        {result.flaggedComplaints.length > 1 ? "s" : ""}
+                      </span>
+                    )}
+                  </div>
                 </div>
-              </div>
+              </section>
 
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 lg:gap-4">
-                <div className="bg-green-50 border border-green-100 rounded-md p-5">
-                  <p className="text-[10px] font-bold text-green-600 uppercase tracking-widest mb-2 flex items-center gap-1.5">
-                    <Ruler size={11} />
-                    Distance
+              {/* Metric cards */}
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                <div className="rounded-2xl border border-border bg-card p-5 shadow-sm">
+                  <div className="mb-4 flex h-9 w-9 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                    <Ruler size={17} />
+                  </div>
+                  <p className="text-xs font-semibold text-muted-foreground">
+                    Total distance
                   </p>
-                  <p className="text-2xl font-black text-green-700 leading-none">{distKm}</p>
-                  <p className="text-xs text-green-600 font-medium mt-1">kilometres</p>
+                  <p className="mt-1 text-2xl font-bold tracking-tight text-foreground">
+                    {distKm}
+                    <span className="ml-1 text-sm font-semibold text-muted-foreground">
+                      km
+                    </span>
+                  </p>
                 </div>
-                <div className="bg-blue-50 border border-blue-100 rounded-md p-5">
-                  <p className="text-[10px] font-bold text-blue-600 uppercase tracking-widest mb-2 flex items-center gap-1.5">
-                    <Clock size={11} />
-                    Est. Time
+
+                <div className="rounded-2xl border border-border bg-card p-5 shadow-sm">
+                  <div className="mb-4 flex h-9 w-9 items-center justify-center rounded-xl bg-sky-500/10 text-sky-600">
+                    <Clock size={17} />
+                  </div>
+                  <p className="text-xs font-semibold text-muted-foreground">
+                    Estimated time
                   </p>
-                  <p className="text-2xl font-black text-blue-700 leading-none">~{durationMin}</p>
-                  <p className="text-xs text-blue-600 font-medium mt-1">minutes</p>
+                  <p className="mt-1 text-2xl font-bold tracking-tight text-foreground">
+                    ~{durationMin}
+                    <span className="ml-1 text-sm font-semibold text-muted-foreground">
+                      min
+                    </span>
+                  </p>
                 </div>
-                <div className={`rounded-md p-5 border ${isAllClear ? "bg-green-50 border-green-100" : "bg-amber-50 border-amber-100"}`}>
-                  <p className={`text-[10px] font-bold uppercase tracking-widest mb-2 flex items-center gap-1.5 ${isAllClear ? "text-green-600" : "text-amber-600"}`}>
-                    <ShieldCheck size={11} />
-                    Safety
+
+                <div className="rounded-2xl border border-border bg-card p-5 shadow-sm">
+                  <div
+                    className={`mb-4 flex h-9 w-9 items-center justify-center rounded-xl ${
+                      isAllClear
+                        ? "bg-emerald-500/10 text-emerald-600"
+                        : "bg-amber-500/10 text-amber-600"
+                    }`}
+                  >
+                    <ShieldCheck size={17} />
+                  </div>
+                  <p className="text-xs font-semibold text-muted-foreground">
+                    Route safety
                   </p>
-                  <p className={`text-2xl font-black leading-none ${isAllClear ? "text-green-700" : "text-amber-700"}`}>
+                  <p
+                    className={`mt-1 text-2xl font-bold tracking-tight ${
+                      isAllClear ? "text-emerald-600" : "text-amber-600"
+                    }`}
+                  >
                     {isAllClear ? "Safe" : "Cautious"}
                   </p>
-                  <p className={`text-xs font-medium mt-1 ${isAllClear ? "text-green-600" : "text-amber-600"}`}>route safety</p>
                 </div>
               </div>
 
-              <div className="bg-white border border-gray-100 rounded-md p-6 ">
-                <div className="flex items-center justify-between mb-1">
-                  <h4 className="text-[10px] font-bold text-gray-500 uppercase tracking-widest flex items-center gap-2">
-                    <TrendingUp size={13} className="text-green-600" />
-                    Risk Along Route
-                  </h4>
+              {/* Risk chart */}
+              <section className="rounded-2xl border border-border bg-card p-5 shadow-sm sm:p-6">
+                <div className="mb-5 flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <TrendingUp size={16} className="text-primary" />
+                      <h3 className="text-sm font-bold text-foreground">
+                        Risk along route
+                      </h3>
+                    </div>
+                    <p className="mt-1 text-xs text-muted-foreground">
+                      Indicative risk visualization across route locations.
+                    </p>
+                  </div>
+
                   {peakArea && !isAllClear && (
-                    <span className="text-[10px] text-gray-400 font-medium">{peakArea.name} peak</span>
+                    <span className="w-fit rounded-lg bg-amber-500/10 px-3 py-1.5 text-[11px] font-semibold text-amber-600">
+                      Peak area: {peakArea.name}
+                    </span>
                   )}
                 </div>
-                <div className="h-[190px] w-full">
+
+                <div className="h-[210px] w-full">
                   <ResponsiveContainer width="100%" height="100%">
-                    <AreaChart data={riskChartData} margin={{ top: 10, right: 8, left: -20, bottom: 0 }}>
+                    <AreaChart
+                      data={riskChartData}
+                      margin={{
+                        top: 10,
+                        right: 8,
+                        left: -20,
+                        bottom: 0,
+                      }}
+                    >
                       <defs>
-                        <linearGradient id="colorRiskNew" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="5%" stopColor="#f59e0b" stopOpacity={0.28} />
-                          <stop offset="95%" stopColor="#f59e0b" stopOpacity={0} />
+                        <linearGradient
+                          id="smartRouteRisk"
+                          x1="0"
+                          y1="0"
+                          x2="0"
+                          y2="1"
+                        >
+                          <stop
+                            offset="5%"
+                            stopColor="#f59e0b"
+                            stopOpacity={0.25}
+                          />
+                          <stop
+                            offset="95%"
+                            stopColor="#f59e0b"
+                            stopOpacity={0}
+                          />
                         </linearGradient>
                       </defs>
-                      <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f3f4f6" />
+
+                      <CartesianGrid
+                        strokeDasharray="3 3"
+                        vertical={false}
+                        stroke="currentColor"
+                        opacity={0.1}
+                      />
+
                       <XAxis
                         dataKey="name"
-                        tick={{ fontSize: 10, fill: "#9ca3af", fontWeight: 600 }}
+                        tick={{
+                          fontSize: 10,
+                          fill: "currentColor",
+                        }}
                         axisLine={false}
                         tickLine={false}
                         interval={0}
                       />
+
                       <YAxis hide domain={[0, 100]} />
+
                       <Tooltip
                         content={({ active, payload }) => {
                           if (active && payload && payload.length) {
                             return (
-                              <div className="bg-gray-900 text-white p-3 rounded-md  border border-gray-800">
-                                <p className="text-[10px] font-bold uppercase tracking-widest opacity-50 mb-1">{payload[0].payload.name}</p>
-                                <p className="text-sm font-bold">Risk: {Math.round(payload[0].value as number)}%</p>
+                              <div className="rounded-xl border border-border bg-card p-3 shadow-xl">
+                                <p className="mb-1 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                                  {payload[0].payload.name}
+                                </p>
+                                <p className="text-sm font-bold text-foreground">
+                                  Risk:{" "}
+                                  {Math.round(
+                                    payload[0].value as number
+                                  )}
+                                  %
+                                </p>
                               </div>
                             );
                           }
+
                           return null;
                         }}
                       />
+
                       <Area
                         type="monotone"
                         dataKey="risk"
                         stroke="#f59e0b"
                         strokeWidth={2.5}
                         fillOpacity={1}
-                        fill="url(#colorRiskNew)"
-                        dot={{ fill: "#f59e0b", r: 3, strokeWidth: 0 }}
-                        activeDot={{ r: 5, fill: "#f59e0b", strokeWidth: 0 }}
+                        fill="url(#smartRouteRisk)"
+                        dot={{
+                          fill: "#f59e0b",
+                          r: 3,
+                          strokeWidth: 0,
+                        }}
+                        activeDot={{
+                          r: 5,
+                          fill: "#f59e0b",
+                          strokeWidth: 0,
+                        }}
                       />
                     </AreaChart>
                   </ResponsiveContainer>
                 </div>
-              </div>
+              </section>
 
+              {/* Hazard list */}
               {!isAllClear && (
-                <div className="bg-white border border-gray-100 rounded-md p-6 ">
-                  <div className="flex items-center justify-between mb-5">
-                    <h4 className="text-sm font-bold text-gray-900 flex items-center gap-2">
-                      <div className="w-1.5 h-5 bg-amber-500 rounded-full" />
-                      Key Hazards Along Route
-                    </h4>
-                    <span className="px-3 py-1 bg-amber-50 text-amber-600 text-[10px] font-bold uppercase tracking-wider rounded-full border border-amber-100">
+                <section className="rounded-2xl border border-border bg-card p-5 shadow-sm sm:p-6">
+                  <div className="mb-5 flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
+                    <div>
+                      <div className="flex items-center gap-2">
+                        <AlertTriangle
+                          size={17}
+                          className="text-amber-500"
+                        />
+                        <h3 className="text-sm font-bold text-foreground">
+                          Key hazards along route
+                        </h3>
+                      </div>
+                      <p className="mt-1 text-xs text-muted-foreground">
+                        Civic reports detected near your journey.
+                      </p>
+                    </div>
+
+                    <span className="w-fit rounded-full bg-amber-500/10 px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-amber-600">
                       {result.flaggedComplaints.length} active
                     </span>
                   </div>
@@ -433,64 +776,90 @@ export default function SmartRouteClient() {
                   <div className="space-y-3">
                     {result.flaggedComplaints.map((c) => {
                       const isExpanded = expandedHazard === c.id;
+
                       return (
                         <div
                           key={c.id}
-                          className="border border-amber-100 bg-amber-50/40 rounded-md overflow-hidden transition-all"
+                          className="overflow-hidden rounded-xl border border-border transition-colors hover:border-amber-500/30"
                         >
                           <button
-                            onClick={() => setExpandedHazard(isExpanded ? null : c.id)}
-                            className="w-full text-left p-4"
+                            type="button"
+                            onClick={() =>
+                              setExpandedHazard(
+                                isExpanded ? null : c.id
+                              )
+                            }
+                            aria-expanded={isExpanded}
+                            className="w-full p-4 text-left transition-colors hover:bg-muted/40"
                           >
-                            <div className="flex items-center justify-between">
-                              <div className="flex items-center gap-3">
-                                <div className="w-9 h-9 bg-amber-100 rounded-md flex items-center justify-center flex-shrink-0">
-                                  <AlertTriangle size={15} className="text-amber-600" />
+                            <div className="flex items-center justify-between gap-3">
+                              <div className="flex min-w-0 items-center gap-3">
+                                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-500/10 text-amber-600">
+                                  <AlertTriangle size={17} />
                                 </div>
-                                <div>
-                                  <div className="flex items-center gap-2 mb-1">
-                                    <span className="px-2 py-0.5 bg-amber-200 text-amber-800 text-[9px] font-bold uppercase tracking-wider rounded-md">
+
+                                <div className="min-w-0">
+                                  <div className="mb-1 flex flex-wrap items-center gap-2">
+                                    <span className="rounded-md bg-amber-500/10 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-amber-600">
                                       {c.category || "Civic"}
                                     </span>
-                                    <span className="text-[10px] text-gray-400 font-medium">2h ago</span>
-                                  </div>
-                                  <p className="text-sm font-bold text-gray-900">{c.title}</p>
-                                  <div className="flex items-center gap-3 mt-0.5">
-                                    <span className="text-[11px] text-gray-500 flex items-center gap-1">
-                                      <MapPin size={9} /> {c.areaName}
+
+                                    <span className="text-[10px] text-muted-foreground">
+                                      2h ago
                                     </span>
-                                    <span className="text-[11px] text-gray-500 flex items-center gap-1">
-                                      <Route size={9} /> {c.distanceFromRoute}m away
+                                  </div>
+
+                                  <p className="truncate text-sm font-bold text-foreground">
+                                    {c.title}
+                                  </p>
+
+                                  <div className="mt-1 flex flex-wrap items-center gap-3">
+                                    <span className="flex items-center gap-1 text-[11px] text-muted-foreground">
+                                      <MapPin size={11} />
+                                      {c.areaName}
+                                    </span>
+
+                                    <span className="flex items-center gap-1 text-[11px] text-muted-foreground">
+                                      <Route size={11} />
+                                      {c.distanceFromRoute}m away
                                     </span>
                                   </div>
                                 </div>
                               </div>
+
                               <ChevronDown
-                                size={16}
-                                className={`text-gray-400 flex-shrink-0 transition-transform duration-200 ${isExpanded ? "rotate-180" : ""}`}
+                                size={17}
+                                className={`shrink-0 text-muted-foreground transition-transform duration-200 ${
+                                  isExpanded ? "rotate-180" : ""
+                                }`}
                               />
                             </div>
                           </button>
 
                           {isExpanded && (
-                            <div className="px-4 pb-4">
-                              <div className="bg-white/70 rounded-md p-3 border border-amber-100">
+                            <div className="border-t border-border bg-muted/20 px-4 py-4">
+                              <div className="rounded-xl border border-border bg-card p-4">
                                 <div className="flex items-start gap-2">
-                                  <div className="w-4 h-4 rounded-full bg-amber-100 flex items-center justify-center flex-shrink-0 mt-0.5">
-                                    <AlertTriangle size={9} className="text-amber-600" />
-                                  </div>
-                                  <p className="text-[11px] text-gray-600 leading-relaxed">
-                                    {result.summary && result.flaggedComplaints.length === 1
+                                  <AlertTriangle
+                                    size={14}
+                                    className="mt-0.5 shrink-0 text-amber-500"
+                                  />
+
+                                  <p className="text-xs leading-relaxed text-muted-foreground">
+                                    {result.summary &&
+                                    result.flaggedComplaints.length === 1
                                       ? result.summary
                                       : `A ${(c.category || "civic").toLowerCase()} issue has been reported near ${c.areaName}. Approach with caution and maintain a safe distance from the affected area.`}
                                   </p>
                                 </div>
                               </div>
+
                               <Link
                                 href={`/reports/${c.id}`}
-                                className="mt-2 flex items-center gap-1 text-[11px] font-bold text-amber-600 hover:text-amber-700 transition-colors"
+                                className="mt-3 inline-flex items-center gap-1.5 text-xs font-bold text-primary transition-colors hover:opacity-75"
                               >
-                                View full report <ChevronRight size={12} />
+                                View full report
+                                <ChevronRight size={14} />
                               </Link>
                             </div>
                           )}
@@ -498,97 +867,199 @@ export default function SmartRouteClient() {
                       );
                     })}
                   </div>
-                </div>
+                </section>
               )}
 
+              {/* All clear message */}
               {isAllClear && (
-                <div className="bg-green-50 border border-green-100 rounded-md p-6">
+                <section className="rounded-2xl border border-emerald-500/20 bg-emerald-500/5 p-6">
                   <div className="flex items-start gap-4">
-                    <div className="w-10 h-10 bg-green-600 rounded-md flex items-center justify-center flex-shrink-0">
-                      <CheckCircle2 size={20} className="text-white" />
+                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-emerald-500 text-white">
+                      <CheckCircle2 size={21} />
                     </div>
+
                     <div>
-                      <p className="font-bold text-green-900 text-sm mb-1">All Clear - Optimal Route</p>
-                      <p className="text-green-800 text-xs leading-relaxed font-medium">{result.summary}</p>
+                      <h3 className="text-sm font-bold text-foreground">
+                        All clear — optimal route
+                      </h3>
+                      <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
+                        {result.summary}
+                      </p>
                     </div>
                   </div>
-                </div>
+                </section>
               )}
             </div>
 
-            <div className="space-y-5">
+            {/* Insights sidebar */}
+            <aside className="space-y-5">
+              <section className="rounded-2xl border border-border bg-card p-5 shadow-sm sm:p-6">
+                <div className="mb-5 flex items-center gap-2">
+                  <Activity size={16} className="text-primary" />
+                  <h3 className="text-sm font-bold text-foreground">
+                    Journey insights
+                  </h3>
+                </div>
 
-              <div className="bg-white border border-gray-100 rounded-md p-6 ">
-                <h4 className="text-[10px] font-bold text-gray-500 uppercase tracking-widest flex items-center gap-2 mb-6">
-                  <TrendingUp size={13} className="text-green-600" />
-                  Journey Insight
-                </h4>
                 <div className="space-y-4">
-                  <div className="flex items-center justify-between">
-                    <span className="text-sm text-gray-500 font-medium">Route Safety</span>
-                    <span className={`px-3 py-1 rounded-full text-xs font-bold ${isAllClear ? "bg-green-100 text-green-700" : "bg-amber-100 text-amber-700"}`}>
+                  <div className="flex items-center justify-between gap-3">
+                    <span className="text-xs font-medium text-muted-foreground">
+                      Route safety
+                    </span>
+
+                    <span
+                      className={`rounded-full px-3 py-1 text-[11px] font-bold ${
+                        isAllClear
+                          ? "bg-emerald-500/10 text-emerald-600"
+                          : "bg-amber-500/10 text-amber-600"
+                      }`}
+                    >
                       {isAllClear ? "Safe" : "Cautious"}
                     </span>
                   </div>
-                  <div className="h-px bg-gray-50" />
-                  <div className="flex items-center justify-between">
-                    <span className="text-sm text-gray-500 font-medium">Civic Issues</span>
-                    <span className="text-sm font-bold text-gray-900">
+
+                  <div className="h-px bg-border" />
+
+                  <div className="flex items-center justify-between gap-3">
+                    <span className="text-xs font-medium text-muted-foreground">
+                      Civic issues
+                    </span>
+                    <span className="text-sm font-bold text-foreground">
                       {result.flaggedComplaints.length} detected
                     </span>
                   </div>
-                  <div className="h-px bg-gray-50" />
-                  <div className="flex items-center justify-between">
-                    <span className="text-sm text-gray-500 font-medium">Alt. Routes</span>
-                    <span className="text-sm font-bold text-green-600">2 available</span>
-                  </div>
-                </div>
-              </div>
 
-              <div className="bg-gray-900 rounded-md p-6 text-white relative overflow-hidden group">
-                <div className="absolute top-0 right-0 w-28 h-28 bg-green-500/10 rounded-full -mr-14 -mt-14 blur-2xl group-hover:bg-green-500/20 transition-all duration-700" />
-                <div className="relative z-10">
-                  <div className="w-9 h-9 bg-amber-400/20 rounded-md flex items-center justify-center mb-5">
-                    <Lightbulb size={17} className="text-amber-400" />
-                  </div>
-                  <p className="text-sm text-gray-300 leading-relaxed italic mb-6">
-                    "{isAllClear
-                      ? "Your route looks clear! Travel safely and stay alert to your surroundings at all times."
-                      : "Avoiding high-hazard routes can reduce travel stress and improve overall city transit efficiency."}"
-                  </p>
-                  <div className="pt-4 border-t border-white/10">
-                    <p className="text-[10px] font-bold uppercase tracking-widest text-gray-500">Safety Tip</p>
+                  <div className="h-px bg-border" />
+
+                  <div className="flex items-center justify-between gap-3">
+                    <span className="text-xs font-medium text-muted-foreground">
+                      Alt. routes
+                    </span>
+                    <span className="text-sm font-bold text-foreground">
+                      2 available
+                    </span>
                   </div>
                 </div>
-              </div>
+
+                <div className="mt-6 rounded-xl bg-muted/50 p-4">
+                  <p className="mb-2 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                    Route assessment
+                  </p>
+
+                  <div className="flex items-center gap-2">
+                    <span
+                      className={`h-2 w-2 rounded-full ${
+                        isAllClear ? "bg-emerald-500" : "bg-amber-500"
+                      }`}
+                    />
+                    <p className="text-xs font-semibold text-foreground">
+                      {isAllClear
+                        ? "No nearby active hazards detected"
+                        : "Potential hazards detected nearby"}
+                    </p>
+                  </div>
+                </div>
+              </section>
+
+              {/* Safety tip */}
+              <section className="relative overflow-hidden rounded-2xl bg-slate-950 p-6 text-white shadow-sm">
+                <div className="absolute -right-12 -top-12 h-40 w-40 rounded-full bg-primary/30 blur-3xl" />
+                <div className="absolute -bottom-16 -left-12 h-40 w-40 rounded-full bg-emerald-500/20 blur-3xl" />
+
+                <div className="relative z-10">
+                  <div className="mb-5 flex h-10 w-10 items-center justify-center rounded-xl bg-amber-400/15 text-amber-400">
+                    <Lightbulb size={19} />
+                  </div>
+
+                  <p className="mb-2 text-[10px] font-bold uppercase tracking-[0.16em] text-slate-400">
+                    Smart travel tip
+                  </p>
+
+                  <p className="text-sm font-medium leading-relaxed text-slate-200">
+                    {isAllClear
+                      ? "Your route looks clear! Travel safely and stay alert to your surroundings at all times."
+                      : "Avoiding high-hazard routes can reduce travel stress and improve overall city transit efficiency."}
+                  </p>
+
+                  <div className="mt-6 flex items-center gap-2 border-t border-white/10 pt-4 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                    <ShieldCheck size={13} className="text-emerald-400" />
+                    Civicos route intelligence
+                  </div>
+                </div>
+              </section>
+            </aside>
+          </div>
+        </div>
+      )}
+
+      {/* Initial empty state */}
+      {!loading && !error && !result && (
+        <section className="relative z-10 overflow-hidden rounded-2xl border border-dashed border-border bg-card px-6 py-14 text-center sm:py-16">
+          <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-2xl bg-primary/10 text-primary">
+            <Route size={29} />
+          </div>
+
+          <h3 className="text-lg font-bold tracking-tight text-foreground">
+            Ready to explore your route?
+          </h3>
+
+          <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-muted-foreground">
+            Enter your starting point and destination to discover nearby
+            civic complaints and understand potential route hazards.
+          </p>
+
+          <div className="mt-6 flex flex-wrap justify-center gap-3 text-[11px] font-semibold text-muted-foreground">
+            <span className="flex items-center gap-1.5">
+              <Navigation size={13} className="text-primary" />
+              Route mapping
+            </span>
+            <span className="flex items-center gap-1.5">
+              <ShieldCheck size={13} className="text-emerald-500" />
+              Safety checks
+            </span>
+            <span className="flex items-center gap-1.5">
+              <Sparkles size={13} className="text-amber-500" />
+              AI insights
+            </span>
+          </div>
+        </section>
+      )}
+
+      {/* Interactive map */}
+      <section className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
+        <div className="flex flex-col justify-between gap-3 border-b border-border px-5 py-4 sm:flex-row sm:items-center sm:px-6">
+          <div className="flex items-center gap-3">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary/10 text-primary">
+              <MapPin size={17} />
+            </div>
+
+            <div>
+              <h3 className="text-sm font-bold text-foreground">
+                Interactive city map
+              </h3>
+              <p className="text-xs text-muted-foreground">
+                Explore reported issues and your analyzed route.
+              </p>
             </div>
           </div>
-        </div>
-      )}
 
-      {!loading && !error && !result && (
-        <div className="bg-white border border-gray-100 rounded-md py-12 text-center  relative z-10">
-          <div className="w-16 h-16 bg-green-50 text-green-600 rounded-md flex items-center justify-center mx-auto mb-4">
-            <Route size={32} />
-          </div>
-          <h3 className="text-lg font-bold text-gray-900 mb-2">Ready to analyze?</h3>
-          <p className="text-gray-400 font-medium text-xs max-w-xs mx-auto">
-            Enter your source and destination above to see if your path crosses any open civic complaints.
-          </p>
+          <span className="w-fit rounded-full border border-border bg-muted/50 px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+            {allReports.length} reported issues
+          </span>
         </div>
-      )}
 
-      <div className="relative w-full h-[600px] bg-gray-100 border-y border-gray-200  rounded-md overflow-hidden">
-        <SmartRouteMap
-          routePoints={result?.routePoints || []}
-          sourceCoords={result?.sourceCoords || null}
-          destCoords={result?.destCoords || null}
-          sourceName={result?.source || ""}
-          destName={result?.destination || ""}
-          flaggedComplaints={result?.flaggedComplaints || []}
-          allReports={allReports}
-        />
-      </div>
+        <div className="relative h-[420px] w-full bg-muted sm:h-[520px] lg:h-[600px]">
+          <SmartRouteMap
+            routePoints={result?.routePoints || []}
+            sourceCoords={result?.sourceCoords || null}
+            destCoords={result?.destCoords || null}
+            sourceName={result?.source || ""}
+            destName={result?.destination || ""}
+            flaggedComplaints={result?.flaggedComplaints || []}
+            allReports={allReports}
+          />
+        </div>
+      </section>
     </div>
   );
 }

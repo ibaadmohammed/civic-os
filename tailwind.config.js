@@ -1,3 +1,4 @@
+
 /** @type {import('tailwindcss').Config} */
 module.exports = {
   content: [
@@ -10,6 +11,27 @@ module.exports = {
   theme: {
     extend: {
       colors: {
+        primary: {
+          DEFAULT: 'var(--primary)',
+          foreground: 'var(--text-on-primary)',
+        },
+        background: 'var(--bg)',
+        foreground: 'var(--text-primary)',
+        surface: 'var(--surface)',
+        border: 'var(--border)',
+        ring: 'var(--primary)',
+        muted: {
+          DEFAULT: 'var(--surface-hover)',
+          foreground: 'var(--text-body)',
+        },
+        secondary: {
+          DEFAULT: 'var(--surface-tint)',
+          foreground: 'var(--text-primary)',
+        },
+        destructive: {
+          DEFAULT: '#dc2626',
+          foreground: '#ffffff',
+        },
         white: 'var(--surface)',
         gray: {
           50: 'var(--grey-50)',
@@ -22,7 +44,18 @@ module.exports = {
           900: 'var(--grey-900)',
         },
       },
+      borderRadius: {
+        sm: 'var(--radius-sm)',
+        md: 'var(--radius-md)',
+        lg: 'var(--radius-lg)',
+        xl: 'var(--radius-xl)',
+      },
+      boxShadow: {
+        soft: 'var(--shadow-sm)',
+        card: 'var(--shadow-md)',
+        elevated: 'var(--shadow-lg)',
+      },
     },
   },
   plugins: [],
-}
+};

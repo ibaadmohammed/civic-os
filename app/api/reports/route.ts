@@ -48,7 +48,6 @@ export async function POST(req: Request) {
 
   const title       = String(form.get("title")       ?? "").trim();
   const areaName    = String(form.get("areaName")     ?? "").trim();
-  const mapAreaText = String(form.get("mapAreaText")  ?? "").trim();
   const description = String(form.get("description")  ?? "").trim();
   const category    = String(form.get("category")     ?? "").trim();
   const latRaw      = String(form.get("latitude")     ?? "").trim();
@@ -76,7 +75,6 @@ export async function POST(req: Request) {
     data: {
       title,
       areaName,
-      mapAreaText: mapAreaText || null,
       description,
       category: category as any,
       latitude,

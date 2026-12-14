@@ -1,4 +1,5 @@
 
+
 "use client";
 
 import Link from "next/link";
@@ -34,7 +35,7 @@ function QrModal({ onClose }: { onClose: () => void }) {
     QRCodeLib.toDataURL(url, {
       width: 300,
       margin: 2,
-      color: { dark: "#14532d", light: "#ffffff" },
+      color: { dark: "#312e81", light: "#ffffff" },
     }).then(setQrSrc);
   }, []);
 
@@ -55,28 +56,31 @@ function QrModal({ onClose }: { onClose: () => void }) {
     <div
       ref={overlayRef}
       onClick={handleOverlayClick}
-      className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/50 backdrop-blur-sm p-4"
+      className="fixed inset-0 z-[9999] flex items-center justify-center bg-slate-950/50 p-4 backdrop-blur-md"
     >
-      <div className="relative bg-white rounded-md p-7 w-full max-w-xs flex flex-col items-center gap-5">
+      <div className="relative flex w-full max-w-sm flex-col items-center gap-5 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-7 shadow-2xl">
         <button
           type="button"
           onClick={onClose}
-          className="absolute top-4 right-4 p-1.5 text-gray-400 hover:text-gray-700 transition-colors rounded-md hover:bg-gray-100"
+          className="absolute right-4 top-4 rounded-lg p-2 text-[var(--text-muted)] transition-colors hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)]"
           aria-label="Close"
         >
           <X size={18} />
         </button>
 
         <div className="text-center">
-          <p className="text-base font-bold text-gray-900 tracking-tight">
+          <div className="mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-xl bg-[var(--surface-tint)] text-primary">
+            <QrCode size={22} />
+          </div>
+          <p className="text-lg font-semibold tracking-tight text-[var(--text-primary)]">
             Scan to Report
           </p>
-          <p className="text-xs text-gray-400 mt-1">
+          <p className="mt-1 text-sm text-[var(--text-muted)]">
             Point your phone camera at the code
           </p>
         </div>
 
-        <div className="rounded-md overflow-hidden border border-gray-100 bg-white">
+        <div className="overflow-hidden rounded-xl border border-[var(--border)] bg-white p-2">
           {qrSrc ? (
             <img
               src={qrSrc}
@@ -86,14 +90,14 @@ function QrModal({ onClose }: { onClose: () => void }) {
               className="block"
             />
           ) : (
-            <div className="w-[260px] h-[260px] flex items-center justify-center">
-              <div className="w-8 h-8 border-2 border-green-600 border-t-transparent rounded-full animate-spin" />
+            <div className="flex h-[260px] w-[260px] items-center justify-center">
+              <div className="h-8 w-8 animate-spin rounded-full border-2 border-indigo-600 border-t-transparent" />
             </div>
           )}
         </div>
 
-        <p className="text-[11px] text-gray-400 text-center leading-relaxed">
-          Opens the report form - no login required
+        <p className="text-center text-xs leading-relaxed text-[var(--text-muted)]">
+          Opens the report form — no login required
         </p>
       </div>
     </div>
@@ -119,51 +123,52 @@ export default function Navbar({ user }: NavbarProps) {
     setMounted(true);
   }, []);
 
+  const inputClasses =
+    "w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] py-2.5 pl-10 pr-4 text-sm text-[var(--text-primary)] outline-none transition-all placeholder:text-[var(--text-muted)] hover:border-[var(--grey-400)] focus:border-primary focus:ring-4 focus:ring-primary/10";
+
   return (
     <>
-      <header className="sticky top-0 z-[9990] bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border-b border-gray-100/50 dark:border-slate-700/50">
-        <div className="h-14 lg:h-16 pl-14 pr-3 lg:pl-0 lg:px-8 flex items-center justify-between gap-2 min-w-0">
-
-          {/* Mobile hamburger */}
+      <header className="sticky top-0 z-[9990] border-b border-[var(--border)] bg-[var(--surface)]/85 backdrop-blur-xl">
+        <div className="flex h-16 min-w-0 items-center justify-between gap-3 pl-14 pr-4 lg:pl-8 lg:pr-8">
+          {/* Mobile menu */}
           <button
             type="button"
             onClick={toggleSidebar}
-            className="fixed top-3.5 left-3 z-[9991] lg:hidden p-2 bg-white dark:bg-slate-800 border border-gray-100 dark:border-slate-700 rounded-md text-gray-600 dark:text-slate-300 shadow-sm"
+            className="fixed left-3 top-3.5 z-[9991] rounded-xl border border-[var(--border)] bg-[var(--surface)] p-2 text-[var(--text-body)] shadow-sm transition-colors hover:bg-[var(--surface-hover)] lg:hidden"
             aria-label={sidebarOpen ? "Close menu" : "Open menu"}
           >
             {sidebarOpen ? <X size={20} /> : <Menu size={20} />}
           </button>
 
           {/* Desktop search */}
-          <div className="hidden lg:flex flex-1 max-w-lg min-w-0">
-            <div
-              className="relative group w-full"
-              style={{ marginLeft: "30px" }}
-            >
+          <div className="hidden min-w-0 max-w-xl flex-1 lg:block">
+            <div className="group relative">
               <Search
-                className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-green-600 transition-colors"
-                size={16}
+                className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--text-muted)] transition-colors group-focus-within:text-primary"
+                size={17}
               />
-
               <input
                 type="text"
                 placeholder="Search reports, areas, or categories..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-10 pr-4 py-2 bg-white dark:bg-slate-800 text-gray-900 dark:text-slate-100 placeholder:text-gray-400 border-2 border-gray-200 dark:border-slate-700 focus:border-green-400 rounded-md outline-none transition-all text-[13px] font-medium"
+                className={inputClasses}
               />
+              <span className="pointer-events-none absolute right-3 top-1/2 hidden -translate-y-1/2 rounded-md border border-[var(--border)] px-1.5 py-0.5 text-[10px] font-medium text-[var(--text-muted)] xl:block">
+                Search
+              </span>
             </div>
           </div>
 
-          <div className="flex-1 min-w-0 lg:hidden" />
+          <div className="flex-1 lg:hidden" />
 
-          <div className="flex items-center gap-1.5 lg:gap-3 shrink-0">
-
+          {/* Actions */}
+          <div className="flex shrink-0 items-center gap-2">
             {/* Mobile search */}
             <button
               type="button"
               onClick={() => setSearchOpen(!searchOpen)}
-              className="lg:hidden p-2.5 text-gray-600 dark:text-slate-300 hover:text-green-600 bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-md transition-all"
+              className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-2.5 text-[var(--text-body)] transition-colors hover:bg-[var(--surface-hover)] hover:text-primary lg:hidden"
               aria-label="Search"
             >
               {searchOpen ? <X size={18} /> : <Search size={18} />}
@@ -172,10 +177,8 @@ export default function Navbar({ user }: NavbarProps) {
             {/* Theme toggle */}
             <button
               type="button"
-              onClick={() =>
-                setTheme(theme === "dark" ? "light" : "dark")
-              }
-              className="p-2.5 text-gray-600 dark:text-slate-300 hover:text-green-600 dark:hover:text-green-400 bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 hover:border-green-300 rounded-md transition-all"
+              onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+              className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-2.5 text-[var(--text-body)] transition-all hover:border-primary/30 hover:bg-[var(--surface-tint)] hover:text-primary"
               aria-label={
                 !mounted
                   ? "Toggle theme"
@@ -206,7 +209,7 @@ export default function Navbar({ user }: NavbarProps) {
             <button
               type="button"
               onClick={() => setQrOpen(true)}
-              className="p-2.5 text-gray-600 dark:text-slate-300 hover:text-green-600 bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 hover:border-green-300 rounded-md transition-all"
+              className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-2.5 text-[var(--text-body)] transition-all hover:border-primary/30 hover:bg-[var(--surface-tint)] hover:text-primary"
               aria-label="Show QR code"
               title="Scan to report"
             >
@@ -216,31 +219,30 @@ export default function Navbar({ user }: NavbarProps) {
             {/* New report */}
             <Link
               href="/upload"
-              className="flex items-center justify-center gap-2 p-2.5 lg:px-4 lg:py-2 bg-green-600 text-white font-bold rounded-md hover:scale-105 active:scale-95 transition-all text-xs no-underline"
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-3.5 py-2.5 text-sm font-semibold text-primary-foreground shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md active:translate-y-0"
               aria-label="New Report"
             >
               <Plus size={18} />
-              <span className="hidden lg:inline">New Report</span>
+              <span className="hidden sm:inline">New Report</span>
             </Link>
           </div>
         </div>
 
-        {/* Mobile search panel */}
+        {/* Mobile search */}
         {searchOpen && (
-          <div className="lg:hidden px-3 pb-3 border-t border-gray-100/80 dark:border-slate-700/80 bg-white/95 dark:bg-slate-900/95">
-            <div className="relative group pt-2">
+          <div className="border-t border-[var(--border)] bg-[var(--surface)] px-4 pb-4 pt-3 lg:hidden">
+            <div className="group relative">
               <Search
-                className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-green-600 transition-colors"
-                size={16}
+                className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--text-muted)] transition-colors group-focus-within:text-primary"
+                size={17}
               />
-
               <input
                 type="text"
                 placeholder="Search reports, areas..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 autoFocus
-                className="w-full pl-10 pr-4 py-2.5 bg-white dark:bg-slate-800 text-gray-900 dark:text-slate-100 placeholder:text-gray-400 border-2 border-gray-200 dark:border-slate-700 focus:border-green-400 rounded-md outline-none transition-all text-[13px] font-medium"
+                className={inputClasses}
               />
             </div>
           </div>

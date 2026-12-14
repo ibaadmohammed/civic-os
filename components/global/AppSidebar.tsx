@@ -34,7 +34,7 @@ const NAV_ITEMS = [
 
 export function PageShell({ children }: { children: React.ReactNode }) {
   return (
-    <div className="max-lg:px-4 max-lg:overflow-x-hidden w-full min-w-0">
+    <div className="w-full min-w-0 overflow-x-hidden max-lg:px-4">
       {children}
     </div>
   );
@@ -83,48 +83,50 @@ export default function AppSidebar({
         <button
           type="button"
           aria-label="Close menu"
-          className="fixed inset-0 bg-black/40 z-[9995] lg:hidden border-0 p-0 cursor-pointer"
+          className="fixed inset-0 z-[9995] cursor-pointer border-0 bg-slate-950/40 p-0 backdrop-blur-sm lg:hidden"
           onClick={() => setSidebarOpen(false)}
         />
       )}
 
       <aside
-        className={`border-r border-gray-100 dark:border-slate-800 flex flex-col fixed h-full bg-white dark:bg-slate-950 z-[9996] overflow-hidden transition-transform duration-300 ease-in-out ${
+        className={`fixed z-[9996] flex h-full flex-col overflow-hidden border-r border-[var(--border)] bg-[var(--surface)] shadow-sm transition-all duration-300 ease-in-out ${
           sidebarOpen
-            ? "translate-x-0 w-64"
-            : "-translate-x-full lg:translate-x-0 lg:w-20"
+            ? "w-64 translate-x-0"
+            : "-translate-x-full lg:w-20 lg:translate-x-0"
         }`}
       >
-        <div className="absolute -top-10 -left-10 opacity-[0.02] pointer-events-none rotate-45">
+        <div className="pointer-events-none absolute -left-10 -top-10 rotate-45 opacity-[0.025]">
           <Leaf size={200} />
         </div>
 
-        {/* Logo */}
+        {/* Brand */}
         <div
-          className={`p-6 flex items-center gap-2.5 mb-2 relative z-10 ${
-            !sidebarOpen && "lg:justify-center"
+          className={`relative z-10 mb-3 flex items-center gap-3 px-6 py-6 ${
+            !sidebarOpen && "lg:justify-center lg:px-0"
           }`}
         >
-          <div className="w-8 h-8 bg-green-600 rounded-md flex items-center justify-center text-white flex-shrink-0">
-            <ShieldCheck size={18} />
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-md shadow-primary/20">
+            <ShieldCheck size={21} strokeWidth={2.2} />
           </div>
-          <span
-            className={`text-xl font-bold tracking-tighter text-gray-900 dark:text-white ${
-              !sidebarOpen && "lg:hidden"
-            }`}
-          >
-            CIVICOS
-          </span>
+
+          <div className={`${!sidebarOpen && "lg:hidden"}`}>
+            <span className="text-lg font-extrabold tracking-tight text-[var(--text-primary)]">
+              CIVICOS
+            </span>
+            <p className="mt-0.5 text-[10px] font-medium tracking-widest text-[var(--text-muted)]">
+              CIVIC ENGAGEMENT
+            </p>
+          </div>
         </div>
 
-        {/* Nav items */}
-        <div className="flex-1 px-6 space-y-0.5 relative z-10 overflow-y-auto">
+        {/* Navigation */}
+        <div className="relative z-10 flex-1 space-y-1 overflow-y-auto px-3">
           <p
-            className={`text-[9px] font-bold text-gray-400 dark:text-slate-500 uppercase tracking-widest mb-3 px-3 ${
+            className={`mb-3 px-3 pt-2 text-[10px] font-semibold uppercase tracking-[0.16em] text-[var(--text-muted)] ${
               !sidebarOpen && "lg:hidden"
             }`}
           >
-            Main Menu
+            Workspace
           </p>
 
           {NAV_ITEMS.map((item) => {
@@ -136,14 +138,27 @@ export default function AppSidebar({
                 key={item.href}
                 href={item.href}
                 onClick={closeMobileMenu}
-                className={`w-full flex items-center gap-2.5 px-4 py-3 rounded-md transition-all font-bold text-xs no-underline ${
+                title={!sidebarOpen ? item.label : undefined}
+                className={`group relative flex w-full items-center gap-3 rounded-xl px-3.5 py-3 text-sm font-medium no-underline transition-all duration-200 ${
                   active
-                    ? "bg-green-600 text-white"
-                    : "text-gray-500 dark:text-slate-400 hover:bg-green-50 dark:hover:bg-slate-800 hover:text-green-600 dark:hover:text-green-400"
+                    ? "bg-primary/10 text-primary dark:bg-primary/15"
+                    : "text-[var(--text-body)] hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)]"
                 } ${!sidebarOpen && "lg:justify-center lg:px-0"}`}
-                title={!sidebarOpen ? item.label : ""}
               >
-                <Icon size={18} />
+                {active && (
+                  <span className="absolute bottom-2 left-0 top-2 w-[3px] rounded-r-full bg-primary" />
+                )}
+
+                <Icon
+                  size={19}
+                  strokeWidth={active ? 2.3 : 1.8}
+                  className={`shrink-0 transition-colors ${
+                    active
+                      ? "text-primary"
+                      : "text-[var(--text-muted)] group-hover:text-primary"
+                  }`}
+                />
+
                 <span className={`${!sidebarOpen && "lg:hidden"}`}>
                   {item.label}
                 </span>
@@ -152,34 +167,34 @@ export default function AppSidebar({
           })}
         </div>
 
-        {/* Profile + logout */}
-        <div className="pt-4 border-t border-gray-100 dark:border-slate-800 relative z-10 px-4 pb-5">
+        {/* User profile */}
+        <div className="relative z-10 border-t border-[var(--border)] px-3 pb-5 pt-4">
           {user ? (
             sidebarOpen ? (
-              <div className="bg-gray-50 dark:bg-slate-900 rounded-md p-3 relative overflow-hidden group">
+              <div className="relative overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface-tint)] p-3">
                 <Leaf
-                  className="absolute -bottom-2 -right-2 text-green-600/5 rotate-45 pointer-events-none"
-                  size={40}
+                  className="pointer-events-none absolute -bottom-2 -right-2 rotate-45 text-primary/5"
+                  size={48}
                 />
 
-                <div className="flex items-center gap-3 mb-3 relative z-10">
+                <div className="relative z-10 mb-3 flex items-center gap-3">
                   {user.image ? (
                     <img
                       src={user.image}
                       alt={user.name ?? "User"}
-                      className="w-10 h-10 rounded-md object-cover border border-gray-200 dark:border-slate-700 flex-shrink-0"
+                      className="h-10 w-10 shrink-0 rounded-xl border border-[var(--border)] object-cover"
                     />
                   ) : (
-                    <div className="w-10 h-10 rounded-md bg-green-600 text-white flex items-center justify-center font-bold text-sm flex-shrink-0">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary text-sm font-bold text-primary-foreground">
                       {initials}
                     </div>
                   )}
 
                   <div className="min-w-0">
-                    <p className="text-xs font-bold text-gray-900 dark:text-white truncate">
+                    <p className="truncate text-sm font-semibold text-[var(--text-primary)]">
                       {user.name ?? "User"}
                     </p>
-                    <p className="text-[10px] text-gray-400 dark:text-slate-500 truncate">
+                    <p className="truncate text-xs text-[var(--text-muted)]">
                       {user.email ?? ""}
                     </p>
                   </div>
@@ -188,22 +203,22 @@ export default function AppSidebar({
                 <button
                   type="button"
                   onClick={() => signOut({ callbackUrl: "/" })}
-                  className="relative z-10 w-full flex items-center justify-center gap-2 py-2 rounded-md bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 text-[10px] font-bold text-gray-500 dark:text-slate-300 hover:border-red-200 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-950/30 transition-all"
+                  className="relative z-10 flex w-full items-center justify-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--surface)] py-2 text-xs font-semibold text-[var(--text-body)] transition-all hover:border-red-200 hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-950/30"
                 >
-                  <LogOut size={13} />
+                  <LogOut size={14} />
                   Sign out
                 </button>
               </div>
             ) : (
-              <div className="flex flex-col items-center gap-2">
+              <div className="flex flex-col items-center gap-3">
                 {user.image ? (
                   <img
                     src={user.image}
                     alt={user.name ?? "User"}
-                    className="w-9 h-9 rounded-md object-cover border border-gray-200 dark:border-slate-700"
+                    className="h-9 w-9 rounded-xl border border-[var(--border)] object-cover"
                   />
                 ) : (
-                  <div className="w-9 h-9 rounded-md bg-green-600 text-white flex items-center justify-center font-bold text-xs">
+                  <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary text-xs font-bold text-primary-foreground">
                     {initials}
                   </div>
                 )}
@@ -211,10 +226,11 @@ export default function AppSidebar({
                 <button
                   type="button"
                   onClick={() => signOut({ callbackUrl: "/" })}
-                  className="p-2 text-gray-300 dark:text-slate-600 hover:text-red-500 transition-colors"
+                  className="rounded-lg p-2 text-[var(--text-muted)] transition-colors hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-950/30"
                   title="Sign out"
+                  aria-label="Sign out"
                 >
-                  <LogOut size={16} />
+                  <LogOut size={17} />
                 </button>
               </div>
             )
@@ -222,12 +238,12 @@ export default function AppSidebar({
             <div className={`flex ${sidebarOpen ? "" : "justify-center"}`}>
               <Link
                 href="/login"
-                className={`flex items-center gap-2 px-4 py-2.5 rounded-md bg-green-600 text-white text-xs font-bold no-underline hover:bg-green-700 transition-all ${
-                  !sidebarOpen && "lg:px-0 lg:justify-center lg:w-9 lg:h-9"
+                title={!sidebarOpen ? "Sign in" : undefined}
+                className={`flex items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground shadow-sm transition-all hover:shadow-md ${
+                  !sidebarOpen && "lg:h-10 lg:w-10 lg:px-0"
                 }`}
-                title={!sidebarOpen ? "Sign in" : ""}
               >
-                <UserIcon size={16} />
+                <UserIcon size={17} />
                 <span className={`${!sidebarOpen && "lg:hidden"}`}>
                   Sign in
                 </span>
@@ -236,14 +252,15 @@ export default function AppSidebar({
           )}
         </div>
 
-        {/* Collapse toggle */}
+        {/* Desktop collapse */}
         <button
           type="button"
           onClick={toggleSidebar}
-          className="hidden lg:flex absolute bottom-4 right-4 p-2 text-gray-300 dark:text-slate-600 hover:text-green-600 dark:hover:text-green-400 transition-colors"
+          className="absolute bottom-5 right-4 hidden rounded-lg p-2 text-[var(--text-muted)] transition-colors hover:bg-[var(--surface-hover)] hover:text-primary lg:flex"
           aria-label="Toggle sidebar"
+          title={sidebarOpen ? "Collapse sidebar" : "Expand sidebar"}
         >
-          {sidebarOpen ? <X size={16} /> : <Menu size={16} />}
+          {sidebarOpen ? <X size={17} /> : <Menu size={17} />}
         </button>
       </aside>
     </>

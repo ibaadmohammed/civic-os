@@ -58,18 +58,15 @@ model Report {
   category            ReportCategory
   status              ReportStatus    @default(REPORTED)
   areaName            String
-  mapAreaText         String?
   latitude            Float?
   longitude           Float?
-  locationText        String?
   wardId              String?
   assignedMlaId       String?
   mlaName             String?
   constituencyName    String?
   assignedAuthorityId String?
   createdById         String
-  reporterName        String?
-  reportSource        String?
+  reportSource        ReportSource    @default(WEB)
   citizenPhotoUrl     String?
   fixPhotoUrl         String?
   rejectionReason     String?
@@ -77,6 +74,13 @@ model Report {
   escalated           Boolean         @default(false)
   escalatedAt         DateTime?
   citizenVerified     Boolean?
+  severity            Severity?
+  tags                String[]
+  aiConfidence        Float?
+  categorySource      String?
+  needsReview         Boolean         @default(false)
+  locationSource      LocationSource?
+  locationAccuracyM   Float?
   createdAt           DateTime        @default(now())
   updatedAt           DateTime        @updatedAt
   comments            Comment[]
@@ -87,6 +91,7 @@ model Report {
   ward                Ward?           @relation(fields: [wardId], references: [id])
   images              ReportImage[]
   upvotes             Upvote[]
+  pipelineRun         PipelineRun?
 
   @@index([createdById])
   @@index([status])
@@ -159,6 +164,24 @@ model MlaReview {
   @@index([mlaId])
 }
 
+model PipelineRun {
+  id             String          @id @default(uuid())
+  createdAt      DateTime        @default(now())
+  outcome        String
+  rejectReason   String?
+  detectorModel  String?
+  gate           Json?
+  detections     Json?
+  analysis       Json?
+  finalCategory  ReportCategory?
+  totalMs        Int?
+  userId         String?
+  reportId       String?         @unique
+  report         Report?         @relation(fields: [reportId], references: [id])
+
+  @@index([userId, createdAt])
+}
+
 enum UserRole {
   CITIZEN
   AUTHORITY
@@ -200,4 +223,22 @@ enum TimelineAction {
   CITIZEN_REOPENED
   REJECTED
   ESCALATED
+}
+
+enum ReportSource {
+  WEB
+  QR
+}
+
+enum Severity {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+enum LocationSource {
+  GPS
+  EXIF
+  MANUAL
 }

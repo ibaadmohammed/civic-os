@@ -30,7 +30,7 @@ ml/
 ### What's Built
 
 **Layer 1: Filter (gate.ts)**
-- Uses Groq Vision API (`qwen/qwen3.8-27b`)
+- Uses Groq Vision API (`-`)
 - Validates if image shows a civic infrastructure issue
 - Returns: `is_civic_issue`, `confidence`, `reason`
 - Fail-closed: rejects upload if filtering fails
@@ -45,7 +45,7 @@ ml/
 - Helper functions: `getTopDetection`, `filterByConfidence`
 
 **Layer 3: Analyze (analyze.ts)**
-- Uses Groq Vision API (`qwen/qwen3.8-27b`)
+- Uses Groq Vision API (`-`)
 - Generates comprehensive metadata:
   - Category (13 types)
   - Title (max 80 chars)
@@ -69,7 +69,7 @@ ml/
 
 Environment variables required:
 - `AI_API_KEY` - Groq API key
-- `VISION_MODEL` - Vision model name (default: `qwen/qwen3.8-27b`)
+- `VISION_MODEL` - Vision model name (default: `-`)
 - `ROBOFLOW_API_KEY` - Roboflow API key
 - `ROBOFLOW_MODEL` - Model ID in format: `workspace/project/version`
 

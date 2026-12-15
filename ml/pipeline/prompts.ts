@@ -1,68 +1,68 @@
-import 'server-only';
+export const COMBINED_VISION_PROMPT = `You are an AI assistant for a civic issue reporting system in India. Analyze this image and determine:
 
-/**
- * Layer 1: Filter prompt
- * Determines if an image shows a civic infrastructure issue
- */
-export const FILTER_PROMPT = `You are a civic infrastructure issue validator for Hyderabad, India.
+1. Is this a valid civic infrastructure issue? (not a selfie, food, random object, or unrelated content)
+2. If yes, provide detailed analysis of the issue
 
-Analyze this image and determine if it shows ANY of these urban infrastructure issues:
-- Potholes, road cracks, damaged pavement
-- Garbage piles, overflowing bins, litter
-- Drainage problems, sewage overflow, clogged drains
-- Waterlogging, flooding on streets
-- Broken streetlights, traffic signals
-- Illegal dumping, construction debris
-- Stray animals on roads causing obstruction
-- Building damage, broken walls, unsafe structures
-- Encroachment on public spaces
-
-Respond with valid JSON only (no markdown, no code blocks, no extra text):
+Return a JSON object with this EXACT structure:
 {
-  "is_civic_issue": true or false,
-  "confidence": number between 0.0 and 1.0,
-  "reason": "brief explanation in one sentence, max 120 characters"
+  "is_civic_issue": boolean,
+  "gate_reason": "brief explanation if rejected (max 120 chars)",
+  "category": "POTHOLES|ROAD_DAMAGE|GARBAGE|DRAINAGE_SEWAGE|FLOODING|WATER_LEAKAGE|STREETLIGHT|ILLEGAL_DUMPING|STRAY_ANIMALS|TRAFFIC_SIGNAL|ENCROACHMENT|BUILDING|OTHER",
+  "confidence": 0.0-1.0,
+  "title": "concise issue title (max 80 chars)",
+  "description": "detailed issue description focusing on severity, location context, and urgency (max 400 chars)",
+  "severity": "LOW|MEDIUM|HIGH",
+  "tags": ["tag1", "tag2", ...] (max 6 tags, each max 24 chars),
+  "conditions": ["DAYTIME|NIGHTTIME", "CLEAR|RAINY|FOGGY", "DRY|WET|FLOODED"]
 }
 
-Important:
-- confidence should reflect how certain you are
-- reason should be specific to what you see (or don't see)
-- return false for: selfies, food, random objects, indoor scenes, clear roads with no issues`;
+RULES:
+- If image is NOT a civic issue (selfie, food, random objects), set is_civic_issue=false and provide gate_reason
+- If is_civic_issue=false, still provide category="OTHER" and minimal analysis
+- For valid issues, set is_civic_issue=true, leave gate_reason empty
+- Be specific in descriptions: mention visible damage extent, safety risks, infrastructure type
+- Tags should be lowercase, hyphenated (e.g., "road-damage", "safety-hazard")
+- Confidence reflects YOUR certainty about the category classification
 
-/**
- * Layer 3: Analyze prompt
- * Generates comprehensive metadata about the civic issue
- */
-export function getAnalyzePrompt(detectorHints?: string): string {
-  const hintsText = detectorHints 
-    ? `\n\nNote: An object detector identified: ${detectorHints}\nHowever, the detector can be wrong especially in rain or poor lighting. Trust what you see in the image above all else.`
-    : '\n\nNo object detector hints available. Analyze the image directly.';
+Examples of VALID civic issues:
+- Potholes, broken roads, cracks
+- Garbage dumps, litter piles
+- Broken streetlights, damaged poles
+- Open drains, sewage leaks, flooding
+- Stray animals blocking roads
+- Encroachments, illegal construction
 
-  return `You are a civic infrastructure analyst generating a report for Hyderabad Municipal authorities.
+Examples of INVALID (reject):
+- Selfies, portraits of people
+- Food photos
+- Indoor scenes
+- Random objects with no civic context
+- Landscapes without clear issues`;
 
-Analyze this image of a civic infrastructure issue.${hintsText}
+export const FILTER_PROMPT = `You are an AI assistant for a civic issue reporting system in India. Your job is to filter OUT images that are NOT related to civic infrastructure issues.
 
-Respond with valid JSON only (no markdown, no code blocks, no extra text):
+Analyze this image and determine: Is this a valid civic infrastructure issue?
+
+Return a JSON object with this structure:
 {
-  "category": one of ["POTHOLES", "ROAD_DAMAGE", "GARBAGE", "DRAINAGE_SEWAGE", "FLOODING", "WATER_LEAKAGE", "STREETLIGHT", "ILLEGAL_DUMPING", "STRAY_ANIMALS", "TRAFFIC_SIGNAL", "ENCROACHMENT", "BUILDING", "OTHER"],
-  "confidence": number between 0.0 and 1.0,
-  "title": "Short descriptive title (max 80 characters)",
-  "description": "Detailed 2-3 sentence description including: what the issue is, approximate size/extent, visible location context, safety concerns, and urgency (max 400 characters)",
-  "severity": one of ["LOW", "MEDIUM", "HIGH", "CRITICAL"],
-  "tags": array of 3-6 relevant keywords (each max 24 characters),
-  "conditions": array of observed conditions, can include ["CLEAR", "RAIN", "WATERLOGGED", "NIGHT", "OTHER"]
+  "is_civic_issue": boolean,
+  "confidence": 0.0-1.0,
+  "reason": "brief explanation (max 120 chars)"
 }
 
-Guidelines:
-- category: Choose the most specific category that matches what you see
-- confidence: Reflect your certainty about the category (lower if conditions obscure the view)
-- title: Be specific (e.g., "Large pothole on main road" not just "Pothole")
-- description: Help authorities prioritize and allocate resources
-- severity: 
-  * CRITICAL = immediate safety risk (deep pothole, exposed wires, major flooding)
-  * HIGH = significant impact (multiple potholes, overflowing garbage, broken streetlight)
-  * MEDIUM = noticeable issue requiring attention
-  * LOW = minor concern
-- tags: Relevant search keywords (e.g., ["pothole", "road-damage", "safety-hazard", "high-traffic"])
-- conditions: What you observe about weather/lighting that might affect issue assessment`;
-}
+VALID civic issues include:
+- Potholes, broken roads, damaged pavement
+- Garbage dumps, litter, waste piles
+- Broken streetlights, damaged infrastructure
+- Open drains, sewage leaks, water issues
+- Stray animals causing problems
+- Illegal encroachments, construction issues
+
+REJECT these (NOT civic issues):
+- Selfies, portraits of people
+- Food photos, restaurant images
+- Indoor scenes without civic context
+- Random objects, landscapes without clear issues
+- Advertisements, text-only images
+
+Be strict: when in doubt, reject.`;

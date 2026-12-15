@@ -6,11 +6,11 @@
 @tailwind utilities;
 
 /* ============================================
-   CIVICOS — PREMIUM SAAS DESIGN SYSTEM
+   CIVICOS - PREMIUM SAAS DESIGN SYSTEM
    ============================================ */
 
 :root {
-    /* Primary — Indigo */
+    /* Primary - Indigo */
     --primary: #4f46e5;
     --primary-hover: #4338ca;
     --primary-light: #eef2ff;
@@ -21,7 +21,7 @@
     --primary-mint: #e0e7ff;
     --primary-subtle: #818cf8;
 
-    /* Secondary — Teal */
+    /* Secondary - Teal */
     --accent: #0d9488;
     --accent-light: #ccfbf1;
 

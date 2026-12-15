@@ -1,45 +1,58 @@
-import 'server-only';
 import Groq from 'groq-sdk';
 import { z } from 'zod';
 import { ReportCategory, Severity } from '@prisma/client';
 import { GROQ_CONFIG, isValidCategory } from './config';
-import { getAnalyzePrompt } from './prompts';
+import { COMBINED_VISION_PROMPT } from './prompts';
 import type { AnalyzeResult, Detection, WeatherCondition } from './types';
 
-const groq = new Groq({ apiKey: GROQ_CONFIG.apiKey });
+let groq: Groq | null = null;
 
-// Zod schema for validation
-const AnalyzeSchema = z.object({
+function getGroqClient() {
+  if (!groq) {
+    groq = new Groq({ 
+      apiKey: GROQ_CONFIG.apiKey,
+      maxRetries: 0,
+      timeout: 15000,
+    });
+  }
+  return groq;
+}
+
+const CombinedVisionSchema = z.object({
+  is_civic_issue: z.boolean(),
+  gate_reason: z.string().max(120),
   category: z.string(),
   confidence: z.number().min(0).max(1),
   title: z.string().max(80),
   description: z.string().max(400),
-  severity: z.enum(['LOW', 'MEDIUM', 'HIGH', 'CRITICAL']),
-  tags: z.array(z.string().max(24)).max(6),
-  conditions: z.array(z.enum(['CLEAR', 'RAIN', 'WATERLOGGED', 'NIGHT', 'OTHER'])),
+  severity: z.enum(['LOW', 'MEDIUM', 'HIGH']),
+  tags: z.array(z.string().max(24)).min(1).max(6),
+  conditions: z.array(z.string()),
 });
 
-/**
- * Layer 3: Analyze
- * Generates comprehensive metadata about the civic issue
- * 
- * @param imageBase64 - Base64-encoded JPEG image
- * @param detectorHints - Optional hints from object detector (may be empty or wrong)
- * @returns AnalyzeResult with title, description, category, severity, tags
- * @throws Error if API fails after retry
- */
-export async function analyzeImage(
-  imageBase64: string,
-  detectorHints?: string
-): Promise<AnalyzeResult> {
+export interface CombinedVisionResult {
+  is_civic_issue: boolean;
+  gate_reason: string;
+  analysis: AnalyzeResult;
+}
+
+export async function analyzeImageCombined(
+  imageBuffer: Buffer,
+  mimeType: string,
+  detections?: Detection[]
+): Promise<CombinedVisionResult> {
+  const imageBase64 = imageBuffer.toString('base64');
+  
+  const detectorHints = detections && detections.length > 0
+    ? `\n\nDETECTOR HINTS: ${detections.slice(0, 3).map(d => `${d.label} (${(d.confidence * 100).toFixed(0)}%)`).join(', ')}`
+    : '';
+
   let lastError: Error | null = null;
 
-  // Try up to 2 times
   for (let attempt = 1; attempt <= 2; attempt++) {
+    const wallStart = Date.now();
     try {
-      const prompt = getAnalyzePrompt(detectorHints);
-
-      const response = await groq.chat.completions.create({
+      const response = await getGroqClient().chat.completions.create({
         model: GROQ_CONFIG.visionModel,
         messages: [
           {
@@ -48,87 +61,106 @@ export async function analyzeImage(
               {
                 type: 'image_url',
                 image_url: {
-                  url: `data:image/jpeg;base64,${imageBase64}`,
+                  url: `data:${mimeType};base64,${imageBase64}`,
                 },
               },
               {
                 type: 'text',
-                text: prompt,
+                text: COMBINED_VISION_PROMPT + detectorHints,
               },
             ],
           },
         ],
-        temperature: 0.5, // Slightly higher for more varied descriptions
-        max_tokens: GROQ_CONFIG.maxTokens,
-        response_format: { type: 'json_object' }, // JSON mode
+        temperature: 0.3,
+        max_tokens: 800,
+        response_format: { type: 'json_object' },
       });
+      
+      const wallTime = Date.now() - wallStart;
 
       const content = response.choices[0]?.message?.content;
       if (!content) {
         throw new Error('Empty response from vision model');
       }
 
-      // Parse and validate JSON
       const parsed = JSON.parse(content);
-      const validated = AnalyzeSchema.parse(parsed);
+      const validated = CombinedVisionSchema.parse(parsed);
 
-      // Additional validation: category must be valid
       if (!isValidCategory(validated.category)) {
-        console.warn(`Invalid category from VLM: ${validated.category}, defaulting to OTHER`);
+        console.warn(`Invalid category: ${validated.category}, defaulting to OTHER`);
         validated.category = 'OTHER';
       }
 
-      // Sanitize text fields (trim, plain text only)
+      console.log(`[Combined Vision] Groq response:`, {
+        model: response.model,
+        usage: response.usage,
+        wallTime: `${wallTime}ms`,
+        groqTotalTime: response.usage?.total_time ? `${(response.usage.total_time * 1000).toFixed(0)}ms` : 'N/A',
+        is_civic: validated.is_civic_issue,
+        category: validated.category,
+      });
+
       return {
-        category: validated.category as ReportCategory,
-        confidence: validated.confidence,
-        title: validated.title.trim().substring(0, 80),
-        description: validated.description.trim().substring(0, 400),
-        severity: validated.severity as Severity,
-        tags: validated.tags.map(tag => tag.trim().substring(0, 24)).slice(0, 6),
-        conditions: validated.conditions as WeatherCondition[],
+        is_civic_issue: validated.is_civic_issue,
+        gate_reason: validated.gate_reason.trim(),
+        analysis: {
+          category: validated.category as ReportCategory,
+          confidence: validated.confidence,
+          title: validated.title.trim(),
+          description: validated.description.trim(),
+          severity: validated.severity as Severity,
+          tags: validated.tags.map(tag => tag.trim()),
+          conditions: validated.conditions as WeatherCondition[],
+        },
       };
     } catch (error) {
       lastError = error instanceof Error ? error : new Error(String(error));
-      console.error(`Analyze attempt ${attempt} failed:`, lastError.message);
+      
+      if (lastError.message.includes('429')) {
+        const retryMatch = lastError.message.match(/try again in ([\d.]+)s/);
+        const retrySeconds = retryMatch ? Math.ceil(parseFloat(retryMatch[1])) : 60;
+        
+        throw new Error(
+          `AI service is busy. Please try again in ${retrySeconds} seconds. ` +
+          `(Rate limit: Too many requests in a short time)`
+        );
+      }
+      
+      if ('response' in lastError && lastError.response) {
+        const resp = lastError.response as any;
+        console.error(`[Combined Vision] HTTP Error:`, {
+          status: resp.status,
+          statusText: resp.statusText,
+          headers: {
+            'x-ratelimit-limit': resp.headers?.get?.('x-ratelimit-limit'),
+            'x-ratelimit-remaining': resp.headers?.get?.('x-ratelimit-remaining'),
+            'x-ratelimit-reset': resp.headers?.get?.('x-ratelimit-reset'),
+            'retry-after': resp.headers?.get?.('retry-after'),
+          },
+        });
+      }
+      
+      console.error(`Combined vision attempt ${attempt} failed:`, lastError.message);
 
-      // If it's a validation error (bad JSON structure), retry once
       if (attempt < 2 && (error instanceof z.ZodError || error instanceof SyntaxError)) {
-        await new Promise(resolve => setTimeout(resolve, 500)); // Brief delay
+        await new Promise(resolve => setTimeout(resolve, 500));
         continue;
       }
 
-      // For other errors (API failure), don't retry
       break;
     }
   }
 
-  // If analysis fails, return fallback metadata
-  console.error('Analysis failed, using fallback metadata:', lastError?.message);
-  
-  return {
-    category: 'OTHER',
-    confidence: 0.3,
-    title: 'Urban infrastructure issue detected',
-    description: 'An issue was detected in the uploaded image. AI analysis unavailable - manual review required.',
-    severity: 'MEDIUM',
-    tags: ['ai-unavailable', 'needs-review'],
-    conditions: ['OTHER'],
-  };
+  throw new Error(
+    `Vision analysis failed: ${lastError?.message || 'Unknown error'}`
+  );
 }
 
-/**
- * Helper: Format detector hints for the analyze prompt
- * 
- * @param detections - Array of detections from Layer 2
- * @returns Formatted string or undefined if no detections
- */
-export function formatDetectorHints(detections: Detection[]): string | undefined {
-  if (!detections || detections.length === 0) {
-    return undefined;
-  }
-
-  return detections
-    .map(d => `${d.label} (${(d.confidence * 100).toFixed(0)}% confidence)`)
-    .join(', ');
+export async function analyzeImage(
+  imageBuffer: Buffer,
+  mimeType: string,
+  detections?: Detection[]
+): Promise<AnalyzeResult> {
+  const combined = await analyzeImageCombined(imageBuffer, mimeType, detections);
+  return combined.analysis;
 }

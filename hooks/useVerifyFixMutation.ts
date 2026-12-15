@@ -2,32 +2,11 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { queryKeys } from '@/lib/queryKeys';
 import { toast } from 'sonner';
 
-/**
- * Input for fix verification
- */
 type VerifyInput = {
   reportId: string;
   verified: boolean;
 };
 
-/**
- * Verify Fix Mutation Hook (Citizen only)
- * 
- * Features:
- * - Citizen approves or rejects authority's fix
- * - Optimistic status update
- * - Updates MLA stats (affects leaderboard)
- * - Timeline update
- * 
- * @example
- * const verifyFix = useVerifyFixMutation();
- * 
- * // Confirm fix
- * verifyFix.mutate({ reportId: '123', verified: true });
- * 
- * // Reject fix (reopen issue)
- * verifyFix.mutate({ reportId: '123', verified: false });
- */
 export function useVerifyFixMutation() {
   const queryClient = useQueryClient();
   
@@ -47,7 +26,6 @@ export function useVerifyFixMutation() {
       return res.json();
     },
     
-    // Optimistic update
     onMutate: async ({ reportId, verified }) => {
       await queryClient.cancelQueries({ 
         queryKey: queryKeys.reportDetail(reportId) 
@@ -57,7 +35,6 @@ export function useVerifyFixMutation() {
         queryKeys.reportDetail(reportId)
       );
       
-      // Optimistically update status and verification
       queryClient.setQueryData(
         queryKeys.reportDetail(reportId),
         (old: any) => {
@@ -75,7 +52,6 @@ export function useVerifyFixMutation() {
       return { previousReport };
     },
     
-    // Rollback on error
     onError: (err, { reportId }, context) => {
       if (context?.previousReport) {
         queryClient.setQueryData(
@@ -86,14 +62,11 @@ export function useVerifyFixMutation() {
       toast.error('Verification failed. Please try again.');
     },
     
-    // Success
     onSuccess: (data, { reportId, verified }) => {
-      // Invalidate report detail
       queryClient.invalidateQueries({ 
         queryKey: queryKeys.reportDetail(reportId) 
       });
       
-      // Invalidate feed lists
       queryClient.invalidateQueries({ 
         queryKey: ['reports', 'list'],
         exact: false,
@@ -104,7 +77,6 @@ export function useVerifyFixMutation() {
         exact: false,
       });
       
-      // Invalidate MLA stats (resolution rate changed)
       queryClient.invalidateQueries({ 
         queryKey: queryKeys.mlaStats 
       });

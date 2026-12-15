@@ -4,7 +4,7 @@
 
 **Source:** Swinburne BACS (Academic)  
 **URL:** https://universe.roboflow.com/swinburne-bacs/cos40007-rubbish-road-issues-7kzdw  
-**Model ID:** `swinburne-bacs/cos40007-rubbish-road-issues-7kzdw/3`  
+**Model ID:** `-`  
 **License:** CC BY 4.0  
 **Dataset Size:** 6,058 training images (7,600 total)  
 **Architecture:** YOLOv11 Object Detection  
@@ -15,28 +15,28 @@
 
 | Detector Class | CivicOS Category | Usage |
 |----------------|------------------|-------|
-| `pothole` | `POTHOLES` | ✅ Primary use |
-| `rubbish_pile` | `GARBAGE` | ✅ Primary use |
-| `bottle` | `GARBAGE` | ✅ Primary use |
-| `can` | `GARBAGE` | ✅ Primary use |
-| `bag` | `GARBAGE` | ✅ Primary use |
-| `cracked` | `ROAD_DAMAGE` | ✅ Primary use |
-| `bent` | `ROAD_DAMAGE` | ✅ Primary use |
-| `damaged_sign` | `ROAD_DAMAGE` | ✅ Primary use |
-| `rust` | `ROAD_DAMAGE` | ✅ Mapped |
-| `illegal_parking` | `OTHER` | ⚠️ Unmapped |
-| `graffiti` | `OTHER` | ⚠️ Unmapped |
+| `pothole` | `POTHOLES` |  Primary use |
+| `rubbish_pile` | `GARBAGE` |  Primary use |
+| `bottle` | `GARBAGE` |  Primary use |
+| `can` | `GARBAGE` |  Primary use |
+| `bag` | `GARBAGE` |  Primary use |
+| `cracked` | `ROAD_DAMAGE` |  Primary use |
+| `bent` | `ROAD_DAMAGE` |  Primary use |
+| `damaged_sign` | `ROAD_DAMAGE` |  Primary use |
+| `rust` | `ROAD_DAMAGE` |  Mapped |
+| `illegal_parking` | `OTHER` |- Unmapped |
+| `graffiti` | `OTHER` |- Unmapped |
 
 ---
 
 ## Coverage Analysis
 
-### ✅ Detector Covers (60%):
+###  Detector Covers (60%):
 - **POTHOLES** - Direct detection
 - **GARBAGE** - Multiple trash types
 - **ROAD_DAMAGE** - Cracks, damage, signs
 
-### ⚠️ VLM Handles (40%):
+###- VLM Handles (40%):
 - **DRAINAGE_SEWAGE** - No detector class
 - **FLOODING** / Waterlogging - No detector class
 - **Other categories** - 8 more types
@@ -70,8 +70,8 @@ This demonstrates your base paper solution: detector unreliable alone → ensemb
 Add to `.env`:
 
 ```env
-ROBOFLOW_API_KEY=Mya13YTUQsnjRNJMCcO7
-ROBOFLOW_MODEL=swinburne-bacs/cos40007-rubbish-road-issues-7kzdw/3
+ROBOFLOW_API_KEY=-
+ROBOFLOW_MODEL=-
 ```
 
 ---

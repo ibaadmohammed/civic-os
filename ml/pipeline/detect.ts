@@ -1,28 +1,20 @@
-import 'server-only';
 import { ROBOFLOW_CONFIG, mapDetectorLabel } from './config';
 import type { Detection, DetectResult } from './types';
 
-/**
- * Layer 2: Object Detection
- * Uses Roboflow hosted API to detect civic infrastructure issues
- * 
- * @param imageBuffer - JPEG image buffer
- * @returns DetectResult with detections and bounding boxes
- */
-export async function detectObjects(imageBuffer: Buffer): Promise<DetectResult> {
+export async function detectObjects(imageBuffer: Buffer, abortSignal?: AbortSignal): Promise<DetectResult> {
   const startTime = Date.now();
   
   try {
-    // Convert buffer to base64
     const imageBase64 = imageBuffer.toString('base64');
 
-    // Build Roboflow API URL
-    // Format: https://serverless.roboflow.com/{workspace}/{project}/{version}
-    const apiUrl = `${ROBOFLOW_CONFIG.endpoint}/${ROBOFLOW_CONFIG.model}`;
+    const [workspace, project, version] = ROBOFLOW_CONFIG.model.split('/');
 
-    // Set timeout for the request
+    const apiUrl = `https://serverless.roboflow.com/${project}/${version}`;
+
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), ROBOFLOW_CONFIG.timeout);
+    
+    const combinedSignal = abortSignal || controller.signal;
 
     try {
       const response = await fetch(apiUrl, {
@@ -32,7 +24,7 @@ export async function detectObjects(imageBuffer: Buffer): Promise<DetectResult> 
           'Content-Type': 'application/x-www-form-urlencoded',
         },
         body: imageBase64,
-        signal: controller.signal,
+        signal: combinedSignal,
       });
 
       clearTimeout(timeoutId);
@@ -44,21 +36,14 @@ export async function detectObjects(imageBuffer: Buffer): Promise<DetectResult> 
 
       const result = await response.json();
 
-      // Parse Roboflow response format
-      // Expected: { predictions: [...], image: { width, height } }
       const predictions = result.predictions || [];
       const imageWidth = result.image?.width || 640;
       const imageHeight = result.image?.height || 640;
 
-      // Convert to our Detection format
       const detections: Detection[] = predictions.map((pred: any) => {
-        // Roboflow returns boxes in different formats depending on model
-        // Most common: { x, y, width, height } (center-based)
-        // Some models: { x1, y1, x2, y2 } (corner-based)
         
         let normalizedBox;
         if ('x' in pred && 'width' in pred) {
-          // Center-based format - convert to top-left corner
           const x = pred.x - pred.width / 2;
           const y = pred.y - pred.height / 2;
           normalizedBox = {
@@ -68,7 +53,6 @@ export async function detectObjects(imageBuffer: Buffer): Promise<DetectResult> 
             height: pred.height / imageHeight,
           };
         } else if ('x1' in pred && 'x2' in pred) {
-          // Corner-based format
           normalizedBox = {
             x: pred.x1 / imageWidth,
             y: pred.y1 / imageHeight,
@@ -80,7 +64,6 @@ export async function detectObjects(imageBuffer: Buffer): Promise<DetectResult> 
           normalizedBox = { x: 0, y: 0, width: 0, height: 0 };
         }
 
-        // Map detector label to our category system
         const label = pred.class || pred.label || 'unknown';
         const category = mapDetectorLabel(label);
 
@@ -115,8 +98,6 @@ export async function detectObjects(imageBuffer: Buffer): Promise<DetectResult> 
     const elapsedMs = Date.now() - startTime;
     console.error(`Detector failed after ${elapsedMs}ms:`, error);
 
-    // A failed detector should not block the pipeline
-    // Return empty detections and let VLM handle it
     return {
       detections: [],
       imageWidth: 0,
@@ -125,12 +106,6 @@ export async function detectObjects(imageBuffer: Buffer): Promise<DetectResult> 
   }
 }
 
-/**
- * Get the highest confidence detection
- * 
- * @param detections - Array of detections
- * @returns Top detection or null if empty
- */
 export function getTopDetection(detections: Detection[]): Detection | null {
   if (!detections || detections.length === 0) {
     return null;
@@ -141,13 +116,6 @@ export function getTopDetection(detections: Detection[]): Detection | null {
   );
 }
 
-/**
- * Filter detections by confidence threshold
- * 
- * @param detections - Array of detections
- * @param minConfidence - Minimum confidence (0-1)
- * @returns Filtered detections
- */
 export function filterByConfidence(
   detections: Detection[],
   minConfidence: number

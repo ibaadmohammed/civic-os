@@ -47,7 +47,6 @@ export default async function FeedPage({
   const user = session?.user as { id: string; name: string; role: string } | undefined;
   const userId = user?.id ?? null;
 
-  // Build query
   const feedWhere: Record<string, unknown> = {};
   if (feedCategory) feedWhere.category = feedCategory;
   if (feedSort === "oldest-unresolved") {

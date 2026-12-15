@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import { Arvo, Geist } from "next/font/google";
-import "./globals.css";
 import AuthProvider from "@/components/auth/AuthProvider";
 import { QueryProvider } from "./providers";
 import { Toaster } from "sonner";
 import { cn } from "@/lib/utils";
 import ThemeProvider from "@/components/theme/ThemeProvider";
+import "./globals.css";
 
 const geist = Geist({subsets:['latin'],variable:'--font-sans'});
 

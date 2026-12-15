@@ -73,34 +73,34 @@ export default async function DashboardPage({
 }) {
   const params = await searchParams;
 
-  // -- feed params ----------------------------------------------
-  const feedSort = (SORT_OPTIONS.find((s) => s.value === params.sort)?.value ?? "latest") as (typeof SORT_OPTIONS)[number]["value"];
+  const feedSort = (SORT_OPTIONS.find((s) => s.value === params.sort)?.value ??
+    "latest") as (typeof SORT_OPTIONS)[number]["value"];
   const feedCategory = params.category ?? "";
   const feedStatus = params.status ?? "";
   const feedPage = Math.max(1, parseInt(params.page ?? "1", 10));
 
-  // -- compare params -------------------------------------------
   const area1 = params.ward1 || uniqueAreas[0];
   const area2 = params.ward2 || (uniqueAreas[1] ?? uniqueAreas[0]);
 
   const session = await requireServerSession();
-  const user = session?.user as { id: string; name: string; role: string } | undefined;
+  const user = session?.user as
+    | { id: string; name: string; role: string }
+    | undefined;
   const userId = user?.id ?? null;
 
-  // -- authority reports ----------------------------------------
   let authorityReports: any[] = [];
   if (user?.role === "AUTHORITY" && user?.id) {
     authorityReports = await prisma.report.findMany({
-      where: (user as any).authorityBody === "MLA"
-        ? { mlaName: user.name }
-        : { assignedAuthorityId: user.id },
+      where:
+        (user as any).authorityBody === "MLA"
+          ? { mlaName: user.name }
+          : { assignedAuthorityId: user.id },
       orderBy: { createdAt: "asc" },
       take: 20,
       include: { images: { where: { isMain: true }, take: 1 } },
     });
   }
 
-  // -- stat cards -----------------------------------------------
   const [
     totalReports,
     resolvedThisMonth,
@@ -112,7 +112,9 @@ export default async function DashboardPage({
     prisma.report.count({
       where: {
         status: "CONFIRMED_FIXED",
-        updatedAt: { gte: new Date(new Date().getFullYear(), new Date().getMonth(), 1) },
+        updatedAt: {
+          gte: new Date(new Date().getFullYear(), new Date().getMonth(), 1),
+        },
       },
     }),
     prisma.report.findMany({
@@ -129,48 +131,96 @@ export default async function DashboardPage({
   const avgResolutionDays =
     confirmedReports.length > 0
       ? confirmedReports.reduce((sum: number, r: any) => {
-          return sum + (new Date(r.updatedAt).getTime() - new Date(r.createdAt).getTime()) / (1000 * 60 * 60 * 24);
+          return (
+            sum +
+            (new Date(r.updatedAt).getTime() -
+              new Date(r.createdAt).getTime()) /
+              (1000 * 60 * 60 * 24)
+          );
         }, 0) / confirmedReports.length
       : null;
 
   const mlaCount = await prisma.report
-    .groupBy({ by: ["constituencyName"], where: { constituencyName: { not: null } } })
+    .groupBy({
+      by: ["constituencyName"],
+      where: { constituencyName: { not: null } },
+    })
     .then((g: any[]) => g.length);
 
-  // -- map reports ----------------------------------------------
   const fullReportsForMap = await prisma.report.findMany({
     where: { latitude: { not: null }, longitude: { not: null } },
-    select: { id: true, title: true, areaName: true, category: true, status: true, latitude: true, longitude: true },
+    select: {
+      id: true,
+      title: true,
+      areaName: true,
+      category: true,
+      status: true,
+      latitude: true,
+      longitude: true,
+    },
   });
   const mapReports = fullReportsForMap
     .filter((r: any) => r.latitude != null && r.longitude != null)
-    .map((r: any) => ({ id: r.id, title: r.title, areaName: r.areaName, category: r.category, status: r.status, latitude: r.latitude!, longitude: r.longitude! }));
+    .map((r: any) => ({
+      id: r.id,
+      title: r.title,
+      areaName: r.areaName,
+      category: r.category,
+      status: r.status,
+      latitude: r.latitude!,
+      longitude: r.longitude!,
+    }));
 
-  // -- ward counts for heatmap ----------------------------------
-  let wardCounts: Record<string, { unresolvedCount: number; totalCount: number }> = {};
+  let wardCounts: Record<
+    string,
+    { unresolvedCount: number; totalCount: number }
+  > = {};
   try {
     const fs = await import("fs");
     const path = await import("path");
-    const geoRaw = fs.readFileSync(path.join(process.cwd(), "public", "data", "ghmc-wards.geojson"), "utf-8");
+    const geoRaw = fs.readFileSync(
+      path.join(process.cwd(), "public", "data", "ghmc-wards.geojson"),
+      "utf-8",
+    );
     const counts = computeWardCounts(JSON.parse(geoRaw), allReports as any);
-    wardCounts = Object.fromEntries(counts.map((c: any) => [c.wardName, { unresolvedCount: c.unresolvedCount, totalCount: c.totalCount }]));
-  } catch { wardCounts = {}; }
+    wardCounts = Object.fromEntries(
+      counts.map((c: any) => [
+        c.wardName,
+        { unresolvedCount: c.unresolvedCount, totalCount: c.totalCount },
+      ]),
+    );
+  } catch {
+    wardCounts = {};
+  }
 
-  // -- feed query -----------------------------------------------
   const feedWhere: Record<string, unknown> = {};
   if (feedCategory) feedWhere.category = feedCategory;
   if (feedSort === "oldest-unresolved") {
-    feedWhere.status = { in: ["REPORTED", "ASSIGNED", "IN_PROGRESS", "RESOLVED_PENDING_VERIFICATION", "REOPENED"] };
+    feedWhere.status = {
+      in: [
+        "REPORTED",
+        "ASSIGNED",
+        "IN_PROGRESS",
+        "RESOLVED_PENDING_VERIFICATION",
+        "REOPENED",
+      ],
+    };
   }
-  if (feedStatus === "open") feedWhere.status = { in: ["REPORTED", "ASSIGNED"] };
+  if (feedStatus === "open")
+    feedWhere.status = { in: ["REPORTED", "ASSIGNED"] };
   else if (feedStatus === "in_progress") feedWhere.status = "IN_PROGRESS";
-  else if (feedStatus === "resolved") feedWhere.status = { in: ["CONFIRMED_FIXED", "RESOLVED_PENDING_VERIFICATION"] };
+  else if (feedStatus === "resolved")
+    feedWhere.status = {
+      in: ["CONFIRMED_FIXED", "RESOLVED_PENDING_VERIFICATION"],
+    };
   else if (feedStatus === "reopened") feedWhere.status = "REOPENED";
 
   const feedOrderBy =
-    feedSort === "upvoted" ? [{ upvoteCount: "desc" as const }, { createdAt: "desc" as const }]
-    : feedSort === "oldest-unresolved" ? { createdAt: "asc" as const }
-    : { createdAt: "desc" as const };
+    feedSort === "upvoted"
+      ? [{ upvoteCount: "desc" as const }, { createdAt: "desc" as const }]
+      : feedSort === "oldest-unresolved"
+        ? { createdAt: "asc" as const }
+        : { createdAt: "desc" as const };
 
   const [feedReports, feedTotal] = await Promise.all([
     prisma.report.findMany({
@@ -187,25 +237,42 @@ export default async function DashboardPage({
   ]);
 
   const upvotedIds = userId
-    ? (await prisma.upvote.findMany({
-        where: { userId, issueId: { in: feedReports.map((r: any) => r.id) } },
-        select: { issueId: true },
-      })).map((u: any) => u.issueId)
+    ? (
+        await prisma.upvote.findMany({
+          where: { userId, issueId: { in: feedReports.map((r: any) => r.id) } },
+          select: { issueId: true },
+        })
+      ).map((u: any) => u.issueId)
     : [];
 
   const feedMapReports = await prisma.report.findMany({
     where: { latitude: { not: null }, longitude: { not: null }, ...feedWhere },
-    select: { id: true, title: true, areaName: true, category: true, latitude: true, longitude: true },
+    select: {
+      id: true,
+      title: true,
+      areaName: true,
+      category: true,
+      latitude: true,
+      longitude: true,
+    },
   });
   const feedMapReportsClean = feedMapReports
     .filter((r: any) => r.latitude !== null && r.longitude !== null)
-    .map((r: any) => ({ id: r.id, title: r.title, areaName: r.areaName, category: r.category, latitude: r.latitude as number, longitude: r.longitude as number }));
+    .map((r: any) => ({
+      id: r.id,
+      title: r.title,
+      areaName: r.areaName,
+      category: r.category,
+      latitude: r.latitude as number,
+      longitude: r.longitude as number,
+    }));
 
   const feedTotalPages = Math.ceil(feedTotal / PAGE_SIZE);
 
-  // -- compare query --------------------------------------------
   const mlas = await getMlaStatsFromReports();
-  const byConstituency = Object.fromEntries(mlas.map((m) => [m.constituency, m]));
+  const byConstituency = Object.fromEntries(
+    mlas.map((m) => [m.constituency, m]),
+  );
 
   const mla1Data = AREA_TO_MLA.find((a) => a.area === area1);
   const mla2Data = AREA_TO_MLA.find((a) => a.area === area2);
@@ -216,13 +283,25 @@ export default async function DashboardPage({
     mla1Data
       ? prisma.report.findMany({
           where: { constituencyName: mla1Data.constituency },
-          select: { id: true, latitude: true, longitude: true, status: true, title: true },
+          select: {
+            id: true,
+            latitude: true,
+            longitude: true,
+            status: true,
+            title: true,
+          },
         })
       : [],
     mla2Data
       ? prisma.report.findMany({
           where: { constituencyName: mla2Data.constituency },
-          select: { id: true, latitude: true, longitude: true, status: true, title: true },
+          select: {
+            id: true,
+            latitude: true,
+            longitude: true,
+            status: true,
+            title: true,
+          },
         })
       : [],
   ]);
@@ -230,7 +309,13 @@ export default async function DashboardPage({
   const toMapReports = (reports: any[]) =>
     reports
       .filter((r) => r.latitude != null && r.longitude != null)
-      .map((r) => ({ id: r.id, title: r.title, status: r.status, latitude: r.latitude!, longitude: r.longitude! }));
+      .map((r) => ({
+        id: r.id,
+        title: r.title,
+        status: r.status,
+        latitude: r.latitude!,
+        longitude: r.longitude!,
+      }));
 
   const compareMapReports1 = toMapReports(compareReports1);
   const compareMapReports2 = toMapReports(compareReports2);
@@ -238,12 +323,44 @@ export default async function DashboardPage({
   const r2 = mla2?.resolutionRate ?? 0;
   const winner = r1 > r2 ? 1 : r2 > r1 ? 2 : 0;
 
-  // -- stat cards config ----------------------------------------
   const statCards = [
-    { id: 1, label: "Total Reports", value: totalReports.toLocaleString(), icon: FileText, color: "bg-green-600", trend: "+12%", desc: "Active civic requests" },
-    { id: 2, label: "Resolved", value: resolvedThisMonth.toLocaleString(), icon: CheckCircle2, color: "bg-green-600", trend: "+8%", desc: "Completed this month" },
-    { id: 3, label: "Avg Resolution", value: avgResolutionDays != null ? `${avgResolutionDays.toFixed(1)}d` : "-", icon: Clock, color: "bg-amber-500", trend: "Days avg", desc: "Time to resolve issues" },
-    { id: 4, label: "MLAs Tracked", value: mlaCount.toLocaleString(), icon: MapPin, color: "bg-gray-800", trend: `${userCount} citizens`, desc: "Active constituencies" },
+    {
+      id: 1,
+      label: "Total Reports",
+      value: totalReports.toLocaleString(),
+      icon: FileText,
+      color: "bg-green-600",
+      trend: "+12%",
+      desc: "Active civic requests",
+    },
+    {
+      id: 2,
+      label: "Resolved",
+      value: resolvedThisMonth.toLocaleString(),
+      icon: CheckCircle2,
+      color: "bg-green-600",
+      trend: "+8%",
+      desc: "Completed this month",
+    },
+    {
+      id: 3,
+      label: "Avg Resolution",
+      value:
+        avgResolutionDays != null ? `${avgResolutionDays.toFixed(1)}d` : "-",
+      icon: Clock,
+      color: "bg-amber-500",
+      trend: "Days avg",
+      desc: "Time to resolve issues",
+    },
+    {
+      id: 4,
+      label: "MLAs Tracked",
+      value: mlaCount.toLocaleString(),
+      icon: MapPin,
+      color: "bg-gray-800",
+      trend: `${userCount} citizens`,
+      desc: "Active constituencies",
+    },
   ];
 
   const feedParams = (overrides: Record<string, string>) =>
@@ -266,16 +383,19 @@ export default async function DashboardPage({
             stat.id === 3
               ? {
                   icon: "bg-amber-50 text-amber-600 dark:bg-amber-500/10 dark:text-amber-400",
-                  trend: "bg-amber-50 text-amber-700 dark:bg-amber-500/10 dark:text-amber-400",
+                  trend:
+                    "bg-amber-50 text-amber-700 dark:bg-amber-500/10 dark:text-amber-400",
                 }
               : stat.id === 4
                 ? {
                     icon: "bg-slate-100 text-slate-700 dark:bg-slate-700/40 dark:text-slate-300",
-                    trend: "bg-slate-100 text-slate-600 dark:bg-slate-700/40 dark:text-slate-300",
+                    trend:
+                      "bg-slate-100 text-slate-600 dark:bg-slate-700/40 dark:text-slate-300",
                   }
                 : {
                     icon: "bg-primary/10 text-primary",
-                    trend: "bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-400",
+                    trend:
+                      "bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-400",
                   };
 
           return (
@@ -288,10 +408,14 @@ export default async function DashboardPage({
               </div>
               <div className="relative z-10">
                 <div className="mb-5 flex items-center justify-between gap-3">
-                  <div className={`flex h-11 w-11 items-center justify-center rounded-xl ${accent.icon}`}>
+                  <div
+                    className={`flex h-11 w-11 items-center justify-center rounded-xl ${accent.icon}`}
+                  >
                     <Icon size={21} strokeWidth={2} />
                   </div>
-                  <span className={`rounded-full px-2.5 py-1 text-[11px] font-semibold ${accent.trend}`}>
+                  <span
+                    className={`rounded-full px-2.5 py-1 text-[11px] font-semibold ${accent.trend}`}
+                  >
                     {stat.trend}
                   </span>
                 </div>
@@ -318,7 +442,9 @@ export default async function DashboardPage({
               <MapIcon size={20} />
             </div>
             <div>
-              <h2 className="text-base font-semibold text-[var(--text-primary)]">Live Heatmap</h2>
+              <h2 className="text-base font-semibold text-[var(--text-primary)]">
+                Live Heatmap
+              </h2>
               <p className="mt-0.5 text-xs text-[var(--text-muted)]">
                 Geographic distribution of civic reports
               </p>
@@ -340,8 +466,12 @@ export default async function DashboardPage({
               <TrendingUp size={22} />
             </div>
             <div>
-              <h2 className="text-base font-semibold text-[var(--text-primary)]">Resolution Trends</h2>
-              <p className="mt-0.5 text-xs text-[var(--text-muted)]">Performance and outcomes over time</p>
+              <h2 className="text-base font-semibold text-[var(--text-primary)]">
+                Resolution Trends
+              </h2>
+              <p className="mt-0.5 text-xs text-[var(--text-muted)]">
+                Performance and outcomes over time
+              </p>
             </div>
           </div>
           <div className="p-4 sm:p-6 lg:p-8">
@@ -358,8 +488,12 @@ export default async function DashboardPage({
                   <AlertTriangle size={20} />
                 </div>
                 <div>
-                  <h2 className="text-base font-semibold text-[var(--text-primary)]">Your Assigned Issues</h2>
-                  <p className="mt-0.5 text-xs text-[var(--text-muted)]">Your oldest assigned reports, first</p>
+                  <h2 className="text-base font-semibold text-[var(--text-primary)]">
+                    Your Assigned Issues
+                  </h2>
+                  <p className="mt-0.5 text-xs text-[var(--text-muted)]">
+                    Your oldest assigned reports, first
+                  </p>
                 </div>
                 <span className="ml-auto rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 py-1 text-xs font-semibold text-[var(--text-muted)]">
                   {authorityReports.length} assigned
@@ -368,7 +502,9 @@ export default async function DashboardPage({
             </div>
             <div className="grid grid-cols-1 gap-3 p-5 md:grid-cols-2 lg:grid-cols-3 lg:p-6">
               {authorityReports.length === 0 ? (
-                <p className="text-sm text-[var(--text-muted)]">No issues assigned to you.</p>
+                <p className="text-sm text-[var(--text-muted)]">
+                  No issues assigned to you.
+                </p>
               ) : (
                 authorityReports.slice(0, 6).map((r: any) => {
                   const sc = STATUS_CONFIG[r.status] ?? { label: r.status };
@@ -379,8 +515,13 @@ export default async function DashboardPage({
                       href={`/reports/${r.id}`}
                       className="flex min-w-0 items-center justify-between gap-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-4 py-3 no-underline transition hover:border-primary/40 hover:bg-[var(--surface-hover)]"
                     >
-                      <span className="truncate text-sm font-medium text-[var(--text-primary)]">{r.title}</span>
-                      <span className="shrink-0 rounded-full px-2 py-1 text-[10px] font-semibold" style={statusStyle}>
+                      <span className="truncate text-sm font-medium text-[var(--text-primary)]">
+                        {r.title}
+                      </span>
+                      <span
+                        className="shrink-0 rounded-full px-2 py-1 text-[10px] font-semibold"
+                        style={statusStyle}
+                      >
                         {sc.label}
                       </span>
                     </Link>
@@ -395,16 +536,29 @@ export default async function DashboardPage({
         <section className="space-y-6">
           <div className="flex flex-col gap-4 xl:flex-row xl:items-end xl:justify-between">
             <div>
-              <p className="mb-2 text-xs font-semibold uppercase tracking-[0.16em] text-primary">Community activity</p>
-              <h2 className="text-2xl font-bold tracking-tight text-[var(--text-primary)] lg:text-3xl">Public Reports</h2>
+              <p className="mb-2 text-xs font-semibold uppercase tracking-[0.16em] text-primary">
+                Community activity
+              </p>
+              <h2 className="text-2xl font-bold tracking-tight text-[var(--text-primary)] lg:text-3xl">
+                Public Reports
+              </h2>
               <p className="mt-1 text-sm text-[var(--text-muted)]">
-                Showing {feedReports.length} of {feedTotal.toLocaleString()} reports
+                Showing {feedReports.length} of {feedTotal.toLocaleString()}{" "}
+                reports
               </p>
             </div>
 
-            <form action="/dashboard" method="get" className="grid grid-cols-2 gap-2 sm:grid-cols-4 xl:flex xl:items-center">
-              {params.ward1 && <input type="hidden" name="ward1" value={params.ward1} />}
-              {params.ward2 && <input type="hidden" name="ward2" value={params.ward2} />}
+            <form
+              action="/dashboard"
+              method="get"
+              className="grid grid-cols-2 gap-2 sm:grid-cols-4 xl:flex xl:items-center"
+            >
+              {params.ward1 && (
+                <input type="hidden" name="ward1" value={params.ward1} />
+              )}
+              {params.ward2 && (
+                <input type="hidden" name="ward2" value={params.ward2} />
+              )}
               <input type="hidden" name="page" value="1" />
               <select
                 name="category"
@@ -412,21 +566,33 @@ export default async function DashboardPage({
                 className="h-10 min-w-0 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 text-xs font-medium text-[var(--text-primary)] outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/15"
               >
                 <option value="">All Categories</option>
-                {REPORT_CATEGORIES.map((c) => <option key={c.value} value={c.value}>{c.label}</option>)}
+                {REPORT_CATEGORIES.map((c) => (
+                  <option key={c.value} value={c.value}>
+                    {c.label}
+                  </option>
+                ))}
               </select>
               <select
                 name="status"
                 defaultValue={feedStatus}
                 className="h-10 min-w-0 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 text-xs font-medium text-[var(--text-primary)] outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/15"
               >
-                {STATUS_FILTER_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+                {STATUS_FILTER_OPTIONS.map((o) => (
+                  <option key={o.value} value={o.value}>
+                    {o.label}
+                  </option>
+                ))}
               </select>
               <select
                 name="sort"
                 defaultValue={feedSort}
                 className="h-10 min-w-0 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 text-xs font-medium text-[var(--text-primary)] outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/15"
               >
-                {SORT_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+                {SORT_OPTIONS.map((o) => (
+                  <option key={o.value} value={o.value}>
+                    {o.label}
+                  </option>
+                ))}
               </select>
               <button
                 type="submit"
@@ -441,8 +607,12 @@ export default async function DashboardPage({
           <div className="overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-sm">
             <div className="flex items-center gap-2 border-b border-[var(--border)] px-5 py-3">
               <MapPin size={16} className="text-primary" />
-              <span className="text-sm font-semibold text-[var(--text-primary)]">Reports across the city</span>
-              <span className="ml-auto text-xs text-[var(--text-muted)]">{feedMapReportsClean.length} mapped reports</span>
+              <span className="text-sm font-semibold text-[var(--text-primary)]">
+                Reports across the city
+              </span>
+              <span className="ml-auto text-xs text-[var(--text-muted)]">
+                {feedMapReportsClean.length} mapped reports
+              </span>
             </div>
             <div className="h-[min(50vh,350px)] lg:h-[480px]">
               <ReportsGlobalMapClient reports={feedMapReportsClean} />
@@ -455,14 +625,21 @@ export default async function DashboardPage({
               <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--surface-tint)] text-[var(--text-muted)]">
                 <FileText size={22} />
               </div>
-              <p className="font-semibold text-[var(--text-primary)]">No reports found</p>
-              <p className="mt-1 text-sm text-[var(--text-muted)]">Try changing your filters to see more community reports.</p>
+              <p className="font-semibold text-[var(--text-primary)]">
+                No reports found
+              </p>
+              <p className="mt-1 text-sm text-[var(--text-muted)]">
+                Try changing your filters to see more community reports.
+              </p>
             </div>
           ) : (
             <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
               {feedReports.map((r: any) => {
                 const main = r.images[0];
-                const daysOpen = Math.floor((Date.now() - new Date(r.createdAt).getTime()) / (1000 * 60 * 60 * 24));
+                const daysOpen = Math.floor(
+                  (Date.now() - new Date(r.createdAt).getTime()) /
+                    (1000 * 60 * 60 * 24),
+                );
                 return (
                   <FeedCard
                     key={r.id}
@@ -474,7 +651,10 @@ export default async function DashboardPage({
                     upvoteCount={r.upvoteCount}
                     commentCount={r._count.comments}
                     imgSrc={main ? main.url : null}
-                    isEscalated={daysOpen >= 30 && !["CONFIRMED_FIXED", "REJECTED"].includes(r.status)}
+                    isEscalated={
+                      daysOpen >= 30 &&
+                      !["CONFIRMED_FIXED", "REJECTED"].includes(r.status)
+                    }
                     userUpvoted={upvotedIds.includes(r.id)}
                   />
                 );
@@ -516,39 +696,67 @@ export default async function DashboardPage({
               <GitCompare size={21} />
             </div>
             <div>
-              <h2 className="text-2xl font-bold tracking-tight text-[var(--text-primary)] lg:text-3xl">Ward Comparison</h2>
-              <p className="mt-1 text-sm text-[var(--text-muted)]">Compare civic performance across two areas</p>
+              <h2 className="text-2xl font-bold tracking-tight text-[var(--text-primary)] lg:text-3xl">
+                Ward Comparison
+              </h2>
+              <p className="mt-1 text-sm text-[var(--text-muted)]">
+                Compare civic performance across two areas
+              </p>
             </div>
           </div>
 
           {/* Ward selectors */}
-          <form action="/dashboard" method="get" className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-sm lg:p-6">
-            {feedCategory && <input type="hidden" name="category" value={feedCategory} />}
-            {feedStatus && <input type="hidden" name="status" value={feedStatus} />}
-            {feedSort !== "latest" && <input type="hidden" name="sort" value={feedSort} />}
-            <p className="mb-4 text-xs font-semibold uppercase tracking-[0.14em] text-[var(--text-muted)]">Select areas to compare</p>
+          <form
+            action="/dashboard"
+            method="get"
+            className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-sm lg:p-6"
+          >
+            {feedCategory && (
+              <input type="hidden" name="category" value={feedCategory} />
+            )}
+            {feedStatus && (
+              <input type="hidden" name="status" value={feedStatus} />
+            )}
+            {feedSort !== "latest" && (
+              <input type="hidden" name="sort" value={feedSort} />
+            )}
+            <p className="mb-4 text-xs font-semibold uppercase tracking-[0.14em] text-[var(--text-muted)]">
+              Select areas to compare
+            </p>
             <div className="flex flex-col gap-4 lg:flex-row lg:items-end">
               <div className="min-w-0 flex-1">
-                <label className="mb-2 block text-xs font-semibold text-[var(--text-body)]">Area 1</label>
+                <label className="mb-2 block text-xs font-semibold text-[var(--text-body)]">
+                  Area 1
+                </label>
                 <select
                   name="ward1"
                   defaultValue={area1}
                   className="h-11 w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 text-sm text-[var(--text-primary)] outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/15"
                 >
-                  {uniqueAreas.map((a) => <option key={a} value={a}>{a}</option>)}
+                  {uniqueAreas.map((a) => (
+                    <option key={a} value={a}>
+                      {a}
+                    </option>
+                  ))}
                 </select>
               </div>
               <div className="flex h-11 items-center justify-center text-[var(--text-muted)]">
                 <ArrowLeftRight size={20} />
               </div>
               <div className="min-w-0 flex-1">
-                <label className="mb-2 block text-xs font-semibold text-[var(--text-body)]">Area 2</label>
+                <label className="mb-2 block text-xs font-semibold text-[var(--text-body)]">
+                  Area 2
+                </label>
                 <select
                   name="ward2"
                   defaultValue={area2}
                   className="h-11 w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 text-sm text-[var(--text-primary)] outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/15"
                 >
-                  {uniqueAreas.map((a) => <option key={a} value={a}>{a}</option>)}
+                  {uniqueAreas.map((a) => (
+                    <option key={a} value={a}>
+                      {a}
+                    </option>
+                  ))}
                 </select>
               </div>
               <button
@@ -562,14 +770,29 @@ export default async function DashboardPage({
 
           {/* Comparison cards */}
           <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
-            {([
-              { area: area1, mlaData: mla1Data, mla: mla1, mapReports: compareMapReports1, side: 1 },
-              { area: area2, mlaData: mla2Data, mla: mla2, mapReports: compareMapReports2, side: 2 },
-            ] as const).map(({ area, mlaData, mla, mapReports, side }) => {
+            {(
+              [
+                {
+                  area: area1,
+                  mlaData: mla1Data,
+                  mla: mla1,
+                  mapReports: compareMapReports1,
+                  side: 1,
+                },
+                {
+                  area: area2,
+                  mlaData: mla2Data,
+                  mla: mla2,
+                  mapReports: compareMapReports2,
+                  side: 2,
+                },
+              ] as const
+            ).map(({ area, mlaData, mla, mapReports, side }) => {
               const isWinner = winner === side;
-              const accent = side === 1
-                ? "text-primary bg-primary/5 border-primary/15"
-                : "text-teal-700 bg-teal-50 border-teal-100 dark:text-teal-300 dark:bg-teal-500/10 dark:border-teal-500/20";
+              const accent =
+                side === 1
+                  ? "text-primary bg-primary/5 border-primary/15"
+                  : "text-teal-700 bg-teal-50 border-teal-100 dark:text-teal-300 dark:bg-teal-500/10 dark:border-teal-500/20";
               const barColor = side === 1 ? "bg-primary" : "bg-teal-600";
 
               return (
@@ -585,19 +808,27 @@ export default async function DashboardPage({
                   <div
                     className="relative overflow-hidden px-6 py-6"
                     style={{
-                      background: side === 1
-                        ? "linear-gradient(135deg, #4f46e5, #312e81)"
-                        : "linear-gradient(135deg, #0d9488, #134e4a)",
+                      background:
+                        side === 1
+                          ? "linear-gradient(135deg, #4f46e5, #312e81)"
+                          : "linear-gradient(135deg, #0d9488, #134e4a)",
                     }}
                   >
                     <div className="pointer-events-none absolute -bottom-10 -right-8 opacity-10">
                       <GitCompare size={140} color="white" />
                     </div>
                     <div className="relative z-10">
-                      <p className="mb-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-white/70">Area {side}</p>
-                      <h3 className="text-xl font-bold tracking-tight text-white">{area}</h3>
+                      <p className="mb-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-white/70">
+                        Area {side}
+                      </p>
+                      <h3 className="text-xl font-bold tracking-tight text-white">
+                        {area}
+                      </h3>
                       <p className="mt-2 text-sm text-white/80">
-                        MLA: <span className="font-semibold text-white">{mlaData?.mla_name ?? "-"}</span>
+                        MLA:{" "}
+                        <span className="font-semibold text-white">
+                          {mlaData?.mla_name ?? "-"}
+                        </span>
                       </p>
                     </div>
                   </div>
@@ -605,14 +836,36 @@ export default async function DashboardPage({
                   <div className="p-5 lg:p-6">
                     <div className="mb-6 grid grid-cols-3 gap-2 sm:gap-3">
                       {[
-                        { label: "Total Issues", value: mla?.totalIssues ?? 0, icon: AlertTriangle },
-                        { label: "Resolved", value: mla ? `${mla.resolutionRate.toFixed(0)}%` : "-", icon: CheckCircle2 },
-                        { label: "Avg. Days", value: mla?.avgResolutionDays != null ? `${mla.avgResolutionDays.toFixed(1)}d` : "-", icon: Clock },
+                        {
+                          label: "Total Issues",
+                          value: mla?.totalIssues ?? 0,
+                          icon: AlertTriangle,
+                        },
+                        {
+                          label: "Resolved",
+                          value: mla
+                            ? `${mla.resolutionRate.toFixed(0)}%`
+                            : "-",
+                          icon: CheckCircle2,
+                        },
+                        {
+                          label: "Avg. Days",
+                          value:
+                            mla?.avgResolutionDays != null
+                              ? `${mla.avgResolutionDays.toFixed(1)}d`
+                              : "-",
+                          icon: Clock,
+                        },
                       ].map(({ label, value, icon: Icon }) => (
-                        <div key={label} className={`rounded-xl border p-3 text-center sm:p-4 ${accent}`}>
+                        <div
+                          key={label}
+                          className={`rounded-xl border p-3 text-center sm:p-4 ${accent}`}
+                        >
                           <Icon size={16} className="mx-auto mb-2 opacity-70" />
                           <div className="text-lg font-bold">{value}</div>
-                          <div className="mt-1 text-[9px] font-semibold uppercase tracking-wider opacity-70">{label}</div>
+                          <div className="mt-1 text-[9px] font-semibold uppercase tracking-wider opacity-70">
+                            {label}
+                          </div>
                         </div>
                       ))}
                     </div>
@@ -620,26 +873,48 @@ export default async function DashboardPage({
                     {mla && (
                       <div className="mb-6">
                         <div className="mb-2 flex items-center justify-between">
-                          <span className="text-xs font-semibold text-[var(--text-muted)]">Resolution rate</span>
+                          <span className="text-xs font-semibold text-[var(--text-muted)]">
+                            Resolution rate
+                          </span>
                           <div className="flex items-center gap-1.5">
-                            {isWinner
-                              ? <TrendingUp size={14} className="text-emerald-600" />
-                              : <TrendingDown size={14} className="text-[var(--text-muted)]" />}
-                            <span className="text-sm font-bold text-[var(--text-primary)]">{mla.resolutionRate.toFixed(1)}%</span>
+                            {isWinner ? (
+                              <TrendingUp
+                                size={14}
+                                className="text-emerald-600"
+                              />
+                            ) : (
+                              <TrendingDown
+                                size={14}
+                                className="text-[var(--text-muted)]"
+                              />
+                            )}
+                            <span className="text-sm font-bold text-[var(--text-primary)]">
+                              {mla.resolutionRate.toFixed(1)}%
+                            </span>
                           </div>
                         </div>
                         <div className="h-2 overflow-hidden rounded-full bg-[var(--surface-tint)]">
-                          <div className={`h-full rounded-full ${barColor}`} style={{ width: `${mla.resolutionRate}%` }} />
+                          <div
+                            className={`h-full rounded-full ${barColor}`}
+                            style={{ width: `${mla.resolutionRate}%` }}
+                          />
                         </div>
                       </div>
                     )}
 
                     <div>
                       <div className="mb-3 flex items-center justify-between">
-                        <p className="text-xs font-semibold text-[var(--text-primary)]">Issue map</p>
-                        <span className="text-[11px] text-[var(--text-muted)]">{mapReports.length} geo-tagged issues</span>
+                        <p className="text-xs font-semibold text-[var(--text-primary)]">
+                          Issue map
+                        </p>
+                        <span className="text-[11px] text-[var(--text-muted)]">
+                          {mapReports.length} geo-tagged issues
+                        </span>
                       </div>
-                      <div className="overflow-hidden rounded-xl border border-[var(--border)]" style={{ height: 190 }}>
+                      <div
+                        className="overflow-hidden rounded-xl border border-[var(--border)]"
+                        style={{ height: 190 }}
+                      >
                         <CompareMapWrapper reports={mapReports} />
                       </div>
                     </div>

@@ -273,7 +273,7 @@ export default async function LeaderboardPage({
     },
     {
       label: "Average fix time",
-      value: avgDays > 0 ? `${avgDays.toFixed(1)}d` : "—",
+      value: avgDays > 0 ? `${avgDays.toFixed(1)}d` : "-",
       icon: Clock,
       accent: "text-blue-500",
       surface: "bg-blue-500/10",
@@ -856,7 +856,7 @@ export default async function LeaderboardPage({
                               <td className="px-5 py-4 text-xs font-medium text-foreground">
                                 {mla.avgResolutionDays != null
                                   ? `${mla.avgResolutionDays.toFixed(1)}d`
-                                  : "—"}
+                                  : "-"}
                               </td>
 
                               <td className="px-5 py-4">

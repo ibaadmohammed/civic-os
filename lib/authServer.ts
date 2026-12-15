@@ -34,7 +34,6 @@ export const authOptions: NextAuthOptions = {
       return true;
     },
     async jwt({ token, user, account, profile }) {
-      // On first sign-in, Google passes the picture via profile
       if (profile && 'picture' in profile && typeof profile.picture === 'string') {
         token.picture = profile.picture;
       }
@@ -59,7 +58,6 @@ export const authOptions: NextAuthOptions = {
         (session.user as any).id = token.id;
         (session.user as any).role = token.role;
         (session.user as any).authorityBody = (token as any).authorityBody ?? null;
-        // Restore picture from JWT into session
         (session.user as any).image = token.picture ?? null;
       }
       return session;

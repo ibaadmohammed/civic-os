@@ -65,7 +65,7 @@ export async function POST(req: Request) {
 
   const imagesToCreate: { isMain: boolean; url: string }[] = [];
 
-  // Image upload placeholder — wire up a storage provider here when ready
+  // Image upload placeholder - wire up a storage provider here when ready
   void form.get("mainImage");
   void form.getAll("bodyImages");
 

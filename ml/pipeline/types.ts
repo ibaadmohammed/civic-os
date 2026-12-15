@@ -1,4 +1,3 @@
-import 'server-only';
 import { ReportCategory, Severity } from '@prisma/client';
 
 // Layer 1: Filter (Gate)

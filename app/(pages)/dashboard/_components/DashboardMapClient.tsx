@@ -30,14 +30,12 @@ function HeatmapLayer({ points }: { points: [number, number, number][] }) {
   useEffect(() => {
     if (!map || !points.length) return;
     
-    
-    if (!L.heatLayer) {
+    if (!(L as any).heatLayer) {
       console.warn("leaflet.heat not yet available");
       return;
     }
 
-    
-    const heat = L.heatLayer(points, {
+    const heat = (L as any).heatLayer(points, {
       radius: 35,
       blur: 20,
       max: 2,

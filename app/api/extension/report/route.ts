@@ -38,12 +38,11 @@ export async function POST(req: Request) {
         description,
         category,
         areaName,
-        mapAreaText: areaName,
-        locationText: location || areaName,
         latitude: latitude ? Number(latitude) : null,
         longitude: longitude ? Number(longitude) : null,
         createdById: userId,
         status: "REPORTED",
+        reportSource: "WEB",
       },
     });
 

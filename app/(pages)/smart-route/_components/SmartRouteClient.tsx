@@ -880,7 +880,7 @@ export default function SmartRouteClient() {
 
                     <div>
                       <h3 className="text-sm font-bold text-foreground">
-                        All clear — optimal route
+                        All clear - optimal route
                       </h3>
                       <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
                         {result.summary}

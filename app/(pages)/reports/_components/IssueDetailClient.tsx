@@ -172,7 +172,6 @@ export default function IssueDetailClient({
   const [userUpvoted, setUserUpvoted] = useState(initialUserUpvoted);
   const [upvoteCount, setUpvoteCount] = useState(initialReport.upvoteCount);
   
-  // Use UI store for lightbox
   const { lightboxImage, openLightbox, closeLightbox } = useUIStore();
 
   const [selectedStatus, setSelectedStatus] = useState("");
@@ -184,13 +183,11 @@ export default function IssueDetailClient({
   const [commentText, setCommentText] = useState("");
   const [comments, setComments] = useState<Comment[]>(initialReport.comments);
 
-  // TanStack Query Mutations
   const upvoteMutation = useUpvoteMutation(report.id);
   const addCommentMutation = useAddCommentMutation();
   const updateStatusMutation = useUpdateStatusMutation();
   const verifyFixMutation = useVerifyFixMutation();
 
-  // Sync upvote with mutation result
   useEffect(() => {
     if (upvoteMutation.data) {
       setUpvoteCount(upvoteMutation.data.upvoteCount);
@@ -198,10 +195,8 @@ export default function IssueDetailClient({
     }
   }, [upvoteMutation.data]);
 
-  // Sync comments with mutation result
   useEffect(() => {
     if (addCommentMutation.isSuccess) {
-      // Comments are updated via cache, but we can sync local state
       refreshReport();
     }
   }, [addCommentMutation.isSuccess]);
@@ -225,14 +220,12 @@ export default function IssueDetailClient({
   }, [report.id]);
 
   async function handleUpvote() {
-    // Optimistically update local state
     setUserUpvoted(prev => !prev);
     setUpvoteCount(prev => userUpvoted ? prev - 1 : prev + 1);
     
     upvoteMutation.mutate();
   }
 
-  // Rollback upvote on error
   useEffect(() => {
     if (upvoteMutation.isError) {
       setUpvoteCount(initialReport.upvoteCount);
@@ -243,7 +236,6 @@ export default function IssueDetailClient({
   async function handleStatusUpdate() {
     if (!selectedStatus) return;
     
-    // Validate fix photo for resolved status
     if (selectedStatus === "RESOLVED_PENDING_VERIFICATION" && !fixPhotoFile) {
       toast.error("Please upload a fix photo");
       return;
@@ -252,7 +244,6 @@ export default function IssueDetailClient({
     try {
       let fixPhotoUrl: string | null = null;
       
-      // Convert fix photo to base64 if needed
       if (selectedStatus === "RESOLVED_PENDING_VERIFICATION" && fixPhotoFile) {
         const buf = await fixPhotoFile.arrayBuffer();
         const base64 = Buffer.from(buf).toString("base64");

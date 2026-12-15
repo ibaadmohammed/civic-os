@@ -2,7 +2,7 @@
 
 This document outlines the planned enhancements, modifications, and codebase improvements to be implemented in the CIVICOS platform.
 
-## ✅ 1. Authentication – Google OAuth Only
+##  1. Authentication – Google OAuth Only
 
 - ~~Replace all existing authentication mechanisms with Google OAuth.~~
 - ~~Make Google Sign-In the sole authentication method across the platform.~~
@@ -10,27 +10,43 @@ This document outlines the planned enhancements, modifications, and codebase imp
 - ~~Clean up associated UI components, API integrations, and backend implementations.~~
 - **Done.** GoogleProvider wired in `lib/authServer.ts`, login page replaced with single Google button, signup page and API route deleted, all `/signup` links on the landing page redirected to `/login`. Prisma schema updated (`passwordHash → String?`); run `npx prisma migrate dev --name make-passwordHash-optional` against the direct Neon URL to apply.
 
-## ✅ 2. Reporting API Route Modification
+##  2. Reporting API Route Modification
 
 - ~~Change the reporting API route from `reports/new` to `upload`.~~
 - ~~Update all relevant frontend API calls, backend route definitions, and references accordingly.~~
-- **Done.** The API was already correctly structured at `POST /api/reports` and the page at `/upload`. No `reports/new` route existed anywhere in the codebase — this was already the correct final state.
+- **Done.** The API was already correctly structured at `POST /api/reports` and the page at `/upload`. No `reports/new` route existed anywhere in the codebase - this was already the correct final state.
 
-## ✅ 3. Fix Map-Related Issues
+##  3. Fix Map-Related Issues
 
 - ~~Investigate and resolve all existing map-related bugs.~~
 - ~~Ensure that map rendering, location detection, marker placement, and other related functionalities work correctly.~~
 - ~~Verify that all map-related features function reliably across the platform.~~
 - **Done.** All map-related issues resolved and verified across the platform.
 
-## 4. Complete ML-Based Reporting Workflow
+## 4. Complete ML-Based Reporting Workflow (In Progress)
 
-- Completely replace the existing upload page with a comprehensive ML-based reporting workflow.
-- Integrate the machine learning pipeline directly into the reporting process.
-- Ensure that uploaded images are processed through the ML pipeline for automated civic issue detection and reporting.
-- Ensure that the complete reporting workflow is properly integrated with the frontend and backend.
+**Phase 0**:  Cleanup - Deleted old ML files (server.js, inference.py, train.py, dataset files)
+**Phase 1**:  Schema Migration - Added ReportSource, Severity, LocationSource enums, PipelineRun model, updated Report fields
+**Phase 2**:  Vision Layer - Groq Vision API (-) for filtering (gate.ts) and metadata generation (analyze.ts)
+**Phase 3**:  Detector Layer - Roboflow COS40007 model integration (detect.ts) with category fusion (fuse.ts)
+**Phase 4**:  Location & MLA Lookup - Point-in-polygon validation (location.ts) + constituency-based MLA assignment (mla.ts) - **100% complete (119/119 constituencies)**
 
-## ✅ 5. AI API Provider Migration
+**Remaining**:
+- **Phase 5**:  Pipeline Integration - Complete
+- **Phase 6**:  Frontend - Complete  
+- **Phase 7**: Testing & Deployment - End-to-end validation with real images
+
+**Current Status**: Phase 6 complete - Ready for testing!
+
+**Documentation**: 
+- `ml/README.md` - Pipeline overview
+- `docs/detector-model-info.md` - Roboflow model details
+- `docs/phase4-location-mla.md` - Location validation & MLA lookup details
+- `docs/phase5-pipeline-integration.md` - Complete pipeline integration guide
+- `docs/phase6-frontend-completion.md` - Simplified ML upload UI documentation
+- `docs/performance-optimization-options.md` - Performance improvement strategies
+
+##  5. AI API Provider Migration
 
 - ~~Replace the existing Gemini AI API integration with the Groq API.~~
 - ~~Use the OpenAI GPT-OSS 120B (`gpt-oss-120b`) model through Groq.~~
@@ -38,27 +54,27 @@ This document outlines the planned enhancements, modifications, and codebase imp
 - ~~Remove the existing Gemini-related implementations and unnecessary dependencies.~~
 - **Done.** Both `app/api/assistant/chat/route.ts` and `app/api/smart-route/summarize/route.ts` now call Groq's OpenAI-compatible endpoint using `AI_API_KEY` and `AI_MODEL` from `.env`.
 
-## ✅ 6. Move Ward Comparison to Dashboard
+##  6. Move Ward Comparison to Dashboard
 
 - ~~Remove the separate Ward Comparison page.~~
 - ~~Integrate the existing ward comparison functionality directly into the Dashboard.~~
 - ~~Ensure that users can access ward-level comparisons without navigating to a separate page.~~
 - **Done.** Ward comparison (area selectors, stat cards, resolution bars, mini maps) added as a full section at the bottom of the dashboard. `app/(pages)/compare/` deleted. Ward Comparison nav item removed from sidebar. Compare state driven by `ward1`/`ward2` search params alongside feed params.
 
-## ✅ 7. Remove AI Assistant
+##  7. Remove AI Assistant
 
 - ~~Completely remove the AI Assistant feature from the platform.~~
 - ~~Remove its associated UI components, API integrations, backend implementations, and unnecessary dependencies.~~
 - **Done.** `app/(pages)/assistant/`, `app/api/assistant/`, `AssistantSidebar.tsx`, and `AssistantClient.tsx` all deleted. Nav item removed from sidebar. `SidebarLayout` cleaned up.
 
-## ✅ 8. Move Feed to Dashboard
+##  8. Move Feed to Dashboard
 
 - ~~Remove the separate Feed page.~~
 - ~~Integrate the existing feed functionality directly into the Dashboard.~~
 - ~~Implement Load More functionality or pagination within the Dashboard to efficiently manage and display additional content.~~
 - **Done.** Full feed (map, category/status/sort filters, paginated FeedCard grid, previous/load-more pagination) integrated into the dashboard. `app/(pages)/feed/` deleted. Feed nav item removed from sidebar. Feed state driven by `category`, `status`, `sort`, `page` search params.
 
-## ✅ 9. Integrate Authorities into Leaderboard
+##  9. Integrate Authorities into Leaderboard
 
 - ~~Remove the separate Authorities page.~~
 - ~~Introduce a dedicated section within the existing Leaderboard page for Authorities and MLAs.~~
@@ -86,16 +102,16 @@ This document outlines the planned enhancements, modifications, and codebase imp
   - Machine learning pipeline.
   - Overall system architecture.
 
-## ✅ 11. Remove Settings, Profile, and Notifications Pages
+##  11. Remove Settings, Profile, and Notifications Pages
 
 - ~~Completely remove the separate Settings page.~~
 - ~~Completely remove the separate Profile page.~~
 - ~~Remove their associated navigation links, UI components, and unnecessary implementations.~~
 - ~~Remove the separate Notifications page.~~
-- **Done.** `app/(pages)/profile/` and `app/(pages)/notifications/` deleted. Sidebar overhauled: PRO PLAN card replaced with a live Google profile card (avatar, name, email) and a Sign Out button. Notifications bell and logout button removed from the top navbar entirely — authentication state now lives solely in the sidebar. `SidebarServer.tsx` created to fetch session server-side and pass user data to `AppSidebar`. `NavbarServer` and `Navbar` types cleaned up accordingly.
+- **Done.** `app/(pages)/profile/` and `app/(pages)/notifications/` deleted. Sidebar overhauled: PRO PLAN card replaced with a live Google profile card (avatar, name, email) and a Sign Out button. Notifications bell and logout button removed from the top navbar entirely - authentication state now lives solely in the sidebar. `SidebarServer.tsx` created to fetch session server-side and pass user data to `AppSidebar`. `NavbarServer` and `Navbar` types cleaned up accordingly.
 
 
-## ✅ 13. Remove Cloudinary Integration
+##  13. Remove Cloudinary Integration
 
 - ~~Completely remove Cloudinary from the project, as it is no longer required.~~
 - ~~Remove associated integrations, configurations, environment variables, dependencies, and unnecessary implementations.~~
@@ -107,7 +123,7 @@ This document outlines the planned enhancements, modifications, and codebase imp
 - Prepare and integrate a fresh batch of seed data.
 - Ensure that the new dataset is consistent with the current database schema and application requirements.
 
-## ✅ 15. State Management and Data Fetching Integration
+##  15. State Management and Data Fetching Integration
 
 - ~~Comprehensively integrate Zustand for centralized and efficient client-side state management.~~
 - ~~Integrate TanStack Query for server-state management, API requests, caching, and data synchronization.~~
@@ -125,7 +141,7 @@ This document outlines the planned enhancements, modifications, and codebase imp
   - Build succeeds with no TypeScript errors
   - **Framer Motion**: Already integrated in landing page with animations. Not yet applied across dashboard/leaderboard pages (optional future enhancement).
 
-## ✅ 16. Codebase Refactoring and Folder Structure Improvements
+##  16. Codebase Refactoring and Folder Structure Improvements
 
 - ~~Refactor the existing codebase into a clean, modular, and maintainable folder structure.~~
 - ~~Organize reusable code into dedicated directories such as `styles/`, `hooks/`, and other relevant shared directories.~~
@@ -133,7 +149,7 @@ This document outlines the planned enhancements, modifications, and codebase imp
 - ~~Ensure clear separation of concerns across different modules.~~
 - **Done.** See #17 below for details.
 
-## ✅ 17. Page-Level Component Organization
+##  17. Page-Level Component Organization
 
 - ~~Organize page-specific components within their respective page directories instead of placing everything inside a single global components directory.~~
 - ~~Create dedicated `_components/` directories for individual pages.~~
@@ -152,14 +168,14 @@ This document outlines the planned enhancements, modifications, and codebase imp
 - ~~Keep globally reusable components inside the shared components directory.~~
 - ~~Ensure that page-specific components remain isolated, easy to locate, and maintainable.~~
 - **Done.** All page-specific components moved from `app/_components/{common,dashboard,profiles,reports,smart-route}/` to page-level `_components/` folders:
-  - `dashboard/_components/` — DashboardCharts, DashboardMapClient, DashboardMapWrapper, DashboardSearch, FeedCard, CompareMapWrapper
-  - `reports/_components/` — IssueDetailClient, ReportGoogleMap, ReportsGlobalMap, ReportsGlobalMapClient, SingleMap, SingleMapClient
-  - `authorities/_components/` — MlaProfileClient, MlaProfileCharts, MlaWardMap
-  - `smart-route/_components/` — SmartRouteClient, SmartRouteMap
-  - `leaderboard/_components/` — StatsCharts
+  - `dashboard/_components/` - DashboardCharts, DashboardMapClient, DashboardMapWrapper, DashboardSearch, FeedCard, CompareMapWrapper
+  - `reports/_components/` - IssueDetailClient, ReportGoogleMap, ReportsGlobalMap, ReportsGlobalMapClient, SingleMap, SingleMapClient
+  - `authorities/_components/` - MlaProfileClient, MlaProfileCharts, MlaWardMap
+  - `smart-route/_components/` - SmartRouteClient, SmartRouteMap
+  - `leaderboard/_components/` - StatsCharts
   - Shared components (AppSidebar, Navbar, ClientMap) remain in `app/_components/{global,maps}/`
 
-## ✅ 19. Dark Mode Support
+##  19. Dark Mode Support
 
 - ~~Implement full Dark Mode support across the entire platform.~~
 - ~~Ensure all pages, components, maps, charts, and modals adapt cleanly between Light and Dark themes.~~
@@ -168,21 +184,21 @@ This document outlines the planned enhancements, modifications, and codebase imp
   - **Light Mode Fixes**: Replaced all gray-on-green and green-on-green contrast issues with proper white backgrounds. Fixed dashboard stat cards, pagination, ward comparison selectors, and leaderboard tables for better readability.
   - **Dark Mode Implementation**: Full theme system with Zustand store (`app/_store/theme.ts`), ThemeProvider component, and ThemeToggle button in top navbar. Dark mode CSS variables configured. Theme persists via localStorage.
 
-## ✅ 20. Reduced Border Radius & Consistent Square UI Shapes
+##  20. Reduced Border Radius & Consistent Square UI Shapes
 
 - ~~Reduce excessive border radius across all components, cards, buttons, inputs, and containers.~~
 - ~~Standardize UI elements to a crisp, square-oriented shape with minimal border radius for a cleaner, uniform layout.~~
 - ~~Ensure consistent corner styling across all pages and components.~~
 - **Done.** All `rounded-3xl`, `rounded-2xl`, `rounded-xl`, and `rounded-lg` replaced with `rounded-md` (6px) across the entire codebase. Only `rounded-full` remains for circular elements (badges, avatars, dots). Consistent subtle rounding applied to buttons, cards, inputs, modals, and all UI elements.
 
-## ✅ Additional Improvements Completed
+##  Additional Improvements Completed
 
 ### Authentication Flow Simplification
 - ~~Removed separate `/login` page entirely.~~
 - ~~Landing page "Join Now" button directly triggers Google OAuth (`signIn("google")`) with inline Google logo.~~
 - ~~Sign out redirects to landing page (`/`) instead of a login page.~~
 - ~~NextAuth `signIn` page set to `/` (landing) instead of `/login`.~~
-- **Done.** Cleaner UX — one click from landing to dashboard via Google OAuth.
+- **Done.** Cleaner UX - one click from landing to dashboard via Google OAuth.
 
 ### Page Titles & Metadata
 - ~~Added proper `<title>` tags to all pages.~~

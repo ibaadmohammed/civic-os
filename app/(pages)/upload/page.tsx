@@ -1,111 +1,45 @@
-
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
-import dynamic from "next/dynamic";
-import {
-  AlertCircle,
-  ArrowRight,
-  CheckCircle2,
-  FileImage,
-  ImagePlus,
-  Loader2,
-  MapPin,
-  MapPinned,
-  Navigation,
-  ShieldCheck,
-  Upload,
-  X,
-} from "lucide-react";
+import { useState, useRef, useEffect } from "react";
+import { Camera, Upload, Loader2, CheckCircle2, XCircle, MapPin, Info, Sparkles, ChevronDown, ChevronUp } from "lucide-react";
 import { toast } from "sonner";
 import { useSession, signIn } from "next-auth/react";
-import { useCreateReportMutation } from "@/hooks/useCreateReportMutation";
+import { useRouter } from "next/navigation";
+import { motion, AnimatePresence } from "framer-motion";
 
-import {
-  REPORT_CATEGORIES,
-  type ReportCategoryValue,
-} from "@/lib/reportCategories";
-
-import { AREA_TO_MLA } from "@/public/data/areaToMla";
-import type { ClientMapMarker } from "@/components/maps/ClientMap";
-
-const ClientMap = dynamic(
-  () => import("@/components/maps/ClientMap"),
-  { ssr: false }
-);
-
-const inputClass = `
-  h-12 w-full rounded-xl border border-[var(--border)]
-  bg-[var(--surface)] px-4 text-sm text-[var(--text-primary)]
-  outline-none transition-all placeholder:text-[var(--text-muted)]
-  focus:border-[var(--primary)]
-  focus:ring-4 focus:ring-[var(--primary-light)]
-`;
-
-const labelClass =
-  "mb-2 block text-sm font-semibold text-[var(--text-heading)]";
-
-const sectionClass =
-  "rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-sm sm:p-6";
-
-function SectionHeading({
-  number,
-  title,
-  description,
-  icon: Icon,
-}: {
-  number: string;
-  title: string;
-  description: string;
-  icon: React.ElementType;
-}) {
-  return (
-    <div className="mb-6 flex items-start gap-3">
-      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--primary-light)] text-[var(--primary)]">
-        <Icon size={19} />
-      </div>
-
-      <div className="min-w-0 flex-1">
-        <div className="flex flex-wrap items-center gap-2">
-          <h2 className="text-base font-bold text-[var(--text-heading)]">
-            {title}
-          </h2>
-          <span className="rounded-md bg-[var(--bg)] px-2 py-0.5 text-[10px] font-bold text-[var(--text-muted)]">
-            STEP {number}
-          </span>
-        </div>
-
-        <p className="mt-1 text-xs leading-relaxed text-[var(--text-muted)]">
-          {description}
-        </p>
-      </div>
-    </div>
-  );
+interface PipelineEvent {
+  step: string;
+  status: 'running' | 'done' | 'failed';
+  message: string;
+  detail?: string;
+  ms?: number;
+  data?: any;
 }
 
-export default function NewReportPage() {
+interface StepDisplay {
+  key: string;
+  status: 'running' | 'done' | 'failed';
+  message: string;
+  detail?: string;
+  ms?: number;
+}
+
+export default function MLUploadPage() {
   const { status } = useSession();
-
-  const [title, setTitle] = useState("");
-  const [areaName, setAreaName] = useState(AREA_TO_MLA[0]?.area ?? "");
-  const [mapAreaText, setMapAreaText] = useState("");
-  const [description, setDescription] = useState("");
-  const [category, setCategory] =
-    useState<ReportCategoryValue>("POTHOLES");
-
-  const [latitude, setLatitude] = useState("");
-  const [longitude, setLongitude] = useState("");
-  const [marker, setMarker] = useState<ClientMapMarker | null>(null);
-
-  const [mainImage, setMainImage] = useState<File | null>(null);
-  const [bodyImages, setBodyImages] = useState<File[]>([]);
-
-  const [geoLoading, setGeoLoading] = useState(false);
-
-  const [previewMain, setPreviewMain] = useState<string | null>(null);
-  const [previewBody, setPreviewBody] = useState<string[]>([]);
-
-  const createReportMutation = useCreateReportMutation();
+  const router = useRouter();
+  
+  const [image, setImage] = useState<File | null>(null);
+  const [preview, setPreview] = useState<string | null>(null);
+  const [uploading, setUploading] = useState(false);
+  const [steps, setSteps] = useState<StepDisplay[]>([]);
+  const [result, setResult] = useState<any>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [elapsedTime, setElapsedTime] = useState(0);
+  const [showDetails, setShowDetails] = useState(false);
+  
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const startTimeRef = useRef<number>(0);
+  const timerRef = useRef<NodeJS.Timeout | null>(null);
 
   useEffect(() => {
     if (status === "unauthenticated") {
@@ -114,665 +48,600 @@ export default function NewReportPage() {
   }, [status]);
 
   useEffect(() => {
-    if (!mainImage) {
-      setPreviewMain(null);
+    if (!image) {
+      setPreview(null);
+      return;
+    }
+    const url = URL.createObjectURL(image);
+    setPreview(url);
+    return () => URL.revokeObjectURL(url);
+  }, [image]);
+
+  useEffect(() => {
+    if (uploading) {
+      startTimeRef.current = Date.now();
+      timerRef.current = setInterval(() => {
+        setElapsedTime(Date.now() - startTimeRef.current);
+      }, 100);
+    } else {
+      if (timerRef.current) {
+        clearInterval(timerRef.current);
+        timerRef.current = null;
+      }
+    }
+    return () => {
+      if (timerRef.current) clearInterval(timerRef.current);
+    };
+  }, [uploading]);
+
+  const handleFileSelect = (file: File) => {
+    if (!file.type.startsWith("image/")) {
+      toast.error("Please select an image file");
       return;
     }
 
-    const url = URL.createObjectURL(mainImage);
-    setPreviewMain(url);
+    if (file.size > 10 * 1024 * 1024) {
+      toast.error("Image must be less than 10MB");
+      return;
+    }
 
-    return () => URL.revokeObjectURL(url);
-  }, [mainImage]);
+    setImage(file);
+    setResult(null);
+    setError(null);
+    setSteps([]);
+    setElapsedTime(0);
+  };
 
-  useEffect(() => {
-    const urls = bodyImages.map((file) =>
-      URL.createObjectURL(file)
-    );
+  const handleDrop = (e: React.DragEvent) => {
+    e.preventDefault();
+    const file = e.dataTransfer.files[0];
+    if (file) handleFileSelect(file);
+  };
 
-    setPreviewBody(urls);
+  const handleCapture = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) handleFileSelect(file);
+  };
 
-    return () => urls.forEach(URL.revokeObjectURL);
-  }, [bodyImages]);
-
-  const canSubmit = useMemo(
-    () =>
-      Boolean(
-        title.trim() &&
-        areaName.trim() &&
-        description.trim() &&
-        category
-      ),
-    [title, areaName, description, category]
-  );
-
-  useEffect(() => {
-    const lat = Number(latitude);
-    const lng = Number(longitude);
-
-    if (!Number.isFinite(lat) || !Number.isFinite(lng)) return;
-
-    setMarker({ lat, lng });
-  }, [latitude, longitude]);
-
-  async function findOnMap() {
-    const q = mapAreaText.trim();
-
-    if (!q) return;
-
-    setGeoLoading(true);
-
-    try {
-      const query = encodeURIComponent(
-        `${q}, Hyderabad, Telangana, India`
-      );
-
-      const url =
-        `https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${query}`;
-
-      const res = await fetch(url, {
-        headers: { Accept: "application/json" },
-      });
-
-      const data = await res.json();
-      const first = data?.[0];
-
-      const lat = first?.lat ? Number(first.lat) : NaN;
-      const lon = first?.lon ? Number(first.lon) : NaN;
-
-      if (!Number.isFinite(lat) || !Number.isFinite(lon)) {
-        throw new Error(
-          "Location not found. Try a more specific place."
-        );
+  const getCurrentLocation = (): Promise<{ latitude: number; longitude: number; accuracy: number }> => {
+    return new Promise((resolve, reject) => {
+      if (!navigator.geolocation) {
+        reject(new Error("Geolocation not supported"));
+        return;
       }
 
-      setMarker({ lat, lng: lon });
-      setLatitude(String(lat));
-      setLongitude(String(lon));
+      navigator.geolocation.getCurrentPosition(
+        (position) => {
+          resolve({
+            latitude: position.coords.latitude,
+            longitude: position.coords.longitude,
+            accuracy: position.coords.accuracy,
+          });
+        },
+        (error) => {
+          reject(error);
+        },
+        { enableHighAccuracy: true, timeout: 10000 }
+      );
+    });
+  };
 
-      toast.success("Location found on map");
-    } catch (e: unknown) {
-      const msg =
-        e instanceof Error
-          ? e.message
-          : "Failed to locate area on map";
+  const handleSubmit = async () => {
+    if (!image) return;
 
-      toast.error(msg);
+    setUploading(true);
+    setSteps([]);
+    setError(null);
+    setResult(null);
+
+    try {
+      let location: { latitude: number; longitude: number; accuracy: number } | null = null;
+      
+      try {
+        location = await getCurrentLocation();
+      } catch (locError) {
+        console.warn("Could not get location:", locError);
+      }
+
+      const formData = new FormData();
+      formData.append("image", image);
+      
+      if (location) {
+        formData.append("latitude", String(location.latitude));
+        formData.append("longitude", String(location.longitude));
+        formData.append("locationSource", "GPS");
+        formData.append("accuracyMeters", String(location.accuracy));
+      }
+
+      const response = await fetch("/api/ml/upload", {
+        method: "POST",
+        body: formData,
+      });
+
+      if (!response.ok && !response.body) {
+        throw new Error("Upload failed");
+      }
+
+      const reader = response.body!.getReader();
+      const decoder = new TextDecoder();
+      let buffer = '';
+
+      while (true) {
+        const { done, value } = await reader.read();
+        
+        if (done) break;
+        
+        buffer += decoder.decode(value, { stream: true });
+        const lines = buffer.split('\n');
+        buffer = lines.pop() || '';
+        
+        for (const line of lines) {
+          if (!line.trim()) continue;
+          
+          try {
+            const event: PipelineEvent = JSON.parse(line);
+            
+            setSteps(prev => {
+              const existing = prev.findIndex(s => s.key === event.step);
+              const newStep: StepDisplay = {
+                key: event.step,
+                status: event.status,
+                message: event.message,
+                detail: event.detail,
+                ms: event.ms,
+              };
+              
+              if (existing >= 0) {
+                const updated = [...prev];
+                updated[existing] = newStep;
+                return updated;
+              } else {
+                return [...prev, newStep];
+              }
+            });
+            
+            if (event.step === 'success' && event.data) {
+              setResult(event.data);
+              toast.success("Report created successfully!");
+              
+              setTimeout(() => {
+                router.push(`/reports/${event.data.reportId}`);
+              }, 3000);
+            }
+            
+            if (event.status === 'failed' && event.step !== 'detector') {
+              setError(event.detail || event.message);
+              toast.error(event.message);
+            }
+            
+          } catch (parseError) {
+            console.error("Failed to parse event:", line, parseError);
+          }
+        }
+      }
+
+    } catch (err) {
+      const message = err instanceof Error ? err.message : "Upload failed";
+      setError(message);
+      toast.error(message);
     } finally {
-      setGeoLoading(false);
+      setUploading(false);
     }
-  }
-
-  async function onSubmit(
-    e: React.FormEvent<HTMLFormElement>
-  ) {
-    e.preventDefault();
-
-    if (!canSubmit) return;
-
-    const form = new FormData();
-
-    form.set("title", title);
-    form.set("areaName", areaName);
-    form.set("mapAreaText", mapAreaText);
-    form.set("description", description);
-    form.set("category", category);
-    form.set("latitude", latitude);
-    form.set("longitude", longitude);
-
-    if (mainImage) {
-      form.set("mainImage", mainImage);
-    }
-
-    for (const file of bodyImages.slice(0, 5)) {
-      form.append("bodyImages", file);
-    }
-
-    createReportMutation.mutate(form);
-  }
+  };
 
   if (status === "loading" || status === "unauthenticated") {
     return (
-      <div
-        className="flex min-h-screen items-center justify-center"
-        style={{ background: "var(--bg)" }}
-      >
+      <div className="flex min-h-screen items-center justify-center" style={{ background: "var(--bg)" }}>
         <div className="text-center">
-          <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-[var(--primary-light)]">
-            <Loader2
-              className="animate-spin text-[var(--primary)]"
-              size={26}
-            />
-          </div>
-
+          <Loader2 className="mx-auto mb-4 h-12 w-12 animate-spin text-[var(--primary)]" />
           <p className="text-sm font-bold text-[var(--text-heading)]">
-            {status === "loading"
-              ? "Preparing your workspace..."
-              : "Redirecting to login..."}
-          </p>
-
-          <p className="mt-1 text-xs text-[var(--text-muted)]">
-            Please wait a moment.
+            {status === "loading" ? "Loading..." : "Redirecting to login..."}
           </p>
         </div>
       </div>
     );
   }
 
-  return (
-    <div
-      className="min-h-screen"
-      style={{ background: "var(--bg)" }}
-    >
-      <div className="mx-auto w-full max-w-4xl px-4 py-7 sm:px-6 lg:py-10">
+  const formatTime = (ms: number) => {
+    return (ms / 1000).toFixed(1);
+  };
 
-        {/* Page heading */}
-        <div className="mb-8">
-          <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-[var(--primary)]">
-            <ShieldCheck size={13} />
-            Citizen reporting
+  return (
+    <div className="min-h-screen" style={{ background: "var(--bg)" }}>
+      <div className="mx-auto w-full max-w-2xl px-4 py-8">
+        
+        {/* Header */}
+        <div className="mb-8 text-center">
+          <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface)] px-4 py-2">
+            <Sparkles size={16} className="text-[var(--primary)]" />
+            <span className="text-xs font-bold text-[var(--primary)]">AI-POWERED REPORTING</span>
           </div>
 
-          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-            <div>
-              <h1 className="text-3xl font-extrabold tracking-tight text-[var(--text-heading)] sm:text-4xl">
-                Create a report
-              </h1>
+          <h1 className="text-3xl font-extrabold text-[var(--text-heading)] sm:text-4xl">
+            Quick Report
+          </h1>
+          <p className="mt-2 text-sm text-[var(--text-muted)]">
+            Just snap a photo. We'll handle the rest with AI.
+          </p>
+        </div>
 
-              <p className="mt-2 max-w-xl text-sm leading-relaxed text-[var(--text-muted)]">
-                Help improve your neighbourhood by reporting civic
-                issues. Provide the details and location so authorities
-                can take action.
+        {/* Upload Area */}
+        {!image && (
+          <div
+            onDrop={handleDrop}
+            onDragOver={(e) => e.preventDefault()}
+            className="mb-6 overflow-hidden rounded-2xl border-2 border-dashed border-[var(--border)] bg-[var(--surface)] p-8 text-center transition-colors hover:border-[var(--primary)]"
+          >
+            <div className="mx-auto mb-4 flex h-20 w-20 items-center justify-center rounded-full bg-[var(--primary-light)] text-[var(--primary)]">
+              <Camera size={36} />
+            </div>
+
+            <h3 className="mb-2 text-lg font-bold text-[var(--text-heading)]">
+              Take or upload a photo
+            </h3>
+            <p className="mb-6 text-sm text-[var(--text-muted)]">
+              Snap a photo of the civic issue (pothole, garbage, broken streetlight, etc.)
+            </p>
+
+            <div className="flex flex-col gap-3 sm:flex-row sm:justify-center">
+              <label className="inline-flex h-12 cursor-pointer items-center justify-center gap-2 rounded-xl bg-[var(--primary)] px-6 text-sm font-bold text-white shadow-lg transition-transform hover:scale-105">
+                <Camera size={18} />
+                Take Photo
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept="image/*"
+                  capture="environment"
+                  className="sr-only"
+                  onChange={handleCapture}
+                />
+              </label>
+
+              <label className="inline-flex h-12 cursor-pointer items-center justify-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-6 text-sm font-bold text-[var(--text-heading)] transition-colors hover:border-[var(--primary)] hover:text-[var(--primary)]">
+                <Upload size={18} />
+                Choose File
+                <input
+                  type="file"
+                  accept="image/*"
+                  className="sr-only"
+                  onChange={handleCapture}
+                />
+              </label>
+            </div>
+
+            <p className="mt-4 text-xs text-[var(--text-muted)]">
+              Max 10MB • JPEG, PNG, WebP
+            </p>
+          </div>
+        )}
+
+        {/* Image Preview */}
+        {preview && !result && !error && (
+          <div className="mb-6 overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)]">
+            <img src={preview} alt="Preview" className="h-64 w-full object-cover sm:h-96" />
+            
+            <div className="p-6">
+              <div className="mb-4 flex items-center justify-between">
+                <div>
+                  <p className="text-sm font-bold text-[var(--text-heading)]">
+                    {image?.name}
+                  </p>
+                  <p className="text-xs text-[var(--text-muted)]">
+                    {((image?.size || 0) / 1024 / 1024).toFixed(2)} MB
+                  </p>
+                </div>
+
+                {!uploading && (
+                  <button
+                    onClick={() => {
+                      setImage(null);
+                      setSteps([]);
+                    }}
+                    className="rounded-lg bg-[var(--bg)] px-4 py-2 text-xs font-bold text-[var(--text-muted)] transition-colors hover:text-[var(--text-heading)]"
+                  >
+                    Change
+                  </button>
+                )}
+              </div>
+
+              {/* Live Progress */}
+              {uploading && steps.length > 0 && (
+                <div className="mb-4 space-y-2">
+                  {/* Timer */}
+                  <div className="flex items-center justify-between text-sm">
+                    <span className="font-medium text-[var(--text-heading)]">
+                      {result ? `Done in ${formatTime(elapsedTime)}s` : `Processing... ${formatTime(elapsedTime)}s`}
+                    </span>
+                  </div>
+
+                  {/* Steps List */}
+                  <div 
+                    className="space-y-2" 
+                    aria-live="polite" 
+                    aria-atomic="false"
+                  >
+                    <AnimatePresence mode="popLayout">
+                      {steps.map((step, index) => (
+                        <motion.div
+                          key={step.key}
+                          initial={{ opacity: 0, y: -10 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          transition={{ 
+                            duration: 0.3, 
+                            delay: 0.05 * index 
+                          }}
+                          className="flex items-start gap-3 rounded-lg bg-[var(--bg)] p-3"
+                        >
+                          {/* Icon */}
+                          <div className="mt-0.5 shrink-0">
+                            {step.status === 'running' && (
+                              <Loader2 
+                                size={16} 
+                                className="animate-spin text-[var(--primary)]" 
+                              />
+                            )}
+                            {step.status === 'done' && (
+                              <CheckCircle2 
+                                size={16} 
+                                className="text-emerald-600" 
+                              />
+                            )}
+                            {step.status === 'failed' && (
+                              <XCircle 
+                                size={16} 
+                                className="text-red-600" 
+                              />
+                            )}
+                          </div>
+
+                          {/* Content */}
+                          <div className="min-w-0 flex-1">
+                            <p 
+                              className={`text-sm font-medium ${
+                                step.status === 'running' 
+                                  ? 'text-[var(--text-heading)] animate-pulse' 
+                                  : 'text-[var(--text-heading)]'
+                              }`}
+                              style={{
+                                animation: step.status === 'running' && window.matchMedia('(prefers-reduced-motion: no-preference)').matches
+                                  ? 'shimmer 2s infinite'
+                                  : 'none'
+                              }}
+                            >
+                              {step.message}
+                            </p>
+                            
+                            {step.detail && (
+                              <p className="mt-0.5 text-xs text-[var(--text-muted)]">
+                                {step.detail}
+                              </p>
+                            )}
+                          </div>
+
+                          {/* Timing */}
+                          {step.ms !== undefined && (
+                            <span className="shrink-0 text-[10px] text-[var(--text-muted)]">
+                              {step.ms}ms
+                            </span>
+                          )}
+                        </motion.div>
+                      ))}
+                    </AnimatePresence>
+                  </div>
+                </div>
+              )}
+
+              {!uploading && steps.length === 0 && (
+                <button
+                  onClick={handleSubmit}
+                  className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[var(--primary)] text-sm font-bold text-white shadow-lg transition-transform hover:scale-[1.02]"
+                >
+                  <Sparkles size={18} />
+                  Analyze & Submit
+                </button>
+              )}
+
+              {!uploading && steps.length > 0 && !error && !result && (
+                <div className="mt-4 flex items-start gap-2 rounded-lg bg-[var(--bg)] p-3">
+                  <Info size={16} className="mt-0.5 shrink-0 text-[var(--primary)]" />
+                  <p className="text-xs text-[var(--text-muted)]">
+                    Our AI will automatically detect the issue type, generate a description, and assign it to the right authority.
+                  </p>
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* Success Result */}
+        {result && (
+          <motion.div
+            initial={{ opacity: 0, scale: 0.95 }}
+            animate={{ opacity: 1, scale: 1 }}
+            className="overflow-hidden rounded-2xl border border-emerald-500/20 bg-emerald-500/5"
+          >
+            <div className="border-b border-emerald-500/20 bg-emerald-500/10 px-6 py-4">
+              <div className="flex items-center gap-3">
+                <CheckCircle2 className="h-6 w-6 text-emerald-600" />
+                <div>
+                  <h3 className="font-bold text-emerald-900">Report Created Successfully!</h3>
+                  <p className="text-xs text-emerald-700">Redirecting to your report...</p>
+                </div>
+              </div>
+            </div>
+
+            <div className="p-6 space-y-4">
+              <div>
+                <p className="text-xs font-semibold text-[var(--text-muted)] uppercase">Title</p>
+                <p className="mt-1 text-sm font-bold text-[var(--text-heading)]">{result.report.title}</p>
+              </div>
+
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <p className="text-xs font-semibold text-[var(--text-muted)] uppercase">Category</p>
+                  <p className="mt-1 text-sm font-medium text-[var(--text-heading)]">{result.report.category}</p>
+                </div>
+                <div>
+                  <p className="text-xs font-semibold text-[var(--text-muted)] uppercase">Severity</p>
+                  <p className="mt-1 text-sm font-medium text-[var(--text-heading)]">{result.report.severity}</p>
+                </div>
+              </div>
+
+              {result.report.mlaName && (
+                <div>
+                  <p className="text-xs font-semibold text-[var(--text-muted)] uppercase">Assigned To</p>
+                  <p className="mt-1 text-sm font-medium text-[var(--text-heading)]">
+                    {result.report.mlaName} • {result.report.areaName}
+                  </p>
+                </div>
+              )}
+
+              {result.report.tags && result.report.tags.length > 0 && (
+                <div>
+                  <p className="text-xs font-semibold text-[var(--text-muted)] uppercase mb-2">Tags</p>
+                  <div className="flex flex-wrap gap-2">
+                    {result.report.tags.map((tag: string) => (
+                      <span
+                        key={tag}
+                        className="rounded-full bg-[var(--primary-light)] px-3 py-1 text-xs font-medium text-[var(--primary)]"
+                      >
+                        {tag}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              <div className="pt-4 border-t border-[var(--border)]">
+                <p className="text-xs font-semibold text-[var(--text-muted)] uppercase mb-2">AI Confidence</p>
+                <div className="flex items-center gap-3">
+                  <div className="h-2 flex-1 overflow-hidden rounded-full bg-[var(--bg)]">
+                    <motion.div
+                      initial={{ width: 0 }}
+                      animate={{ width: `${(result.report.aiConfidence * 100)}%` }}
+                      transition={{ duration: 0.5, delay: 0.2 }}
+                      className="h-full bg-emerald-500" 
+                    />
+                  </div>
+                  <span className="text-sm font-bold text-emerald-600">
+                    {(result.report.aiConfidence * 100).toFixed(0)}%
+                  </span>
+                </div>
+              </div>
+
+              {/* Pipeline Details Collapsible */}
+              {steps.length > 0 && (
+                <div className="pt-4 border-t border-[var(--border)]">
+                  <button
+                    onClick={() => setShowDetails(!showDetails)}
+                    className="flex w-full items-center justify-between text-xs font-semibold text-[var(--text-muted)] uppercase hover:text-[var(--text-heading)]"
+                  >
+                    Pipeline Details
+                    {showDetails ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
+                  </button>
+                  
+                  <AnimatePresence>
+                    {showDetails && (
+                      <motion.div
+                        initial={{ height: 0, opacity: 0 }}
+                        animate={{ height: 'auto', opacity: 1 }}
+                        exit={{ height: 0, opacity: 0 }}
+                        className="mt-3 space-y-2 overflow-hidden"
+                      >
+                        {steps.map((step) => (
+                          <div key={step.key} className="flex items-center justify-between text-xs">
+                            <span className="text-[var(--text-muted)]">{step.message}</span>
+                            {step.ms !== undefined && (
+                              <span className="font-mono text-[var(--text-muted)]">{step.ms}ms</span>
+                            )}
+                          </div>
+                        ))}
+                        <div className="flex items-center justify-between border-t border-[var(--border)] pt-2 text-xs font-bold">
+                          <span className="text-[var(--text-heading)]">Total</span>
+                          <span className="font-mono text-[var(--text-heading)]">{formatTime(elapsedTime)}s</span>
+                        </div>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </div>
+              )}
+            </div>
+          </motion.div>
+        )}
+
+        {/* Error Result */}
+        {error && (
+          <motion.div
+            initial={{ opacity: 0, scale: 0.95 }}
+            animate={{ opacity: 1, scale: 1 }}
+            className="overflow-hidden rounded-2xl border border-red-500/20 bg-red-500/5"
+          >
+            <div className="border-b border-red-500/20 bg-red-500/10 px-6 py-4">
+              <div className="flex items-center gap-3">
+                <XCircle className="h-6 w-6 text-red-600" />
+                <div>
+                  <h3 className="font-bold text-red-900">Image Rejected</h3>
+                  <p className="text-xs text-red-700">This image cannot be processed</p>
+                </div>
+              </div>
+            </div>
+
+            <div className="p-6">
+              <p className="text-sm text-[var(--text-heading)]">{error}</p>
+
+              <button
+                onClick={() => {
+                  setImage(null);
+                  setError(null);
+                  setSteps([]);
+                }}
+                className="mt-4 flex h-10 w-full items-center justify-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface)] text-sm font-bold text-[var(--text-heading)] transition-colors hover:border-[var(--primary)] hover:text-[var(--primary)]"
+              >
+                Try Another Photo
+              </button>
+            </div>
+          </motion.div>
+        )}
+
+        {/* Info Cards */}
+        {!image && (
+          <div className="mt-8 grid gap-4 sm:grid-cols-2">
+            <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4">
+              <div className="mb-2 flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--primary-light)] text-[var(--primary)]">
+                <Sparkles size={16} />
+              </div>
+              <h4 className="mb-1 text-sm font-bold text-[var(--text-heading)]">AI-Powered</h4>
+              <p className="text-xs text-[var(--text-muted)]">
+                Advanced AI automatically detects issue type, severity, and generates descriptions
               </p>
             </div>
 
-            <div className="flex items-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 py-2.5">
-              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-500/10 text-emerald-600">
-                <CheckCircle2 size={17} />
-              </span>
-
-              <div>
-                <p className="text-xs font-bold text-[var(--text-heading)]">
-                  Make a difference
-                </p>
-                <p className="text-[10px] text-[var(--text-muted)]">
-                  Every report matters
-                </p>
+            <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4">
+              <div className="mb-2 flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--primary-light)] text-[var(--primary)]">
+                <MapPin size={16} />
               </div>
+              <h4 className="mb-1 text-sm font-bold text-[var(--text-heading)]">Auto-Location</h4>
+              <p className="text-xs text-[var(--text-muted)]">
+                GPS coordinates are automatically extracted and matched to the correct ward and MLA
+              </p>
             </div>
           </div>
-
-          {/* Progress indicators */}
-          <div className="mt-7 grid grid-cols-3 gap-2">
-            {[
-              { number: "01", label: "Issue details" },
-              { number: "02", label: "Location" },
-              { number: "03", label: "Evidence" },
-            ].map((step, index) => (
-              <div key={step.number}>
-                <div className="mb-2 flex items-center gap-2">
-                  <span className="text-[10px] font-extrabold text-[var(--primary)]">
-                    {step.number}
-                  </span>
-                  <span className="text-[10px] font-semibold text-[var(--text-secondary)] sm:text-xs">
-                    {step.label}
-                  </span>
-                </div>
-                <div
-                  className={`h-1 rounded-full ${
-                    index === 0
-                      ? "bg-[var(--primary)]"
-                      : "bg-[var(--border)]"
-                  }`}
-                />
-              </div>
-            ))}
-          </div>
-        </div>
-
-        <form onSubmit={onSubmit} className="space-y-5">
-
-          {/* Section 1: Issue details */}
-          <section className={sectionClass}>
-            <SectionHeading
-              number="01"
-              title="Issue details"
-              description="Tell us what is happening in your neighbourhood."
-              icon={FileImage}
-            />
-
-            <div className="space-y-5">
-              <div>
-                <label className={labelClass}>
-                  Report title <span className="text-red-500">*</span>
-                </label>
-
-                <input
-                  className={inputClass}
-                  value={title}
-                  onChange={(e) => setTitle(e.target.value)}
-                  placeholder="e.g. Large potholes near the main road"
-                  required
-                />
-                <p className="mt-1.5 text-[10px] text-[var(--text-muted)]">
-                  Use a short, descriptive title.
-                </p>
-              </div>
-
-              <div className="grid gap-5 sm:grid-cols-2">
-                <div>
-                  <label className={labelClass}>
-                    Issue category <span className="text-red-500">*</span>
-                  </label>
-
-                  <select
-                    className={inputClass}
-                    value={category}
-                    onChange={(e) =>
-                      setCategory(
-                        e.target.value as ReportCategoryValue
-                      )
-                    }
-                  >
-                    {REPORT_CATEGORIES.map((c) => (
-                      <option key={c.value} value={c.value}>
-                        {c.label}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                <div>
-                  <label className={labelClass}>
-                    Area / neighbourhood{" "}
-                    <span className="text-red-500">*</span>
-                  </label>
-
-                  <select
-                    className={inputClass}
-                    value={areaName}
-                    onChange={(e) => setAreaName(e.target.value)}
-                  >
-                    {AREA_TO_MLA.map((a) => (
-                      <option key={a.area} value={a.area}>
-                        {a.area}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              </div>
-
-              <div>
-                <label className={labelClass}>
-                  Detailed description{" "}
-                  <span className="text-red-500">*</span>
-                </label>
-
-                <textarea
-                  className="
-                    min-h-[140px] w-full resize-y rounded-xl
-                    border border-[var(--border)]
-                    bg-[var(--surface)] px-4 py-3 text-sm
-                    text-[var(--text-primary)] outline-none
-                    transition-all placeholder:text-[var(--text-muted)]
-                    focus:border-[var(--primary)]
-                    focus:ring-4 focus:ring-[var(--primary-light)]
-                  "
-                  value={description}
-                  onChange={(e) => setDescription(e.target.value)}
-                  placeholder="Describe the issue, its severity, how it affects residents, and any other useful details..."
-                  required
-                />
-
-                <p className="mt-1.5 text-[10px] text-[var(--text-muted)]">
-                  Clear descriptions help authorities understand and
-                  address the problem.
-                </p>
-              </div>
-            </div>
-          </section>
-
-          {/* Section 2: Location */}
-          <section className={sectionClass}>
-            <SectionHeading
-              number="02"
-              title="Issue location"
-              description="Help authorities identify the exact location of the issue."
-              icon={MapPinned}
-            />
-
-            <div className="space-y-4">
-              <div>
-                <label className={labelClass}>
-                  Search for a location
-                </label>
-
-                <div className="flex flex-col gap-2 sm:flex-row">
-                  <div className="relative flex-1">
-                    <MapPin
-                      size={17}
-                      className="absolute left-4 top-1/2 -translate-y-1/2 text-[var(--text-muted)]"
-                    />
-
-                    <input
-                      className={`${inputClass} pl-11`}
-                      value={mapAreaText}
-                      onChange={(e) => setMapAreaText(e.target.value)}
-                      placeholder="Near IKEA junction, Hitech City"
-                    />
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={findOnMap}
-                    disabled={geoLoading || !mapAreaText.trim()}
-                    className="
-                      inline-flex h-12 items-center justify-center gap-2
-                      rounded-xl border border-[var(--border)]
-                      bg-[var(--surface)] px-5 text-sm font-bold
-                      text-[var(--text-heading)] transition-all
-                      hover:border-[var(--primary)] hover:text-[var(--primary)]
-                      disabled:cursor-not-allowed disabled:opacity-50
-                    "
-                  >
-                    {geoLoading ? (
-                      <Loader2 size={16} className="animate-spin" />
-                    ) : (
-                      <Navigation size={16} />
-                    )}
-                    {geoLoading ? "Searching..." : "Find location"}
-                  </button>
-                </div>
-              </div>
-
-              <div className="overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--bg)]">
-                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] px-4 py-3">
-                  <div className="flex items-center gap-2">
-                    <MapPin size={15} className="text-[var(--primary)]" />
-                    <span className="text-xs font-bold text-[var(--text-heading)]">
-                      Pin the issue location
-                    </span>
-                  </div>
-
-                  <span className="rounded-full bg-[var(--primary-light)] px-2.5 py-1 text-[9px] font-bold text-[var(--primary)]">
-                    INTERACTIVE MAP
-                  </span>
-                </div>
-
-                <div className="h-[320px] w-full sm:h-[380px]">
-                  <ClientMap
-                    marker={marker}
-                    onMarkerChange={(next: ClientMapMarker) => {
-                      setMarker(next);
-                      setLatitude(String(next.lat));
-                      setLongitude(String(next.lng));
-                    }}
-                  />
-                </div>
-
-                <div className="flex items-start gap-2 border-t border-[var(--border)] px-4 py-3">
-                  <AlertCircle
-                    size={15}
-                    className="mt-0.5 shrink-0 text-[var(--primary)]"
-                  />
-                  <p className="text-[11px] leading-relaxed text-[var(--text-muted)]">
-                    Click anywhere on the map to place or adjust the
-                    location pin. You can also enter coordinates below.
-                  </p>
-                </div>
-              </div>
-
-              <div className="grid gap-4 sm:grid-cols-2">
-                <div>
-                  <label className={labelClass}>
-                    Latitude <span className="font-normal text-[var(--text-muted)]">(optional)</span>
-                  </label>
-
-                  <input
-                    className={inputClass}
-                    value={latitude}
-                    onChange={(e) => setLatitude(e.target.value)}
-                    placeholder="17.3850"
-                  />
-                </div>
-
-                <div>
-                  <label className={labelClass}>
-                    Longitude <span className="font-normal text-[var(--text-muted)]">(optional)</span>
-                  </label>
-
-                  <input
-                    className={inputClass}
-                    value={longitude}
-                    onChange={(e) => setLongitude(e.target.value)}
-                    placeholder="78.4867"
-                  />
-                </div>
-              </div>
-            </div>
-          </section>
-
-          {/* Section 3: Evidence */}
-          <section className={sectionClass}>
-            <SectionHeading
-              number="03"
-              title="Supporting evidence"
-              description="Upload photos that help illustrate the reported issue."
-              icon={ImagePlus}
-            />
-
-            <div className="space-y-5">
-              <div>
-                <label className={labelClass}>
-                  Main report image{" "}
-                  <span className="font-normal text-[var(--text-muted)]">
-                    (optional)
-                  </span>
-                </label>
-
-                <label className="
-                  group flex cursor-pointer flex-col items-center
-                  justify-center rounded-2xl border-2 border-dashed
-                  border-[var(--border)] bg-[var(--bg)] px-5 py-7
-                  text-center transition-all
-                  hover:border-[var(--primary)]
-                  hover:bg-[var(--primary-light)]
-                ">
-                  <span className="mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-[var(--surface)] text-[var(--primary)] shadow-sm transition-transform group-hover:scale-105">
-                    <Upload size={21} />
-                  </span>
-
-                  <span className="text-sm font-bold text-[var(--text-heading)]">
-                    {mainImage ? "Change main image" : "Choose main image"}
-                  </span>
-
-                  <span className="mt-1 text-[11px] text-[var(--text-muted)]">
-                    Select an image from your device
-                  </span>
-
-                  <input
-                    type="file"
-                    accept="image/*"
-                    className="sr-only"
-                    onChange={(e) =>
-                      setMainImage(e.target.files?.[0] ?? null)
-                    }
-                  />
-                </label>
-
-                {previewMain && (
-                  <div className="relative mt-4 overflow-hidden rounded-xl border border-[var(--border)]">
-                    <img
-                      src={previewMain}
-                      alt="Main report preview"
-                      className="h-56 w-full object-cover"
-                    />
-
-                    <div className="absolute bottom-0 left-0 right-0 flex items-center justify-between bg-black/60 px-3 py-2 backdrop-blur-sm">
-                      <span className="truncate text-xs font-semibold text-white">
-                        {mainImage?.name}
-                      </span>
-
-                      <button
-                        type="button"
-                        onClick={() => setMainImage(null)}
-                        aria-label="Remove main image"
-                        className="ml-3 rounded-lg bg-white/20 p-1.5 text-white hover:bg-white/30"
-                      >
-                        <X size={14} />
-                      </button>
-                    </div>
-                  </div>
-                )}
-              </div>
-
-              <div className="border-t border-[var(--border)] pt-5">
-                <div className="mb-3 flex items-center justify-between gap-2">
-                  <label className={labelClass}>
-                    Additional images
-                  </label>
-
-                  <span className="rounded-full bg-[var(--bg)] px-2.5 py-1 text-[10px] font-bold text-[var(--text-muted)]">
-                    UP TO 5
-                  </span>
-                </div>
-
-                <label className="
-                  group flex cursor-pointer items-center gap-3
-                  rounded-xl border border-[var(--border)]
-                  bg-[var(--bg)] p-4 transition-all
-                  hover:border-[var(--primary)]
-                ">
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--primary-light)] text-[var(--primary)]">
-                    <ImagePlus size={19} />
-                  </span>
-
-                  <span className="min-w-0 flex-1">
-                    <span className="block text-xs font-bold text-[var(--text-heading)]">
-                      Add supporting photos
-                    </span>
-                    <span className="mt-1 block text-[10px] text-[var(--text-muted)]">
-                      {bodyImages.length}/5 images selected
-                    </span>
-                  </span>
-
-                  <ArrowRight
-                    size={16}
-                    className="text-[var(--text-muted)] transition-transform group-hover:translate-x-1"
-                  />
-
-                  <input
-                    type="file"
-                    accept="image/*"
-                    multiple
-                    className="sr-only"
-                    onChange={(e) =>
-                      setBodyImages(
-                        Array.from(e.target.files ?? []).slice(0, 5)
-                      )
-                    }
-                  />
-                </label>
-
-                {previewBody.length > 0 && (
-                  <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
-                    {previewBody.map((src, index) => (
-                      <div
-                        key={src}
-                        className="group relative overflow-hidden rounded-xl border border-[var(--border)]"
-                      >
-                        <img
-                          src={src}
-                          alt={`Supporting report image ${index + 1}`}
-                          className="h-28 w-full object-cover transition-transform duration-300 group-hover:scale-105"
-                        />
-
-                        <span className="absolute bottom-2 left-2 rounded-md bg-black/60 px-2 py-1 text-[9px] font-bold text-white">
-                          IMAGE {index + 1}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
-            </div>
-          </section>
-
-          {/* Error message */}
-          {createReportMutation.isError && (
-            <div className="flex items-start gap-3 rounded-xl border border-red-500/20 bg-red-500/5 p-4">
-              <AlertCircle
-                size={18}
-                className="mt-0.5 shrink-0 text-red-500"
-              />
-
-              <div>
-                <p className="text-sm font-bold text-red-600">
-                  Unable to create report
-                </p>
-
-                <p className="mt-1 text-xs text-red-500">
-                  {createReportMutation.error instanceof Error
-                    ? createReportMutation.error.message
-                    : "Failed to create report"}
-                </p>
-              </div>
-            </div>
-          )}
-
-          {/* Submit */}
-          <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-sm sm:p-6">
-            <div className="mb-5 flex items-start gap-3">
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-600">
-                <ShieldCheck size={18} />
-              </span>
-
-              <div>
-                <p className="text-sm font-bold text-[var(--text-heading)]">
-                  Ready to make a difference?
-                </p>
-                <p className="mt-1 text-xs leading-relaxed text-[var(--text-muted)]">
-                  Review your details before submitting. Your report
-                  will be sent for processing.
-                </p>
-              </div>
-            </div>
-
-            <button
-              type="submit"
-              disabled={!canSubmit || createReportMutation.isPending}
-              className="
-                flex h-12 w-full items-center justify-center gap-2
-                rounded-xl bg-[var(--primary)] px-5
-                text-sm font-bold text-[var(--text-on-primary)]
-                shadow-[var(--shadow-green)]
-                transition-all duration-200
-                hover:-translate-y-0.5 hover:brightness-110
-                active:translate-y-0
-                disabled:cursor-not-allowed disabled:opacity-50
-              "
-            >
-              {createReportMutation.isPending ? (
-                <>
-                  <Loader2 size={17} className="animate-spin" />
-                  Creating report...
-                </>
-              ) : (
-                <>
-                  <Upload size={17} />
-                  Submit report
-                  <ArrowRight size={16} />
-                </>
-              )}
-            </button>
-
-            <p className="mt-3 text-center text-[10px] text-[var(--text-muted)]">
-              Please provide accurate information to help resolve
-              civic issues.
-            </p>
-          </div>
-        </form>
+        )}
       </div>
+
+      <style jsx>{`
+        @keyframes shimmer {
+          0%, 100% { opacity: 1; }
+          50% { opacity: 0.7; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+          * {
+            animation-duration: 0.01ms !important;
+            animation-iteration-count: 1 !important;
+            transition-duration: 0.01ms !important;
+          }
+        }
+      `}</style>
     </div>
   );
 }

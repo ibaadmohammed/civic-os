@@ -1,8 +1,3 @@
-/**
- * Query Key Factory for TanStack Query
- * 
- * Centralized query keys for consistent cache management
- */
 
 export type ReportFilters = {
   category?: string;

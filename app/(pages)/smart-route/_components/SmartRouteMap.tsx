@@ -177,7 +177,6 @@ export default function SmartRouteMap({
 
     const flaggedIds = new Set(flaggedComplaints.map((complaint) => complaint.id));
 
-    // General city issue markers
     allReports.forEach((report) => {
       const lat = report.latitude ?? (report as any).lat;
       const lng = report.longitude ?? (report as any).lng;
@@ -244,7 +243,6 @@ export default function SmartRouteMap({
         `);
     });
 
-    // Route line
     let polyline: L.Polyline | null = null;
 
     if (routePoints.length > 0) {
@@ -262,7 +260,6 @@ export default function SmartRouteMap({
       }).addTo(map);
     }
 
-    // Starting and destination markers
     if (sourceCoords && destCoords) {
       const createEndpointIcon = (label: string, color: string) =>
         L.divIcon({
@@ -302,7 +299,6 @@ export default function SmartRouteMap({
         .bindPopup(`<strong>Destination:</strong> ${escapeHtml(destName)}`);
     }
 
-    // Flagged complaints near the selected route
     flaggedComplaints.forEach((complaint) => {
       const warningIcon = L.divIcon({
         className: "custom-div-icon",
@@ -355,7 +351,6 @@ export default function SmartRouteMap({
         `);
     });
 
-    // Automatically fit the selected route
     if (polyline) {
       map.fitBounds(polyline.getBounds(), {
         padding: [45, 45],

@@ -46,7 +46,6 @@ export default function FeedCard({
   const [upvoteCount, setUpvoteCount] = useState(initialUpvote);
   const [userUpvoted, setUserUpvoted] = useState(initialUpvoted);
 
-  // Sync with mutation result
   useEffect(() => {
     if (upvoteMutation.data) {
       setUpvoteCount(upvoteMutation.data.upvoteCount);
@@ -54,20 +53,16 @@ export default function FeedCard({
     }
   }, [upvoteMutation.data]);
 
-  // Optimistically update local state
   async function handleUpvote(e: React.MouseEvent) {
     e.preventDefault();
     e.stopPropagation();
     
-    // Optimistically update UI
     setUserUpvoted(prev => !prev);
     setUpvoteCount(prev => userUpvoted ? prev - 1 : prev + 1);
     
-    // Trigger mutation
     upvoteMutation.mutate();
   }
 
-  // Rollback local state on error
   useEffect(() => {
     if (upvoteMutation.isError) {
       setUpvoteCount(initialUpvote);

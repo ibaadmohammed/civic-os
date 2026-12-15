@@ -71,6 +71,7 @@ model Report {
   constituencyName    String?
   assignedAuthorityId String?
   createdById         String
+  reportSource        ReportSource    @default(WEB)
   citizenPhotoUrl     String?
   fixPhotoUrl         String?
   rejectionReason     String?
@@ -78,6 +79,13 @@ model Report {
   escalated           Boolean         @default(false)
   escalatedAt         DateTime?
   citizenVerified     Boolean?
+  severity            Severity?
+  tags                String[]
+  aiConfidence        Float?
+  categorySource      String?
+  needsReview         Boolean         @default(false)
+  locationSource      LocationSource?
+  locationAccuracyM   Float?
   createdAt           DateTime        @default(now())
   updatedAt           DateTime        @updatedAt
 
@@ -102,6 +110,7 @@ model Report {
   ward                Ward?           @relation(fields: [wardId], references: [id])
   images              ReportImage[]
   upvotes             Upvote[]
+  pipelineRun         PipelineRun?
 
   @@index([createdById])
   @@index([status])
@@ -188,6 +197,19 @@ model PipelineRun {
   userId        String?
   reportId      String?         @unique
   Report        Report?         @relation(fields: [reportId], references: [id])
+  id             String          @id @default(uuid())
+  createdAt      DateTime        @default(now())
+  outcome        String
+  rejectReason   String?
+  detectorModel  String?
+  gate           Json?
+  detections     Json?
+  analysis       Json?
+  finalCategory  ReportCategory?
+  totalMs        Int?
+  userId         String?
+  reportId       String?         @unique
+  report         Report?         @relation(fields: [reportId], references: [id])
 
   @@index([userId, createdAt])
 }
@@ -285,4 +307,8 @@ enum BadgeType {
   PROBLEM_SOLVER
   VERIFIED_CITIZEN
   CONSISTENT_CONTRIBUTOR
+enum LocationSource {
+  GPS
+  EXIF
+  MANUAL
 }

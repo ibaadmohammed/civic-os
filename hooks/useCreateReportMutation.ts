@@ -2,9 +2,6 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { useRouter } from 'next/navigation';
 
-/**
- * Response from report creation API
- */
 type CreateReportResponse = {
   report: {
     id: string;
@@ -16,22 +13,6 @@ type CreateReportResponse = {
   };
 };
 
-/**
- * Create Report Mutation Hook
- * 
- * Features:
- * - Handles FormData upload
- * - Shows loading state during creation
- * - Automatic redirect to report detail on success
- * - WhatsApp notification feedback
- * - Cache invalidation for feed lists
- * 
- * @example
- * const createReport = useCreateReportMutation();
- * createReport.mutate(formData, {
- *   onSuccess: () => console.log('Report created!')
- * });
- */
 export function useCreateReportMutation() {
   const router = useRouter();
   const queryClient = useQueryClient();
@@ -52,7 +33,6 @@ export function useCreateReportMutation() {
     },
     
     onSuccess: (data) => {
-      // Show WhatsApp notification feedback if sent
       if (data.whatsapp?.sent && data.whatsapp.sent > 0) {
         toast.success(
           `Report created! WhatsApp alert sent to ${data.whatsapp.sent} resident(s).`
@@ -61,7 +41,6 @@ export function useCreateReportMutation() {
         toast.success('Report created successfully!');
       }
       
-      // Invalidate feed lists (new report added)
       queryClient.invalidateQueries({ 
         queryKey: ['reports', 'list'],
         exact: false,
@@ -72,7 +51,6 @@ export function useCreateReportMutation() {
         exact: false,
       });
       
-      // Navigate to report detail page
       router.push(`/reports/${data.report.id}`);
     },
     

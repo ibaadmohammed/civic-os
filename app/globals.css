@@ -6,24 +6,24 @@
 @tailwind utilities;
 
 /* ============================================
-   CIVICOS - PREMIUM SAAS DESIGN SYSTEM
+   CIVICOS — BRIGHT GREEN SAAS DESIGN SYSTEM
    ============================================ */
 
 :root {
-    /* Primary - Indigo */
-    --primary: #4f46e5;
-    --primary-hover: #4338ca;
-    --primary-light: #eef2ff;
-    --primary-dark: #312e81;
-    --primary-mid: #4338ca;
-    --primary-soft: #6366f1;
-    --primary-border: #c7d2fe;
-    --primary-mint: #e0e7ff;
-    --primary-subtle: #818cf8;
+    /* Primary — Bright Green */
+    --primary: #22c55e;
+    --primary-hover: #16a34a;
+    --primary-light: #f0fdf4;
+    --primary-dark: #15803d;
+    --primary-mid: #16a34a;
+    --primary-soft: #4ade80;
+    --primary-border: #bbf7d0;
+    --primary-mint: #dcfce7;
+    --primary-subtle: #86efac;
 
-    /* Secondary - Teal */
-    --accent: #0d9488;
-    --accent-light: #ccfbf1;
+    /* Secondary — Fresh Green */
+    --accent: #16a34a;
+    --accent-light: #dcfce7;
 
     /* Grayscale */
     --black: #0f172a;
@@ -55,14 +55,14 @@
     /* Semantic Surfaces */
     --bg: #f8fafc;
     --surface: #ffffff;
-    --surface-tint: #eef2ff;
-    --surface-stats: #eef2ff;
+    --surface-tint: #f0fdf4;
+    --surface-stats: #f0fdf4;
     --surface-hover: #f1f5f9;
 
     /* Borders */
     --border: #e2e8f0;
-    --border-green: #c7d2fe;
-    --border-hover: #a5b4fc;
+    --border-green: #bbf7d0;
+    --border-hover: #86efac;
 
     /* Text */
     --text-primary: #1e293b;
@@ -71,10 +71,10 @@
     --text-muted: #94a3b8;
     --text-nav: #475569;
     --text-on-primary: #ffffff;
-    --text-green: #4f46e5;
-    --text-green-dark: #4338ca;
-    --text-stats: #312e81;
-    --text-stats-label: #4338ca;
+    --text-green: #16a34a;
+    --text-green-dark: #15803d;
+    --text-stats: #166534;
+    --text-stats-label: #16a34a;
 
     /* Radius */
     --radius-sm: 6px;
@@ -90,19 +90,32 @@
 }
 
 /* ============================================
-   DARK THEME
+   DARK THEME — GREEN ACCENTS
    ============================================ */
 
 .dark {
+    --primary: #22c55e;
+    --primary-hover: #4ade80;
+    --primary-light: #14532d;
+    --primary-dark: #86efac;
+    --primary-mid: #16a34a;
+    --primary-soft: #4ade80;
+    --primary-border: #166534;
+    --primary-mint: #14532d;
+    --primary-subtle: #86efac;
+
+    --accent: #22c55e;
+    --accent-light: #14532d;
+
     --bg: #0b1120;
     --surface: #111c31;
-    --surface-tint: #1e293b;
-    --surface-stats: #1e293b;
+    --surface-tint: #142b22;
+    --surface-stats: #142b22;
     --surface-hover: #1e293b;
 
     --border: #263449;
-    --border-green: #3730a3;
-    --border-hover: #6366f1;
+    --border-green: #166534;
+    --border-hover: #22c55e;
 
     --text-primary: #e2e8f0;
     --text-heading: #f8fafc;
@@ -111,10 +124,10 @@
     --text-nav: #cbd5e1;
     --text-on-primary: #ffffff;
 
-    --text-green: #a5b4fc;
-    --text-green-dark: #818cf8;
-    --text-stats: #c7d2fe;
-    --text-stats-label: #a5b4fc;
+    --text-green: #4ade80;
+    --text-green-dark: #86efac;
+    --text-stats: #bbf7d0;
+    --text-stats-label: #4ade80;
 
     --grey-900: #f1f5f9;
     --grey-800: #cbd5e1;
@@ -179,8 +192,8 @@ a {
 
 /* Selection */
 ::selection {
-    background: #c7d2fe;
-    color: #312e81;
+    background: #bbf7d0;
+    color: #14532d;
 }
 
 /* Focus accessibility */

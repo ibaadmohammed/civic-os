@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
@@ -34,13 +35,9 @@ import {
   CheckCircle,
   MessageCircle,
   ExternalLink,
-  Plus,
   X,
 } from "lucide-react";
 import SingleMapClient from "@/app/(pages)/reports/_components/SingleMapClient";
-
-
-
 
 type TimelineEntry = {
   id: string;
@@ -93,9 +90,6 @@ type Report = {
   createdBy: { id: string; name: string; role: string };
 };
 
-
-
-
 const STATUS_CONFIG: Record<string, { label: string }> = {
   REPORTED: { label: "Reported" },
   ASSIGNED: { label: "Assigned" },
@@ -127,9 +121,6 @@ const STATUS_OPTIONS_FOR_AUTHORITY: Record<string, { value: string; label: strin
   ],
 };
 
-
-
-
 function formatDate(dateStr: string) {
   return new Date(dateStr).toLocaleDateString("en-IN", {
     day: "numeric", month: "short", year: "numeric",
@@ -149,14 +140,11 @@ function getTimelineIcon(role: string, action: string) {
 }
 
 function getTimelineColors(role: string) {
-  if (role === "CITIZEN") return { dot: "bg-blue-500", badge: "text-blue-600 border-blue-200" };
+  if (role === "CITIZEN") return { dot: "bg-green-500", badge: "text-green-600 border-green-200" };
   if (role === "SYSTEM") return { dot: "bg-slate-500", badge: "text-slate-600 border-slate-200" };
   if (role === "AUTHORITY") return { dot: "bg-amber-500", badge: "text-amber-600 border-amber-200" };
   return { dot: "bg-green-600", badge: "text-green-600 border-green-200" };
 }
-
-
-
 
 export default function IssueDetailClient({
   initialReport,
@@ -171,7 +159,7 @@ export default function IssueDetailClient({
   const [report, setReport] = useState<Report>(initialReport);
   const [userUpvoted, setUserUpvoted] = useState(initialUserUpvoted);
   const [upvoteCount, setUpvoteCount] = useState(initialReport.upvoteCount);
-  
+
   const { lightboxImage, openLightbox, closeLightbox } = useUIStore();
 
   const [selectedStatus, setSelectedStatus] = useState("");
@@ -222,7 +210,7 @@ export default function IssueDetailClient({
   async function handleUpvote() {
     setUserUpvoted(prev => !prev);
     setUpvoteCount(prev => userUpvoted ? prev - 1 : prev + 1);
-    
+
     upvoteMutation.mutate();
   }
 
@@ -235,21 +223,21 @@ export default function IssueDetailClient({
 
   async function handleStatusUpdate() {
     if (!selectedStatus) return;
-    
+
     if (selectedStatus === "RESOLVED_PENDING_VERIFICATION" && !fixPhotoFile) {
       toast.error("Please upload a fix photo");
       return;
     }
-    
+
     try {
       let fixPhotoUrl: string | null = null;
-      
+
       if (selectedStatus === "RESOLVED_PENDING_VERIFICATION" && fixPhotoFile) {
         const buf = await fixPhotoFile.arrayBuffer();
         const base64 = Buffer.from(buf).toString("base64");
         fixPhotoUrl = `data:${fixPhotoFile.type};base64,${base64}`;
       }
-      
+
       updateStatusMutation.mutate(
         {
           reportId: report.id,
@@ -287,7 +275,7 @@ export default function IssueDetailClient({
   async function handleAddComment(e: React.FormEvent) {
     e.preventDefault();
     if (!commentText.trim()) return;
-    
+
     addCommentMutation.mutate(
       { reportId: report.id, content: commentText },
       {
@@ -298,9 +286,7 @@ export default function IssueDetailClient({
     );
   }
 
-  
   const mainImage = report.images.find((x) => x.isMain);
-  const bodyImages = report.images.filter((x) => !x.isMain);
   const mainSrc = mainImage ? mainImage.url : null;
   const statusConfig = STATUS_CONFIG[report.status] ?? { label: report.status };
   const statusStyle = getStatusStyle(report.status as ReportStatus);
@@ -312,24 +298,21 @@ export default function IssueDetailClient({
   const isEscalated = report.escalated || (daysOpen >= 30 && !["CONFIRMED_FIXED", "REJECTED"].includes(report.status));
   const reporterDisplayName = report.reporterName?.trim() || report.createdBy.name;
 
-  
-  
-  
   return (
     <div className="bg-slate-50 min-h-screen">
       {lightboxImage && (
-        <div 
+        <div
           className="fixed inset-0 bg-black/90 z-50 flex items-center justify-center p-4"
           onClick={closeLightbox}
         >
-          <button 
+          <button
             className="absolute top-4 right-4 text-white p-2 hover:bg-white/20 rounded-full transition-all"
             onClick={closeLightbox}
           >
             <X size={24} />
           </button>
-          <img 
-            src={lightboxImage} 
+          <img
+            src={lightboxImage}
             alt="Full size"
             className="max-w-full max-h-[90vh] object-contain"
             onClick={(e) => e.stopPropagation()}
@@ -378,7 +361,7 @@ export default function IssueDetailClient({
               {upvoteCount}
             </button>
 
-            <div 
+            <div
               className="flex items-center gap-1.5 px-3 py-1.5 rounded-md text-[10px] font-bold uppercase tracking-wider border"
               style={statusStyle}
             >
@@ -397,12 +380,10 @@ export default function IssueDetailClient({
 
       <div className="max-w-7xl mx-auto px-4 lg:px-6 py-4 lg:py-6 overflow-x-hidden">
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-
           <div className="lg:col-span-2 space-y-6">
-
             {mainSrc && (
-              <div className="bg-white border border-slate-200 rounded-md overflow-hidden ">
-                <div 
+              <div className="bg-white border border-slate-200 rounded-md overflow-hidden">
+                <div
                   className="aspect-video relative group cursor-pointer"
                   onClick={() => mainSrc && openLightbox(mainSrc)}
                 >
@@ -412,8 +393,8 @@ export default function IssueDetailClient({
                     className="w-full h-full object-cover"
                   />
                   <div className="absolute bottom-4 right-4 flex gap-2">
-                    <button 
-                      className="p-2 bg-white/90 backdrop-blur  rounded-md text-slate-700 hover:text-green-600 transition-colors"
+                    <button
+                      className="p-2 bg-white/90 backdrop-blur rounded-md text-slate-700 hover:text-green-600 transition-colors"
                       onClick={(e) => {
                         e.stopPropagation();
                         if (mainSrc) openLightbox(mainSrc);
@@ -421,7 +402,7 @@ export default function IssueDetailClient({
                     >
                       <Maximize2 size={18} />
                     </button>
-                    <button className="p-2 bg-white/90 backdrop-blur  rounded-md text-slate-700 hover:text-green-600 transition-colors">
+                    <button className="p-2 bg-white/90 backdrop-blur rounded-md text-slate-700 hover:text-green-600 transition-colors">
                       <Camera size={18} />
                     </button>
                   </div>
@@ -441,7 +422,7 @@ export default function IssueDetailClient({
             )}
 
             {report.images.length > 0 && (
-              <div className="bg-white border border-slate-200 rounded-md p-6 ">
+              <div className="bg-white border border-slate-200 rounded-md p-6">
                 <h3 className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-4 flex items-center gap-2">
                   <Camera size={14} /> All Photos
                 </h3>
@@ -460,12 +441,12 @@ export default function IssueDetailClient({
             )}
 
             {report.fixPhotoUrl && (
-              <div className="bg-white border border-green-200 rounded-md overflow-hidden ">
+              <div className="bg-white border border-green-200 rounded-md overflow-hidden">
                 <div className="px-5 py-3 bg-green-50 border-b border-green-100 flex items-center gap-2">
                   <CheckCircle2 size={16} className="text-green-600" />
                   <span className="text-xs font-bold text-green-700">After - Authority's Fix (Proof of Work)</span>
                 </div>
-                <div 
+                <div
                   className="aspect-video cursor-pointer"
                   onClick={() => report.fixPhotoUrl && openLightbox(report.fixPhotoUrl)}
                 >
@@ -481,7 +462,7 @@ export default function IssueDetailClient({
               </div>
             )}
 
-            <div className="bg-white border border-slate-200 rounded-md p-6 ">
+            <div className="bg-white border border-slate-200 rounded-md p-6">
               <h3 className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-4 flex items-center gap-2">
                 <MessageCircle size={14} /> Citizen Testimony
               </h3>
@@ -491,7 +472,7 @@ export default function IssueDetailClient({
             </div>
 
             {isPendingVerification && isReporter && (
-              <div className="bg-purple-50 border border-purple-200 rounded-md p-6 ">
+              <div className="bg-purple-50 border border-purple-200 rounded-md p-6">
                 <h2 className="text-base font-bold text-purple-900 mb-2">
                   Your Approval Required - Verify the Fix
                 </h2>
@@ -504,7 +485,7 @@ export default function IssueDetailClient({
                     disabled={verifyFixMutation.isPending}
                     className="flex items-center gap-2 px-8 py-4 bg-green-600 text-white text-sm font-bold rounded-md shadow-sm disabled:opacity-50 disabled:cursor-wait"
                   >
-                    <CheckCircle2 size={16} /> 
+                    <CheckCircle2 size={16} />
                     {verifyFixMutation.isPending ? 'Confirming...' : 'Confirmed Fixed'}
                   </button>
                   <button
@@ -512,14 +493,14 @@ export default function IssueDetailClient({
                     disabled={verifyFixMutation.isPending}
                     className="flex items-center gap-2 px-8 py-4 bg-red-50 border border-red-200 text-red-600 text-sm font-bold rounded-md disabled:opacity-50 disabled:cursor-wait"
                   >
-                    <XCircle size={16} /> 
+                    <XCircle size={16} />
                     {verifyFixMutation.isPending ? 'Processing...' : 'Still Broken'}
                   </button>
                 </div>
               </div>
             )}
 
-            <div className="bg-white border border-slate-200 rounded-md p-6 ">
+            <div className="bg-white border border-slate-200 rounded-md p-6">
               <div className="flex items-center justify-between mb-6">
                 <h3 className="text-[10px] font-bold text-slate-400 uppercase tracking-wider flex items-center gap-2">
                   <History size={14} /> Audit Trail
@@ -539,7 +520,7 @@ export default function IssueDetailClient({
                     const colors = getTimelineColors(entry.actorRole);
                     return (
                       <div key={entry.id} className="relative pl-8">
-                        <div className={`absolute left-0 top-1 w-6 h-6 rounded-md border-2 border-white  flex items-center justify-center text-white z-10 ${colors.dot}`}>
+                        <div className={`absolute left-0 top-1 w-6 h-6 rounded-md border-2 border-white flex items-center justify-center text-white z-10 ${colors.dot}`}>
                           {getTimelineIcon(entry.actorRole, entry.action)}
                         </div>
                         <div className={`p-4 rounded-md border transition-all ${isLatest ? "bg-green-50 border-green-200" : "bg-slate-50 border-transparent"}`}>
@@ -556,16 +537,16 @@ export default function IssueDetailClient({
                             {entry.note || entry.action.replace(/_/g, " ")}
                           </p>
                           {entry.action === "STATUS_CHANGED" && entry.note?.includes("Repair work in progress") && (
-                            <div className="mt-3 rounded-md overflow-hidden border border-blue-100  max-w-sm cursor-pointer" onClick={() => openLightbox("/reports/under_working_in_progress.png")}>
+                            <div className="mt-3 rounded-md overflow-hidden border border-green-100 max-w-sm cursor-pointer" onClick={() => openLightbox("/reports/under_working_in_progress.png")}>
                               <img src="/reports/under_working_in_progress.png" alt="Work in progress" className="w-full h-32 object-cover" />
-                              <div className="px-3 py-1.5 bg-blue-50 text-[10px] font-bold text-blue-600 flex items-center gap-1.5">
+                              <div className="px-3 py-1.5 bg-green-50 text-[10px] font-bold text-green-600 flex items-center gap-1.5">
                                 <Camera size={10} /> Work In Progress Photo
                               </div>
                             </div>
                           )}
 
                           {((entry.action === "CITIZEN_VERIFIED" && report.citizenVerified) || (entry.action === "FIX_PHOTO_UPLOADED" && report.fixPhotoUrl)) && (
-                            <div className="mt-3 rounded-md overflow-hidden border border-green-100  max-w-sm cursor-pointer" onClick={() => openLightbox(report.fixPhotoUrl || "")}>
+                            <div className="mt-3 rounded-md overflow-hidden border border-green-100 max-w-sm cursor-pointer" onClick={() => openLightbox(report.fixPhotoUrl || "")}>
                               <img src={report.fixPhotoUrl || ""} alt="Fix confirmation" className="w-full h-32 object-cover" />
                               <div className="px-3 py-1.5 bg-green-50 text-[10px] font-bold text-green-600 flex items-center gap-1.5">
                                 <Camera size={10} /> Verified Resolution Photo
@@ -582,8 +563,7 @@ export default function IssueDetailClient({
           </div>
 
           <div className="space-y-5">
-
-            <div className="bg-white border border-slate-200 rounded-md overflow-hidden ">
+            <div className="bg-white border border-slate-200 rounded-md overflow-hidden">
               <div className="h-44 bg-slate-100 relative">
                 {(report.latitude && report.longitude) ? (
                   <SingleMapClient lat={report.latitude} lng={report.longitude} category={report.category} />
@@ -593,7 +573,7 @@ export default function IssueDetailClient({
                   </div>
                 )}
                 <div className="absolute bottom-3 right-3 pointer-events-none z-10">
-                  <button className="p-2 bg-white/90 backdrop-blur  rounded-md text-slate-700 hover:text-green-600 transition-colors pointer-events-auto">
+                  <button className="p-2 bg-white/90 backdrop-blur rounded-md text-slate-700 hover:text-green-600 transition-colors pointer-events-auto">
                     <ExternalLink size={15} />
                   </button>
                 </div>
@@ -623,12 +603,12 @@ export default function IssueDetailClient({
             </div>
 
             {report.mlaName && (
-              <div className="bg-white border border-slate-200 rounded-md p-5 ">
+              <div className="bg-white border border-slate-200 rounded-md p-5">
                 <h3 className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-4">
                   Assigned Authority
                 </h3>
                 <div className="flex items-center gap-3 mb-4">
-                  <div className="w-11 h-11 bg-green-600 rounded-md flex items-center justify-center text-white text-lg font-bold ">
+                  <div className="w-11 h-11 bg-green-600 rounded-md flex items-center justify-center text-white text-lg font-bold">
                     {report.mlaName.charAt(0)}
                   </div>
                   <div className="min-w-0">
@@ -640,15 +620,15 @@ export default function IssueDetailClient({
             )}
 
             {isAuthority && availableTransitions.length > 0 && (
-              <div className="bg-blue-50 border border-blue-200 rounded-md p-5 ">
+              <div className="bg-green-50 border border-green-200 rounded-md p-5">
                 <div className="flex items-center gap-2 mb-4">
-                  <Shield size={16} className="text-blue-600" />
-                  <h3 className="text-sm font-bold text-blue-900">Authority Actions</h3>
+                  <Shield size={16} className="text-green-600" />
+                  <h3 className="text-sm font-bold text-green-900">Authority Actions</h3>
                 </div>
                 <div className="space-y-3">
                   <div className="relative">
                     <select
-                      className="w-full h-10 appearance-none rounded-md border border-blue-200 bg-white px-3 pr-10 text-sm outline-none"
+                      className="w-full h-10 appearance-none rounded-md border border-green-200 bg-white px-3 pr-10 text-sm outline-none focus:border-green-500 focus:ring-1 focus:ring-green-200"
                       value={selectedStatus}
                       onChange={(e) => setSelectedStatus(e.target.value)}
                     >
@@ -661,14 +641,14 @@ export default function IssueDetailClient({
                   </div>
 
                   {selectedStatus === "RESOLVED_PENDING_VERIFICATION" && (
-                    <label className="block rounded-md border-2 border-dashed border-blue-200 p-3 bg-blue-50/50">
-                      <span className="flex items-center gap-1 font-bold text-blue-700 text-xs mb-1">
+                    <label className="block rounded-md border-2 border-dashed border-green-200 p-3 bg-green-50/50">
+                      <span className="flex items-center gap-1 font-bold text-green-700 text-xs mb-1">
                         <Upload size={13} /> Fix Photo (required)
                       </span>
                       <input
                         type="file" accept="image/*"
                         onChange={(e) => setFixPhotoFile(e.target.files?.[0] ?? null)}
-                        className="w-full rounded-md border border-blue-200 bg-white px-2 py-1.5 text-sm"
+                        className="w-full rounded-md border border-green-200 bg-white px-2 py-1.5 text-sm"
                       />
                       {fixPhotoPreview && (
                         <div className="mt-2 overflow-hidden rounded-md">
@@ -680,7 +660,7 @@ export default function IssueDetailClient({
 
                   {selectedStatus === "REJECTED" && (
                     <textarea
-                      className="w-full min-h-[70px] rounded-md border border-blue-200 bg-white px-3 py-2 text-sm outline-none"
+                      className="w-full min-h-[70px] rounded-md border border-green-200 bg-white px-3 py-2 text-sm outline-none focus:border-green-500"
                       value={rejectionReason}
                       onChange={(e) => setRejectionReason(e.target.value)}
                       placeholder="Reason for rejection (will be public)..."
@@ -688,7 +668,7 @@ export default function IssueDetailClient({
                   )}
 
                   <input
-                    className="w-full h-9 rounded-md border border-blue-200 bg-white px-3 text-sm outline-none"
+                    className="w-full h-9 rounded-md border border-green-200 bg-white px-3 text-sm outline-none focus:border-green-500"
                     value={actionNote}
                     onChange={(e) => setActionNote(e.target.value)}
                     placeholder="Optional note..."
@@ -696,8 +676,8 @@ export default function IssueDetailClient({
 
                   {updateStatusMutation.isError && (
                     <p className="text-xs text-red-600 font-medium">
-                      {updateStatusMutation.error instanceof Error 
-                        ? updateStatusMutation.error.message 
+                      {updateStatusMutation.error instanceof Error
+                        ? updateStatusMutation.error.message
                         : 'Failed to update status'}
                     </p>
                   )}
@@ -705,7 +685,7 @@ export default function IssueDetailClient({
                   <button
                     onClick={handleStatusUpdate}
                     disabled={!selectedStatus || updateStatusMutation.isPending}
-                    className="w-full h-10 bg-blue-600 text-white text-sm font-bold rounded-md disabled:opacity-50 disabled:cursor-wait"
+                    className="w-full h-10 bg-green-600 hover:bg-green-700 text-white text-sm font-bold rounded-md transition-colors disabled:opacity-50 disabled:cursor-wait"
                   >
                     {updateStatusMutation.isPending ? "Updating..." : "Submit Update"}
                   </button>
@@ -713,7 +693,7 @@ export default function IssueDetailClient({
               </div>
             )}
 
-            <div className="bg-slate-900 rounded-md p-5 text-white ">
+            <div className="bg-slate-900 rounded-md p-5 text-white">
               <h3 className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-4">Actions</h3>
               <div className="space-y-2">
                 <button className="w-full py-2.5 bg-green-600 text-white font-bold text-xs rounded-md flex items-center justify-center gap-2 hover:opacity-90 transition-all">
@@ -728,7 +708,7 @@ export default function IssueDetailClient({
               </div>
             </div>
 
-            <div className="bg-white border border-slate-200 rounded-md p-5 ">
+            <div className="bg-white border border-slate-200 rounded-md p-5">
               <div className="flex items-center justify-between mb-4">
                 <h3 className="text-[10px] font-bold text-slate-400 uppercase tracking-wider flex items-center gap-2">
                   <MessageSquare size={13} /> Comments
@@ -744,8 +724,8 @@ export default function IssueDetailClient({
                       <div
                         key={c.id}
                         className={`rounded-md border px-3 py-2.5 ${
-                          c.isOfficial 
-                            ? "border-blue-200 bg-blue-50" 
+                          c.isOfficial
+                            ? "border-green-200 bg-green-50"
                             : isPending
                             ? "border-green-200 bg-green-50/50 opacity-70"
                             : "border-slate-100 bg-slate-50"
@@ -754,7 +734,7 @@ export default function IssueDetailClient({
                         <div className="flex items-center gap-2 mb-1 flex-wrap">
                           <span className="text-xs font-bold text-slate-900">{c.user.name}</span>
                           {c.isOfficial && (
-                            <span className="text-[9px] font-bold px-1.5 py-0.5 bg-blue-100 text-blue-700 rounded border border-blue-200">
+                            <span className="text-[9px] font-bold px-1.5 py-0.5 bg-green-100 text-green-700 rounded border border-green-200">
                               Official
                             </span>
                           )}

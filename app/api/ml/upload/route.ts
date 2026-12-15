@@ -1,18 +1,9 @@
+
 /**
  * ML Pipeline Upload API
- * 
+ *
  * POST /api/ml/upload
- * 
- * Accepts:
- * - image (required) - Main image file
- * - latitude (optional) - GPS latitude
- * - longitude (optional) - GPS longitude
- * - locationSource (optional) - "GPS" | "EXIF" | "MANUAL"
- * - accuracyMeters (optional) - GPS accuracy
- * 
- * Returns (streaming NDJSON):
- * - Multiple progress events as NDJSON lines
- * - Final line contains success result or error
+ * Returns streaming NDJSON progress events and a final result.
  */
 
 import { NextRequest } from "next/server";
@@ -24,37 +15,51 @@ import { uploadImage } from "@/ml/pipeline/storage";
 import { extractGpsFromExif } from "@/ml/pipeline/exif";
 import { notifyOnReportCreatedAsync } from "@/lib/notifications/notifyOnReportCreated";
 
-export const maxDuration = 60; // Allow up to 60 seconds for ML processing
+export const maxDuration = 60;
+
+const NDJSON_HEADERS = {
+  "Content-Type": "application/x-ndjson",
+};
+
+function serverErrorEvent() {
+  return {
+    step: "error",
+    status: "failed",
+    message: "Something went wrong, please try again",
+    errorType: "server",
+  };
+}
 
 export async function POST(req: NextRequest) {
   try {
     // ----- Authentication -----
+
     const session = await requireServerSession();
+
     if (!session?.user?.id) {
       return new Response(
-        JSON.stringify({ error: "Unauthorized" }) + '\n',
-        { 
-          status: 401,
-          headers: { 'Content-Type': 'application/x-ndjson' },
-        }
+        JSON.stringify({ error: "Unauthorized" }) + "\n",
+        { status: 401, headers: NDJSON_HEADERS }
       );
     }
-    
+
     const userId = session.user.id;
-    
+
     // ----- Rate Limiting -----
+
     const rateLimit = await checkRateLimit(userId);
+
     if (!rateLimit.allowed) {
       return new Response(
-        JSON.stringify({ 
+        JSON.stringify({
           error: "Rate limit exceeded",
           message: "You can only upload 10 images per hour. Please try again later.",
           resetAt: rateLimit.resetAt.toISOString(),
-        }) + '\n',
-        { 
+        }) + "\n",
+        {
           status: 429,
           headers: {
-            'Content-Type': 'application/x-ndjson',
+            ...NDJSON_HEADERS,
             "X-RateLimit-Limit": "10",
             "X-RateLimit-Remaining": "0",
             "X-RateLimit-Reset": rateLimit.resetAt.toISOString(),
@@ -62,75 +67,91 @@ export async function POST(req: NextRequest) {
         }
       );
     }
-    
+
     // ----- Parse Form Data -----
+
     const formData = await req.formData();
-    
     const imageFile = formData.get("image") as File | null;
+
     if (!imageFile) {
       return new Response(
-        JSON.stringify({ error: "No image file provided" }) + '\n',
-        { 
-          status: 400,
-          headers: { 'Content-Type': 'application/x-ndjson' },
-        }
+        JSON.stringify({ error: "No image file provided" }) + "\n",
+        { status: 400, headers: NDJSON_HEADERS }
       );
     }
-    
-    // Validate file type
-    const allowedTypes = ["image/jpeg", "image/jpg", "image/png", "image/webp"];
+
+    const allowedTypes = [
+      "image/jpeg",
+      "image/jpg",
+      "image/png",
+      "image/webp",
+    ];
+
     if (!allowedTypes.includes(imageFile.type)) {
       return new Response(
-        JSON.stringify({ error: "Invalid file type. Only JPEG, PNG, and WebP images are allowed." }) + '\n',
-        { 
-          status: 400,
-          headers: { 'Content-Type': 'application/x-ndjson' },
-        }
+        JSON.stringify({
+          error: "Invalid file type. Only JPEG, PNG, and WebP images are allowed.",
+        }) + "\n",
+        { status: 400, headers: NDJSON_HEADERS }
       );
     }
-    
-    // Validate file size (max 10MB)
-    const maxSize = 10 * 1024 * 1024; // 10MB
+
+    const maxSize = 10 * 1024 * 1024;
+
     if (imageFile.size > maxSize) {
       return new Response(
-        JSON.stringify({ error: "File too large. Maximum size is 10MB." }) + '\n',
-        { 
-          status: 400,
-          headers: { 'Content-Type': 'application/x-ndjson' },
-        }
+        JSON.stringify({
+          error: "File too large. Maximum size is 10MB.",
+        }) + "\n",
+        { status: 400, headers: NDJSON_HEADERS }
       );
     }
-    
-    // Convert to buffer
+
     const arrayBuffer = await imageFile.arrayBuffer();
     const imageBuffer = Buffer.from(arrayBuffer);
-    
-    // Parse location data (from form or EXIF)
-    let latitude = formData.get("latitude") ? Number(formData.get("latitude")) : undefined;
-    let longitude = formData.get("longitude") ? Number(formData.get("longitude")) : undefined;
-    let locationSource = (formData.get("locationSource") as "GPS" | "EXIF" | "MANUAL") || undefined;
-    const accuracyMeters = formData.get("accuracyMeters") ? Number(formData.get("accuracyMeters")) : undefined;
-    
-    // If no GPS provided, try to extract from EXIF
+
+    // ----- Location Data -----
+
+    let latitude = formData.get("latitude")
+      ? Number(formData.get("latitude"))
+      : undefined;
+
+    let longitude = formData.get("longitude")
+      ? Number(formData.get("longitude"))
+      : undefined;
+
+    let locationSource =
+      (formData.get("locationSource") as
+        | "GPS"
+        | "EXIF"
+        | "MANUAL") || undefined;
+
+    const accuracyMeters = formData.get("accuracyMeters")
+      ? Number(formData.get("accuracyMeters"))
+      : undefined;
+
     if (latitude === undefined || longitude === undefined) {
       const exifGps = await extractGpsFromExif(imageBuffer);
+
       if (exifGps) {
         latitude = exifGps.latitude;
         longitude = exifGps.longitude;
         locationSource = "EXIF";
       }
     }
-    
-    // ----- Stream Pipeline Events -----
+
+    // ----- Streaming Pipeline -----
+
     const encoder = new TextEncoder();
+
     const stream = new ReadableStream({
       async start(controller) {
+        let reportData: any = null;
+        let locationData: any = null;
+        let mlaData: any = null;
+        let pipelineRecorded = false;
+
         try {
-          let reportData: any = null;
-          let locationData: any = null;
-          let mlaData: any = null;
-          
-          // Run streaming pipeline
           for await (const event of runPipelineStreaming({
             imageBuffer,
             mimeType: imageFile.type,
@@ -140,88 +161,121 @@ export async function POST(req: NextRequest) {
             locationSource,
             accuracyMeters,
           })) {
-            // Send event as NDJSON line
-            controller.enqueue(encoder.encode(JSON.stringify(event) + '\n'));
-            
-            // Store data for database
+            controller.enqueue(
+              encoder.encode(JSON.stringify(event) + "\n")
+            );
+
             if (event.data?.reportData) {
               reportData = event.data.reportData;
             }
+
             if (event.data?.location) {
               locationData = event.data.location;
             }
+
             if (event.data?.mla) {
               mlaData = event.data.mla;
             }
-            
-            // If failed, stop here
-            if (event.status === 'failed' && event.step !== 'detector') {
+
+            // Stop on either a genuine rejection or a server failure.
+            if (event.status === "failed") {
               await recordPipelineRun(userId, false);
+              pipelineRecorded = true;
               controller.close();
               return;
             }
           }
-          
-          // If we don't have report data, pipeline failed
+
           if (!reportData) {
             await recordPipelineRun(userId, false);
-            controller.enqueue(encoder.encode(JSON.stringify({
-              step: 'error',
-              status: 'failed',
-              message: 'Pipeline failed',
-              detail: 'No report data generated',
-            }) + '\n'));
+            pipelineRecorded = true;
+
+            controller.enqueue(
+              encoder.encode(
+                JSON.stringify(serverErrorEvent()) + "\n"
+              )
+            );
+
             controller.close();
             return;
           }
-          
+
           // ----- Upload Image -----
-          controller.enqueue(encoder.encode(JSON.stringify({
-            step: 'upload',
-            status: 'running',
-            message: 'Saving photo...',
-          }) + '\n'));
-          
+
+          controller.enqueue(
+            encoder.encode(
+              JSON.stringify({
+                step: "upload",
+                status: "running",
+                message: "Saving photo...",
+              }) + "\n"
+            )
+          );
+
           let imageUrl: string | undefined;
           const uploadStart = Date.now();
-          
+
           if (process.env.BLOB_READ_WRITE_TOKEN) {
             try {
-              const uploadResult = await uploadImage(imageBuffer, imageFile.type, userId);
+              const uploadResult = await uploadImage(
+                imageBuffer,
+                imageFile.type,
+                userId
+              );
+
               imageUrl = uploadResult.url;
-              
-              controller.enqueue(encoder.encode(JSON.stringify({
-                step: 'upload',
-                status: 'done',
-                message: 'Photo saved',
-                ms: Date.now() - uploadStart,
-              }) + '\n'));
+
+              controller.enqueue(
+                encoder.encode(
+                  JSON.stringify({
+                    step: "upload",
+                    status: "done",
+                    message: "Photo saved",
+                    ms: Date.now() - uploadStart,
+                  }) + "\n"
+                )
+              );
             } catch (uploadError) {
               console.error("Failed to upload image:", uploadError);
-              controller.enqueue(encoder.encode(JSON.stringify({
-                step: 'upload',
-                status: 'done',
-                message: 'Photo upload skipped',
-                detail: 'Continuing without image storage',
-              }) + '\n'));
+
+              controller.enqueue(
+                encoder.encode(
+                  JSON.stringify({
+                    step: "upload",
+                    status: "done",
+                    message: "Photo upload skipped",
+                    detail: "Continuing without image storage",
+                  }) + "\n"
+                )
+              );
             }
           } else {
-            controller.enqueue(encoder.encode(JSON.stringify({
-              step: 'upload',
-              status: 'done',
-              message: 'Photo upload unavailable',
-              detail: 'Storage not configured',
-            }) + '\n'));
+            controller.enqueue(
+              encoder.encode(
+                JSON.stringify({
+                  step: "upload",
+                  status: "done",
+                  message: "Photo upload unavailable",
+                  detail: "Storage not configured",
+                }) + "\n"
+              )
+            );
           }
-          
+
           // ----- Create Report -----
-          controller.enqueue(encoder.encode(JSON.stringify({
-            step: 'database',
-            status: 'running',
-            message: 'Publishing report...',
-          }) + '\n'));
-          
+
+          controller.enqueue(
+            encoder.encode(
+              JSON.stringify({
+                step: "database",
+                status: "running",
+                message: "Publishing report...",
+              }) + "\n"
+            )
+          );
+
           const dbStart = Date.now();
+
           const report = await prisma.report.create({
             data: {
               title: reportData.title,
@@ -229,7 +283,7 @@ export async function POST(req: NextRequest) {
               category: reportData.category as any,
               severity: reportData.severity as any,
               tags: reportData.tags,
-              
+
               areaName: locationData?.ward?.wardName || "Unknown",
               constituencyName: locationData?.constituency?.acName,
               mlaName: mlaData?.name,
@@ -237,20 +291,24 @@ export async function POST(req: NextRequest) {
               longitude,
               locationSource: locationSource as any,
               locationAccuracyM: accuracyMeters,
-              
+
               aiConfidence: reportData.aiConfidence,
               categorySource: reportData.categorySource as any,
               needsReview: reportData.needsReview,
-              
+
               createdById: userId,
               reportSource: "WEB",
-              
-              images: imageUrl ? {
-                create: [{
-                  url: imageUrl,
-                  isMain: true,
-                }]
-              } : undefined,
+
+              images: imageUrl
+                ? {
+                    create: [
+                      {
+                        url: imageUrl,
+                        isMain: true,
+                      },
+                    ],
+                  }
+                : undefined,
             },
             include: {
               createdBy: {
@@ -263,8 +321,7 @@ export async function POST(req: NextRequest) {
               images: true,
             },
           });
-          
-          // Create timeline entry
+
           await prisma.issueTimeline.create({
             data: {
               issueId: report.id,
@@ -275,86 +332,98 @@ export async function POST(req: NextRequest) {
               note: `Reported via ML pipeline: ${reportData.category}`,
             },
           });
-          
+
           await recordPipelineRun(userId, true, report.id);
-          
-          controller.enqueue(encoder.encode(JSON.stringify({
-            step: 'database',
-            status: 'done',
-            message: 'Report published',
-            detail: `Created report #${report.id}`,
-            ms: Date.now() - dbStart,
-          }) + '\n'));
-          
-          // Send notifications (async)
+          pipelineRecorded = true;
+
+          controller.enqueue(
+            encoder.encode(
+              JSON.stringify({
+                step: "database",
+                status: "done",
+                message: "Report published",
+                detail: `Created report #${report.id}`,
+                ms: Date.now() - dbStart,
+              }) + "\n"
+            )
+          );
+
           notifyOnReportCreatedAsync(report).catch((err) => {
             console.error("Failed to send notification:", err);
           });
-          
-          // ----- Final Success Event -----
-          controller.enqueue(encoder.encode(JSON.stringify({
-            step: 'success',
-            status: 'done',
-            message: 'Report created successfully!',
-            data: {
-              success: true,
-              reportId: report.id,
-              report: {
-                id: report.id,
-                title: report.title,
-                description: report.description,
-                category: report.category,
-                severity: report.severity,
-                areaName: report.areaName,
-                constituencyName: report.constituencyName,
-                mlaName: report.mlaName,
-                wardName: locationData?.ward?.wardName,
-                wardNo: locationData?.ward?.wardNo,
-                aiConfidence: report.aiConfidence,
-                needsReview: report.needsReview,
-                imageUrl: imageUrl,
-                tags: reportData.tags,
-                createdAt: report.createdAt,
-              },
-            },
-          }) + '\n'));
-          
+
+          // ----- Final Success -----
+
+          controller.enqueue(
+            encoder.encode(
+              JSON.stringify({
+                step: "success",
+                status: "done",
+                message: "Report created successfully!",
+                data: {
+                  success: true,
+                  reportId: report.id,
+                  report: {
+                    id: report.id,
+                    title: report.title,
+                    description: report.description,
+                    category: report.category,
+                    severity: report.severity,
+                    areaName: report.areaName,
+                    constituencyName: report.constituencyName,
+                    mlaName: report.mlaName,
+                    wardName: locationData?.ward?.wardName,
+                    wardNo: locationData?.ward?.wardNo,
+                    aiConfidence: report.aiConfidence,
+                    needsReview: report.needsReview,
+                    imageUrl,
+                    tags: reportData.tags,
+                    createdAt: report.createdAt,
+                  },
+                },
+              }) + "\n"
+            )
+          );
+
           controller.close();
-          
         } catch (error) {
-          console.error("Stream error:", error);
-          controller.enqueue(encoder.encode(JSON.stringify({
-            step: 'error',
-            status: 'failed',
-            message: 'Server error',
-            detail: error instanceof Error ? error.message : 'Unknown error',
-          }) + '\n'));
+          console.error("ML upload stream failed:", error);
+
+          if (!pipelineRecorded) {
+            try {
+              await recordPipelineRun(userId, false);
+            } catch (recordError) {
+              console.error("Failed to record pipeline failure:", recordError);
+            }
+          }
+
+          controller.enqueue(
+            encoder.encode(
+              JSON.stringify(serverErrorEvent()) + "\n"
+            )
+          );
+
           controller.close();
         }
       },
     });
-    
+
     return new Response(stream, {
       headers: {
-        'Content-Type': 'application/x-ndjson',
-        'Transfer-Encoding': 'chunked',
-        'X-RateLimit-Remaining': String(rateLimit.remaining - 1),
-        'X-RateLimit-Reset': rateLimit.resetAt.toISOString(),
+        ...NDJSON_HEADERS,
+        "Transfer-Encoding": "chunked",
+        "X-RateLimit-Remaining": String(rateLimit.remaining - 1),
+        "X-RateLimit-Reset": rateLimit.resetAt.toISOString(),
       },
     });
-    
   } catch (error) {
     console.error("ML Upload Error:", error);
+
     return new Response(
-      JSON.stringify({
-        step: 'error',
-        status: 'failed',
-        message: 'Server error',
-        detail: error instanceof Error ? error.message : "Internal server error",
-      }) + '\n',
-      { 
+      JSON.stringify(serverErrorEvent()) + "\n",
+      {
         status: 500,
-        headers: { 'Content-Type': 'application/x-ndjson' },
+        headers: NDJSON_HEADERS,
       }
     );
   }

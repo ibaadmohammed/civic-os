@@ -43,8 +43,8 @@ const MUNICIPAL_BODIES = [
     description: "Civil infrastructure, roads, sanitation and parks.",
     category: "Civic infrastructure",
     icon: Building2,
-    accent: "text-blue-500",
-    surface: "bg-blue-500/10",
+    accent: "text-green-500",
+    surface: "bg-green-500/10",
   },
   {
     name: "HMWSSB",
@@ -52,8 +52,8 @@ const MUNICIPAL_BODIES = [
     description: "Water supply and sewerage across Hyderabad.",
     category: "Water management",
     icon: Activity,
-    accent: "text-cyan-500",
-    surface: "bg-cyan-500/10",
+    accent: "text-green-500",
+    surface: "bg-green-500/10",
   },
   {
     name: "TSSPDCL",
@@ -267,16 +267,16 @@ export default async function LeaderboardPage({
       label: "Resolution rate",
       value: `${resolutionRate.toFixed(1)}%`,
       icon: TrendingUp,
-      accent: "text-emerald-500",
-      surface: "bg-emerald-500/10",
+      accent: "text-green-500",
+      surface: "bg-green-500/10",
       description: `${confirmedTotal.toLocaleString()} confirmed fixed`,
     },
     {
       label: "Average fix time",
       value: avgDays > 0 ? `${avgDays.toFixed(1)}d` : "-",
       icon: Clock,
-      accent: "text-blue-500",
-      surface: "bg-blue-500/10",
+      accent: "text-green-500",
+      surface: "bg-green-500/10",
       description: "Time to confirmed resolution",
     },
     {
@@ -293,7 +293,6 @@ export default async function LeaderboardPage({
     <PageShell>
       <main className="min-w-0 overflow-x-hidden px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
         <div className="mx-auto w-full max-w-[1600px] space-y-10">
-
           {/* Page header */}
           <section className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
             <div>
@@ -327,7 +326,7 @@ export default async function LeaderboardPage({
 
           {/* Civic score and statistics */}
           <section className="grid grid-cols-1 gap-4 xl:grid-cols-5">
-            <div className="relative overflow-hidden rounded-2xl border border-primary/20 bg-gradient-to-br from-indigo-600 via-indigo-700 to-slate-900 p-6 text-white shadow-lg shadow-indigo-950/10 sm:p-8 xl:col-span-2">
+            <div className="relative overflow-hidden rounded-2xl border border-green-400/30 bg-gradient-to-br from-green-500 via-green-600 to-green-700 p-6 text-white shadow-lg shadow-green-900/10 sm:p-8 xl:col-span-2">
               <div className="pointer-events-none absolute -right-10 -top-10 h-52 w-52 rounded-full border border-white/10" />
               <div className="pointer-events-none absolute -right-2 -top-2 h-36 w-36 rounded-full border border-white/10" />
               <Activity
@@ -341,8 +340,8 @@ export default async function LeaderboardPage({
                     <Activity size={21} />
                   </div>
 
-                  <span className="inline-flex items-center gap-2 rounded-full border border-emerald-300/20 bg-emerald-400/10 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-wider text-emerald-200">
-                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-300" />
+                  <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-wider text-white">
+                    <span className="h-1.5 w-1.5 rounded-full bg-green-200" />
                     Monthly snapshot
                   </span>
                 </div>
@@ -352,7 +351,7 @@ export default async function LeaderboardPage({
                     <span className="text-5xl font-semibold tracking-tight sm:text-6xl">
                       {civicScore}
                     </span>
-                    <span className="text-lg font-medium text-white/50">
+                    <span className="text-lg font-medium text-white/70">
                       /100
                     </span>
                   </div>
@@ -361,15 +360,15 @@ export default async function LeaderboardPage({
                     Hyderabad Civic Health
                   </h2>
 
-                  <p className="mt-2 flex items-center gap-2 text-sm text-white/70">
-                    <CheckCircle2 size={15} className="text-emerald-300" />
+                  <p className="mt-2 flex items-center gap-2 text-sm text-white/85">
+                    <CheckCircle2 size={15} className="text-green-100" />
                     {confirmedThisMonth.toLocaleString()} issues confirmed
                     fixed this month
                   </p>
                 </div>
 
-                <div className="flex items-center justify-between border-t border-white/15 pt-4">
-                  <span className="text-xs text-white/55">
+                <div className="flex items-center justify-between border-t border-white/20 pt-4">
+                  <span className="text-xs text-white/70">
                     Previous month
                   </span>
                   <span className="text-sm font-semibold text-white">
@@ -448,7 +447,7 @@ export default async function LeaderboardPage({
                       Highest resolution rates
                     </p>
                   </div>
-                  <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-500">
+                  <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-green-500/10 text-green-500">
                     <Trophy size={17} />
                   </span>
                 </div>
@@ -463,7 +462,7 @@ export default async function LeaderboardPage({
                       <Link
                         key={mla.slug}
                         href={`/authorities/mla/${mla.slug}`}
-                        className="group flex items-center justify-between gap-3 rounded-xl border border-transparent bg-muted/40 p-3 transition-colors hover:border-emerald-500/20 hover:bg-emerald-500/5"
+                        className="group flex items-center justify-between gap-3 rounded-xl border border-transparent bg-muted/40 p-3 transition-colors hover:border-green-500/20 hover:bg-green-500/5"
                       >
                         <div className="flex min-w-0 items-center gap-3">
                           <span
@@ -486,7 +485,7 @@ export default async function LeaderboardPage({
                           </div>
                         </div>
 
-                        <span className="flex shrink-0 items-center gap-1 text-sm font-semibold text-emerald-500">
+                        <span className="flex shrink-0 items-center gap-1 text-sm font-semibold text-green-500">
                           <ChevronUp size={14} />
                           {mla.resolutionRate.toFixed(0)}%
                         </span>
@@ -582,7 +581,7 @@ export default async function LeaderboardPage({
                     href={`/authorities/mla/${mla.slug}`}
                     className={`group relative overflow-hidden rounded-2xl border p-5 transition-all duration-200 hover:-translate-y-1 hover:shadow-lg ${
                       index === 0
-                        ? "border-indigo-500/30 bg-gradient-to-br from-indigo-600 to-indigo-800 text-white shadow-md shadow-indigo-950/10"
+                        ? "border-green-400/30 bg-gradient-to-br from-green-500 to-green-700 text-white shadow-md shadow-green-900/10"
                         : "border-border bg-card text-foreground shadow-sm hover:border-primary/30"
                     }`}
                   >
@@ -609,7 +608,7 @@ export default async function LeaderboardPage({
                         ) : (
                           <TrendingUp
                             size={19}
-                            className="text-emerald-500"
+                            className="text-green-500"
                           />
                         )}
                       </div>
@@ -621,7 +620,7 @@ export default async function LeaderboardPage({
                       <p
                         className={`mt-1 flex items-center gap-1.5 text-xs ${
                           index === 0
-                            ? "text-white/65"
+                            ? "text-white/75"
                             : "text-muted-foreground"
                         }`}
                       >
@@ -637,7 +636,7 @@ export default async function LeaderboardPage({
                           <p
                             className={`mt-1 text-[10px] font-semibold uppercase tracking-wider ${
                               index === 0
-                                ? "text-white/60"
+                                ? "text-white/75"
                                 : "text-muted-foreground"
                             }`}
                           >
@@ -648,7 +647,7 @@ export default async function LeaderboardPage({
                           size={18}
                           className={
                             index === 0
-                              ? "text-white/70"
+                              ? "text-white/80"
                               : "text-muted-foreground transition-transform group-hover:-translate-y-1 group-hover:translate-x-1"
                           }
                         />
@@ -721,7 +720,7 @@ export default async function LeaderboardPage({
                             </p>
 
                             <div className="mt-3 flex flex-wrap gap-2">
-                              <span className="inline-flex items-center gap-1 rounded-lg bg-emerald-500/10 px-2 py-1 text-[10px] font-semibold text-emerald-600">
+                              <span className="inline-flex items-center gap-1 rounded-lg bg-green-500/10 px-2 py-1 text-[10px] font-semibold text-green-600">
                                 <CheckCircle2 size={12} />
                                 {mla.resolutionRate.toFixed(0)}%
                               </span>
@@ -840,7 +839,7 @@ export default async function LeaderboardPage({
                               </td>
 
                               <td className="px-5 py-4">
-                                <span className="flex items-center gap-1.5 text-xs font-semibold text-emerald-600">
+                                <span className="flex items-center gap-1.5 text-xs font-semibold text-green-600">
                                   <CheckCircle2 size={14} />
                                   {mla.confirmedFixed}
                                 </span>
@@ -1066,7 +1065,7 @@ export default async function LeaderboardPage({
                             <span className="text-xs font-medium text-muted-foreground">
                               Resolution rate
                             </span>
-                            <span className="text-sm font-semibold text-emerald-600">
+                            <span className="text-sm font-semibold text-green-600">
                               {mla.resolutionRate.toFixed(0)}%
                             </span>
                           </div>
@@ -1088,7 +1087,7 @@ export default async function LeaderboardPage({
                           <span className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
                             <CheckCircle2
                               size={13}
-                              className="text-emerald-500"
+                              className="text-green-500"
                             />
                             {mla.confirmedFixed} fixed
                           </span>

@@ -50,7 +50,9 @@ export default async function MlaProfilePage({ params }: { params: Promise<{ slu
   }
 
   const reports = await prisma.report.findMany({
-    where: { constituencyName: mla.constituency, mlaName: mla.mlaName },
+    where: mla.id
+      ? { OR: [{ assignedMlaId: mla.id }, { constituencyName: mla.constituency }] }
+      : { constituencyName: mla.constituency, mlaName: mla.mlaName },
     orderBy: { createdAt: "desc" },
     include: { images: { where: { isMain: true }, take: 1 } },
   });

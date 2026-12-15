@@ -24,6 +24,7 @@ export default async function ReportDetailPage({ params }: { params: Promise<{ i
     where: { id },
     include: {
       createdBy: { select: { id: true, name: true, role: true } },
+      assignedMla: { select: { id: true, name: true, photoUrl: true, constituency: true, party: true } },
       images: true,
       timeline: { orderBy: { createdAt: "asc" } },
       comments: {

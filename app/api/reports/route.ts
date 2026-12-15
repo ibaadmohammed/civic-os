@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { requireServerSession } from "@/lib/authServer";
 import { notifyOnReportCreatedAsync } from "@/lib/notifications/notifyOnReportCreated";
+import { findMlaRecordByConstituency } from "@/lib/mlaStats";
 import { lookupMlaByArea } from "@/public/data/areaToMla";
 
 const REPORT_CATEGORY_VALUES = [
@@ -70,6 +71,7 @@ export async function POST(req: Request) {
   void form.getAll("bodyImages");
 
   const mla = lookupMlaByArea(areaName);
+  const dbMla = await findMlaRecordByConstituency(mla?.constituency);
 
   const report = await prisma.report.create({
     data: {
@@ -79,8 +81,9 @@ export async function POST(req: Request) {
       category: category as any,
       latitude,
       longitude,
-      mlaName: mla?.mla_name ?? null,
-      constituencyName: mla?.constituency ?? null,
+      assignedMlaId: dbMla?.id ?? null,
+      mlaName: dbMla?.name ?? mla?.mla_name ?? null,
+      constituencyName: dbMla?.constituency ?? mla?.constituency ?? null,
       createdById: session.user.id,
       reportSource: "WEB",
       images: { create: imagesToCreate },

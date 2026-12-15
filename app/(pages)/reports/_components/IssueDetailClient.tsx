@@ -72,6 +72,13 @@ type Report = {
   areaName: string;
   mlaName: string | null;
   constituencyName: string | null;
+  assignedMla?: {
+    id: string;
+    name: string;
+    photoUrl: string | null;
+    constituency: string | null;
+    party: string | null;
+  } | null;
   latitude: number | null;
   longitude: number | null;
   createdById: string;
@@ -608,8 +615,16 @@ export default function IssueDetailClient({
                   Assigned Authority
                 </h3>
                 <div className="flex items-center gap-3 mb-4">
-                  <div className="w-11 h-11 bg-green-600 rounded-md flex items-center justify-center text-white text-lg font-bold">
-                    {report.mlaName.charAt(0)}
+                  <div className="w-11 h-11 bg-green-600 rounded-md overflow-hidden flex items-center justify-center text-white text-lg font-bold shrink-0">
+                    {report.assignedMla?.photoUrl ? (
+                      <img
+                        src={report.assignedMla.photoUrl}
+                        alt={report.mlaName}
+                        className="w-full h-full object-cover"
+                      />
+                    ) : (
+                      report.mlaName.charAt(0)
+                    )}
                   </div>
                   <div className="min-w-0">
                     <h4 className="text-sm font-bold text-slate-900 leading-tight line-clamp-1">{report.mlaName}</h4>

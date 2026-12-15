@@ -80,37 +80,27 @@ model Report {
   escalatedAt         DateTime?
   citizenVerified     Boolean?
   severity            Severity?
-  tags                String[]
-  aiConfidence        Float?
-  categorySource      String?
-  needsReview         Boolean         @default(false)
-  locationSource      LocationSource?
-  locationAccuracyM   Float?
-  createdAt           DateTime        @default(now())
-  updatedAt           DateTime        @updatedAt
-
-  severity            Severity?
   tags                String[]        @default([])
   aiConfidence        Float?
   categorySource      String?
   needsReview         Boolean         @default(false)
   locationSource      LocationSource?
   locationAccuracyM   Float?
-  reportSource        ReportSource    @default(WEB)
   mapAreaText         String?
   locationText        String?
   reporterName        String?
+  createdAt           DateTime        @default(now())
+  updatedAt           DateTime        @updatedAt
 
   comments            Comment[]
   timeline            IssueTimeline[]
-  PipelineRun         PipelineRun?
+  pipelineRun         PipelineRun?
   assignedAuthority   User?           @relation("ReportAuthority", fields: [assignedAuthorityId], references: [id])
   assignedMla         Mla?            @relation(fields: [assignedMlaId], references: [id])
   createdBy           User            @relation("ReportCreator", fields: [createdById], references: [id])
   ward                Ward?           @relation(fields: [wardId], references: [id])
   images              ReportImage[]
   upvotes             Upvote[]
-  pipelineRun         PipelineRun?
 
   @@index([createdById])
   @@index([status])
@@ -184,7 +174,7 @@ model MlaReview {
 }
 
 model PipelineRun {
-  id            String          @id
+  id            String          @id @default(uuid())
   createdAt     DateTime        @default(now())
   outcome       String
   rejectReason  String?
@@ -196,20 +186,8 @@ model PipelineRun {
   totalMs       Int?
   userId        String?
   reportId      String?         @unique
-  Report        Report?         @relation(fields: [reportId], references: [id])
-  id             String          @id @default(uuid())
-  createdAt      DateTime        @default(now())
-  outcome        String
-  rejectReason   String?
-  detectorModel  String?
-  gate           Json?
-  detections     Json?
-  analysis       Json?
-  finalCategory  ReportCategory?
-  totalMs        Int?
-  userId         String?
-  reportId       String?         @unique
-  report         Report?         @relation(fields: [reportId], references: [id])
+
+  report Report? @relation(fields: [reportId], references: [id])
 
   @@index([userId, createdAt])
 }
@@ -307,8 +285,4 @@ enum BadgeType {
   PROBLEM_SOLVER
   VERIFIED_CITIZEN
   CONSISTENT_CONTRIBUTOR
-enum LocationSource {
-  GPS
-  EXIF
-  MANUAL
 }

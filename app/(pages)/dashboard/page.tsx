@@ -15,6 +15,7 @@ import FeedCard from "@/app/(pages)/dashboard/_components/FeedCard";
 import ReportsGlobalMapClient from "@/app/(pages)/reports/_components/ReportsGlobalMapClient";
 import CompareMapWrapper from "@/app/(pages)/dashboard/_components/CompareMapWrapper";
 import { getStatusStyle } from "@/lib/styleHelpers";
+import CitizenRewards from "./_components/CitizenRewards";
 import {
   FileText,
   CheckCircle2,
@@ -924,6 +925,12 @@ export default async function DashboardPage({
             })}
           </div>
         </section>
+        {/* Citizen Rewards & Reputation */}
+{user?.role === "CITIZEN" && (
+  <div className="mb-8">
+    <CitizenRewards />
+  </div>
+)}
       </div>
     </div>
   );

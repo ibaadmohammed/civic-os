@@ -270,8 +270,8 @@ export default function SmartRouteClient() {
 
         <div className="flex w-fit items-center gap-2 rounded-full border border-border bg-card px-3 py-2 text-xs font-semibold text-muted-foreground">
           <span className="relative flex h-2 w-2">
-            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-500 opacity-50" />
-            <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
+            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-green-500 opacity-50" />
+            <span className="relative inline-flex h-2 w-2 rounded-full bg-green-500" />
           </span>
           Civic data enabled
         </div>
@@ -315,7 +315,7 @@ export default function SmartRouteClient() {
                 </label>
 
                 <div className="group relative">
-                  <div className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-emerald-500 transition-colors">
+                  <div className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-green-500 transition-colors">
                     <MapPin size={18} />
                   </div>
 
@@ -360,7 +360,7 @@ export default function SmartRouteClient() {
 
             <div className="flex flex-col gap-3 border-t border-border pt-5 sm:flex-row sm:items-center sm:justify-between">
               <p className="flex items-center gap-2 text-xs text-muted-foreground">
-                <ShieldCheck size={15} className="text-emerald-500" />
+                <ShieldCheck size={15} className="text-green-500" />
                 Routes are checked against reported civic issues.
               </p>
 
@@ -454,7 +454,7 @@ export default function SmartRouteClient() {
                     <div
                       className={`h-full rounded-full transition-all duration-500 ${
                         isDone
-                          ? "w-full bg-emerald-500"
+                          ? "w-full bg-green-500"
                           : isActive
                             ? "w-2/3 animate-pulse bg-primary"
                             : "w-0"
@@ -532,7 +532,7 @@ export default function SmartRouteClient() {
 
                 <div className="flex items-stretch gap-4">
                   <div className="flex w-4 shrink-0 flex-col items-center pt-1">
-                    <div className="h-3 w-3 rounded-full bg-emerald-500 ring-4 ring-emerald-500/10" />
+                    <div className="h-3 w-3 rounded-full bg-green-500 ring-4 ring-green-500/10" />
                     <div className="my-2 min-h-8 w-px flex-1 bg-border" />
                     <div className="h-3 w-3 rounded-full bg-primary ring-4 ring-primary/10" />
                   </div>
@@ -559,7 +559,7 @@ export default function SmartRouteClient() {
 
                   <div className="flex shrink-0 items-start">
                     {isAllClear ? (
-                      <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/20 bg-emerald-500/10 px-3 py-2 text-xs font-bold text-emerald-600">
+                      <span className="inline-flex items-center gap-1.5 rounded-full border border-green-500/20 bg-green-500/10 px-3 py-2 text-xs font-bold text-green-600">
                         <CheckCircle2 size={14} />
                         All clear
                       </span>
@@ -592,7 +592,7 @@ export default function SmartRouteClient() {
                 </div>
 
                 <div className="rounded-2xl border border-border bg-card p-5 shadow-sm">
-                  <div className="mb-4 flex h-9 w-9 items-center justify-center rounded-xl bg-sky-500/10 text-sky-600">
+                  <div className="mb-4 flex h-9 w-9 items-center justify-center rounded-xl bg-green-500/10 text-green-600">
                     <Clock size={17} />
                   </div>
                   <p className="text-xs font-semibold text-muted-foreground">
@@ -610,7 +610,7 @@ export default function SmartRouteClient() {
                   <div
                     className={`mb-4 flex h-9 w-9 items-center justify-center rounded-xl ${
                       isAllClear
-                        ? "bg-emerald-500/10 text-emerald-600"
+                        ? "bg-green-500/10 text-green-600"
                         : "bg-amber-500/10 text-amber-600"
                     }`}
                   >
@@ -621,7 +621,7 @@ export default function SmartRouteClient() {
                   </p>
                   <p
                     className={`mt-1 text-2xl font-bold tracking-tight ${
-                      isAllClear ? "text-emerald-600" : "text-amber-600"
+                      isAllClear ? "text-green-600" : "text-amber-600"
                     }`}
                   >
                     {isAllClear ? "Safe" : "Cautious"}
@@ -872,9 +872,9 @@ export default function SmartRouteClient() {
 
               {/* All clear message */}
               {isAllClear && (
-                <section className="rounded-2xl border border-emerald-500/20 bg-emerald-500/5 p-6">
+                <section className="rounded-2xl border border-green-500/20 bg-green-500/5 p-6">
                   <div className="flex items-start gap-4">
-                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-emerald-500 text-white">
+                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-green-500 text-white">
                       <CheckCircle2 size={21} />
                     </div>
 
@@ -910,7 +910,7 @@ export default function SmartRouteClient() {
                     <span
                       className={`rounded-full px-3 py-1 text-[11px] font-bold ${
                         isAllClear
-                          ? "bg-emerald-500/10 text-emerald-600"
+                          ? "bg-green-500/10 text-green-600"
                           : "bg-amber-500/10 text-amber-600"
                       }`}
                     >
@@ -949,7 +949,7 @@ export default function SmartRouteClient() {
                   <div className="flex items-center gap-2">
                     <span
                       className={`h-2 w-2 rounded-full ${
-                        isAllClear ? "bg-emerald-500" : "bg-amber-500"
+                        isAllClear ? "bg-green-500" : "bg-amber-500"
                       }`}
                     />
                     <p className="text-xs font-semibold text-foreground">
@@ -964,7 +964,7 @@ export default function SmartRouteClient() {
               {/* Safety tip */}
               <section className="relative overflow-hidden rounded-2xl bg-slate-950 p-6 text-white shadow-sm">
                 <div className="absolute -right-12 -top-12 h-40 w-40 rounded-full bg-primary/30 blur-3xl" />
-                <div className="absolute -bottom-16 -left-12 h-40 w-40 rounded-full bg-emerald-500/20 blur-3xl" />
+                <div className="absolute -bottom-16 -left-12 h-40 w-40 rounded-full bg-green-500/20 blur-3xl" />
 
                 <div className="relative z-10">
                   <div className="mb-5 flex h-10 w-10 items-center justify-center rounded-xl bg-amber-400/15 text-amber-400">
@@ -982,7 +982,7 @@ export default function SmartRouteClient() {
                   </p>
 
                   <div className="mt-6 flex items-center gap-2 border-t border-white/10 pt-4 text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                    <ShieldCheck size={13} className="text-emerald-400" />
+                    <ShieldCheck size={13} className="text-green-400" />
                     Civicos route intelligence
                   </div>
                 </div>
@@ -1014,7 +1014,7 @@ export default function SmartRouteClient() {
               Route mapping
             </span>
             <span className="flex items-center gap-1.5">
-              <ShieldCheck size={13} className="text-emerald-500" />
+              <ShieldCheck size={13} className="text-green-500" />
               Safety checks
             </span>
             <span className="flex items-center gap-1.5">

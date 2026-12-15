@@ -1,3 +1,4 @@
+
 generator client {
   provider = "prisma-client-js"
 }
@@ -16,14 +17,18 @@ model User {
   role            UserRole        @default(CITIZEN)
   authorityCode   String?
   authorityBody   String?
+  civicPoints     Int             @default(0)
   createdAt       DateTime        @default(now())
   updatedAt       DateTime        @updatedAt
+
   comments        Comment[]
   timelineEntries IssueTimeline[]
   mlaReviews      MlaReview[]
   assignedReports Report[]        @relation("ReportAuthority")
   reports         Report[]        @relation("ReportCreator")
   upvotes         Upvote[]
+  rewardHistory   CitizenReward[]
+  earnedBadges    CitizenBadge[]
 
   @@index([role])
 }
@@ -58,18 +63,14 @@ model Report {
   category            ReportCategory
   status              ReportStatus    @default(REPORTED)
   areaName            String
-  mapAreaText         String?
   latitude            Float?
   longitude           Float?
-  locationText        String?
   wardId              String?
   assignedMlaId       String?
   mlaName             String?
   constituencyName    String?
   assignedAuthorityId String?
   createdById         String
-  reporterName        String?
-  reportSource        String?
   citizenPhotoUrl     String?
   fixPhotoUrl         String?
   rejectionReason     String?
@@ -79,8 +80,22 @@ model Report {
   citizenVerified     Boolean?
   createdAt           DateTime        @default(now())
   updatedAt           DateTime        @updatedAt
+
+  severity            Severity?
+  tags                String[]        @default([])
+  aiConfidence        Float?
+  categorySource      String?
+  needsReview         Boolean         @default(false)
+  locationSource      LocationSource?
+  locationAccuracyM   Float?
+  reportSource        ReportSource    @default(WEB)
+  mapAreaText         String?
+  locationText        String?
+  reporterName        String?
+
   comments            Comment[]
   timeline            IssueTimeline[]
+  PipelineRun         PipelineRun?
   assignedAuthority   User?           @relation("ReportAuthority", fields: [assignedAuthorityId], references: [id])
   assignedMla         Mla?            @relation(fields: [assignedMlaId], references: [id])
   createdBy           User            @relation("ReportCreator", fields: [createdById], references: [id])
@@ -159,6 +174,49 @@ model MlaReview {
   @@index([mlaId])
 }
 
+model PipelineRun {
+  id            String          @id
+  createdAt     DateTime        @default(now())
+  outcome       String
+  rejectReason  String?
+  detectorModel String?
+  gate          Json?
+  detections    Json?
+  analysis      Json?
+  finalCategory ReportCategory?
+  totalMs       Int?
+  userId        String?
+  reportId      String?         @unique
+  Report        Report?         @relation(fields: [reportId], references: [id])
+
+  @@index([userId, createdAt])
+}
+
+model CitizenReward {
+  id        String   @id @default(uuid())
+  userId    String
+  points    Int
+  reason    String
+  eventKey  String   @unique
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+}
+
+model CitizenBadge {
+  id        String    @id @default(uuid())
+  userId    String
+  badgeType BadgeType
+  earnedAt  DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, badgeType])
+  @@index([userId])
+}
+
 enum UserRole {
   CITIZEN
   AUTHORITY
@@ -200,4 +258,31 @@ enum TimelineAction {
   CITIZEN_REOPENED
   REJECTED
   ESCALATED
+}
+
+enum LocationSource {
+  GPS
+  EXIF
+  MANUAL
+}
+
+enum ReportSource {
+  WEB
+  QR
+}
+
+enum Severity {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+enum BadgeType {
+  FIRST_REPORT
+  CIVIC_HERO
+  COMMUNITY_CHAMPION
+  PROBLEM_SOLVER
+  VERIFIED_CITIZEN
+  CONSISTENT_CONTRIBUTOR
 }

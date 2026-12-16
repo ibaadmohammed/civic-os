@@ -543,10 +543,7 @@ export default async function DashboardPage({
               <h2 className="text-2xl font-bold tracking-tight text-[var(--text-primary)] lg:text-3xl">
                 Public Reports
               </h2>
-              <p className="mt-1 text-sm text-[var(--text-muted)]">
-                Showing {feedReports.length} of {feedTotal.toLocaleString()}{" "}
-                reports
-              </p>
+            
             </div>
 
             <form

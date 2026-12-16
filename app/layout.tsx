@@ -1,3 +1,4 @@
+
 import type { Metadata } from "next";
 import { Arvo, Geist } from "next/font/google";
 import AuthProvider from "@/components/auth/AuthProvider";
@@ -5,9 +6,13 @@ import { QueryProvider } from "./providers";
 import { Toaster } from "sonner";
 import { cn } from "@/lib/utils";
 import ThemeProvider from "@/components/theme/ThemeProvider";
+import CivicAssistant from "@/components/global/CivicAssistant";
 import "./globals.css";
 
-const geist = Geist({subsets:['latin'],variable:'--font-sans'});
+const geist = Geist({
+  subsets: ["latin"],
+  variable: "--font-sans",
+});
 
 const arvo = Arvo({
   subsets: ["latin"],
@@ -37,6 +42,7 @@ export default function RootLayout({
           <QueryProvider>
             <AuthProvider>
               {children}
+              <CivicAssistant />
               <Toaster position="top-right" richColors />
             </AuthProvider>
           </QueryProvider>

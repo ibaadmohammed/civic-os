@@ -6,6 +6,7 @@ import { Toaster } from "sonner";
 import { cn } from "@/lib/utils";
 import ThemeProvider from "@/components/theme/ThemeProvider";
 import "./globals.css";
+import CivicAssistant from "@/components/global/CivicAssistant";
 
 const geist = Geist({subsets:['latin'],variable:'--font-sans'});
 
@@ -36,9 +37,10 @@ export default function RootLayout({
         <ThemeProvider>
           <QueryProvider>
             <AuthProvider>
-              {children}
-              <Toaster position="top-right" richColors />
-            </AuthProvider>
+  {children}
+  <CivicAssistant />
+  <Toaster position="top-right" richColors />
+</AuthProvider>
           </QueryProvider>
         </ThemeProvider>
       </body>

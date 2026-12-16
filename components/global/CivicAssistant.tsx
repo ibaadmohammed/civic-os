@@ -260,7 +260,7 @@ export default function CivicAssistant() {
           type="button"
           onClick={() => setIsOpen(true)}
           aria-label="Open CivicOS AI Assistant"
-          className="fixed bottom-6 right-6 z-[90] group flex items-center gap-3 rounded-full bg-[#16a34a] px-4 py-3.5 text-white shadow-[0_10px_35px_rgba(22,163,74,0.3)] transition-all duration-300 hover:-translate-y-1 hover:bg-[#15803d] hover:shadow-[0_14px_40px_rgba(22,163,74,0.4)] active:scale-95"
+          className="fixed bottom-6 right-6 z-[9999] group flex items-center gap-3 rounded-full bg-[#16a34a] px-4 py-3.5 text-white shadow-[0_10px_35px_rgba(22,163,74,0.3)] transition-all duration-300 hover:-translate-y-1 hover:bg-[#15803d] hover:shadow-[0_14px_40px_rgba(22,163,74,0.4)] active:scale-95"
         >
           <span className="relative flex h-9 w-9 items-center justify-center rounded-full bg-white/15">
             <Bot size={23} />
@@ -284,7 +284,7 @@ export default function CivicAssistant() {
       {isOpen && (
         <section
           aria-label="CivicOS AI Assistant"
-          className={`fixed z-[90] flex flex-col overflow-hidden border border-[var(--border)] bg-[var(--surface)] shadow-[0_20px_80px_rgba(15,23,42,0.22)] transition-all duration-200
+          className={`fixed z-[9999] flex flex-col overflow-hidden border border-[var(--border)] bg-[var(--surface)] shadow-[0_20px_80px_rgba(15,23,42,0.22)] transition-all duration-200
             ${
               isExpanded
                 ? "inset-3 rounded-2xl sm:inset-6"

@@ -8,7 +8,6 @@ import {
   Loader2,
   CheckCircle2,
   XCircle,
-  MapPin,
   Info,
   Sparkles,
   ChevronDown,
@@ -836,41 +835,6 @@ export default function MLUploadPage() {
               </button>
             </div>
           </motion.div>
-        )}
-
-        {/* Info Cards */}
-        {!image && (
-          <div className="mt-8 grid gap-4 sm:grid-cols-2">
-            <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4">
-              <div className="mb-2 flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--primary-light)] text-[var(--primary)]">
-                <Sparkles size={16} />
-              </div>
-
-              <h4 className="mb-1 text-sm font-bold text-[var(--text-heading)]">
-                AI-Powered
-              </h4>
-
-              <p className="text-xs text-[var(--text-muted)]">
-                Advanced AI automatically detects issue type, severity, and
-                generates descriptions
-              </p>
-            </div>
-
-            <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4">
-              <div className="mb-2 flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--primary-light)] text-[var(--primary)]">
-                <MapPin size={16} />
-              </div>
-
-              <h4 className="mb-1 text-sm font-bold text-[var(--text-heading)]">
-                Auto-Location
-              </h4>
-
-              <p className="text-xs text-[var(--text-muted)]">
-                GPS coordinates are automatically extracted and matched to
-                the correct ward and MLA
-              </p>
-            </div>
-          </div>
         )}
       </div>
 

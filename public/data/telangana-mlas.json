@@ -1,0 +1,954 @@
+[
+  {
+    "acId": "36001",
+    "constituency": "Sirpur",
+    "name": "Dr. Palvai Harish Babu",
+    "party": "BJP",
+    "yearsInOffice": 3,
+    "photoUrl": "https://admin-legislature.telangana.gov.in/preview.tsl?filePath=photoPath&fileName=16/3576.jpg"
+  },
+  {
+    "acId": "36002",
+    "constituency": "Chennur",
+    "name": "Vivek Venkat Swamy",
+    "party": "INC",
+    "yearsInOffice": 3,
+    "photoUrl": "https://admin-legislature.telangana.gov.in/preview.tsl?filePath=photoPath&fileName=16/3538.jpg"
+  },
+  {
+    "acId": "36003",
+    "constituency": "Bellampalli",
+    "name": "Gaddam Vinod",
+    "party": "INC",
+    "yearsInOffice": null,
+    "photoUrl": "https://admin-legislature.telangana.gov.in/preview.tsl?filePath=photoPath&fileName=16/2352.jpg"
+  },
+  {
+    "acId": "36004",
+    "constituency": "Mancherial",
+    "name": "Kokkirala Premsagar Rao",
+    "party": "INC",
+    "yearsInOffice": 3,
+    "photoUrl": "https://admin-legislature.telangana.gov.in/preview.tsl?filePath=photoPath&fileName=16/3557.jpg"
+  },
+  {
+    "acId": "36005",
+    "constituency": "Asifabad",
+    "name": "Kova Laxmi",
+    "party": "BRS",
+    "yearsInOffice": null,
+    "photoUrl": "https://admin-legislature.telangana.gov.in/preview.tsl?filePath=photoPath&fileName=16/3086.jpg"
+  },
+  {
+    "acId": "36006",
+    "constituency": "Khanapur",
+    "name": "Vedma Bhojju",
+    "party": "INC",
+    "yearsInOffice": null,
+    "photoUrl": "https://admin-legislature.telangana.gov.in/preview.tsl?filePath=photoPath&fileName=16/3551.jpg"
+  },
+  {
+    "acId": "36007",
+    "constituency": "Adilabad",
+    "name": "Payal Shanker",
+    "party": "BJP",
+    "yearsInOffice": null,
+    "photoUrl": "https://admin-legislature.telangana.gov.in/preview.tsl?filePath=photoPath&fileName=16/3526.jpg"
+  },
+  {
+    "acId": "36008",
+    "constituency": "Boath",
+    "name": "Anil Jadhav",
+    "party": "BRS",
+    "yearsInOffice": null,
+    "photoUrl": "https://admin-legislature.telangana.gov.in/preview.tsl?filePath=photoPath&fileName=16/3535.jpg"
+  },
+  {
+    "acId": "36009",
+    "constituency": "Nirmal",
+    "name": "Alleti Maheshwar Reddy",
+    "party": "BJP",
+    "yearsInOffice": null,
+    "photoUrl": "https://admin-legislature.telangana.gov.in/preview.tsl?filePath=photoPath&fileName=16/971.jpg"
+  },
+  {
+    "acId": "36010",
+    "constituency": "Mudhole",
+    "name": "Ram Rao Pawar",
+    "party": "BJP",
+    "yearsInOffice": null,
+    "photoUrl": "https://admin-legislature.telangana.gov.in/preview.tsl?filePath=photoPath&fileName=16/3560.jpg"
+  },
+  {
+    "acId": "36011",
+    "constituency": "Armur",
+    "name": "Paidi Rakesh Reddy",
+    "party": "BJP",
+    "yearsInOffice": null,
+    "photoUrl": "https://admin-legislature.telangana.gov.in/preview.tsl?filePath=photoPath&fileName=16/3529.jpg"
+  },
+  {
+    "acId": "36012",
+    "constituency": "Bodhan",
+    "name": "P. Sudarshan Reddy",
+    "party": "INC",
+    "yearsInOffice": null,
+    "photoUrl": "https://admin-legislature.telangana.gov.in/preview.tsl?filePath=photoPath&fileName=16/1974.jpg"
+  },
+  {
+    "acId": "36013",
+    "constituency": "Jukkal",
+    "name": "Laxmi Kantha Rao Thota",
+    "party": "INC",
+    "yearsInOffice": null,
+    "photoUrl": "https://admin-legislature.telangana.gov.in/preview.tsl?filePath=photoPath&fileName=16/3548.jpg"
+  },
+  {
+    "acId": "36014",
+    "constituency": "Banswada",
+    "name": "Srinivas Reddy Parige (Pocharam)",
+    "party": "BRS",
+    "yearsInOffice": null,
+    "photoUrl": "https://admin-legislature.telangana.gov.in/preview.tsl?filePath=photoPath&fileName=16/1296.jpg"
+  },
+  {
+    "acId": "36015",
+    "constituency": "Yellareddy",
+    "name": "K. Madan Mohan Rao",
+    "party": "INC",
+    "yearsInOffice": null,
+    "photoUrl": "https://admin-legislature.telangana.gov.in/preview.tsl?filePath=photoPath&fileName=16/3566.jpg"
+  },
+  {
+    "acId": "36016",
+    "constituency": "Kamareddy",
+    "name": "Katipally Venkata Ramana Reddy",
+    "party": "BJP",
+    "yearsInOffice": null,
+    "photoUrl": "https://admin-legislature.telangana.gov.in/preview.tsl?filePath=photoPath&fileName=16/3550.jpg"
+  },
+  {
+    "acId": "36017",
+    "constituency": "Nizamabad (Urban)",
+    "name": "Dhanpal Suryanarayana",
+    "party": "BJP",
+    "yearsInOffice": null,
+    "photoUrl": "https://admin-legislature.telangana.gov.in/preview.tsl?filePath=photoPath&fileName=16/3583.jpg"
+  },
+  {
+    "acId": "36018",
+    "constituency": "Nizamabad (Rural)",
+    "name": "Bhoopathi Reddy Rekulapally",
+    "party": "INC",
+    "yearsInOffice": null,
+    "photoUrl": "https://admin-legislature.telangana.gov.in/preview.tsl?filePath=photoPath&fileName=16/3582.jpg"
+  },
+  {
+    "acId": "36019",
+    "constituency": "Balkonda",
+    "name": "Prashanth Reddy Vemula",
+    "party": "BRS",
+    "yearsInOffice": null,
+    "photoUrl": "https://admin-legislature.telangana.gov.in/preview.tsl?filePath=photoPath&fileName=16/3076.jpg"
+  },
+  {
+    "acId": "36020",
+    "constituency": "Koratla",
+    "name": "Kalvakuntla Sanjay",
+    "party": "BRS",
+    "yearsInOffice": null,
+    "photoUrl": "https://admin-legislature.telangana.gov.in/preview.tsl?filePath=photoPath&fileName=16/3552.jpg"
+  },
+  {
+    "acId": "36021",
+    "constituency": "Jagtial",
+    "name": "Dr. Sanjay",
+    "party": "BRS",
+    "yearsInOffice": null,
+    "photoUrl": "https://admin-legislature.telangana.gov.in/preview.tsl?filePath=photoPath&fileName=16/3418.jpg"
+  },
+  {
+    "acId": "36022",
+    "constituency": "Dharmapuri",
+    "name": "Adluri Laxman Kumar",
+    "party": "INC",
+    "yearsInOffice": null,
+    "photoUrl": "https://admin-legislature.telangana.gov.in/preview.tsl?filePath=photoPath&fileName=16/3541.jpg"
+  },
+  {
+    "acId": "36023",
+    "constituency": "Ramagundam",
+    "name": "Makkan Singh Raj Thakur",
+    "party": "INC",
+    "yearsInOffice": null,
+    "photoUrl": "https://admin-legislature.telangana.gov.in/preview.tsl?filePath=photoPath&fileName=16/3580.jpg"
+  },
+  {
+    "acId": "36024",
+    "constituency": "Manthani",
+    "name": "Duddilla Sridhar Babu",
+    "party": "INC",
+    "yearsInOffice": null,
+    "photoUrl": "https://admin-legislature.telangana.gov.in/preview.tsl?filePath=photoPath&fileName=16/3433.jpg"
+  },
+  {
+    "acId": "36025",
+    "constituency": "Peddapalle",
+    "name": "Chinthakunta Vijaya Ramana Rao",
+    "party": "INC",
+    "yearsInOffice": null,
+    "photoUrl": "https://admin-legislature.telangana.gov.in/preview.tsl?filePath=photoPath&fileName=16/2340.jpg"
+  },
+  {
+    "acId": "36026",
+    "constituency": "Karimnagar",
+    "name": "Gangula Kamalakar",
+    "party": "BRS",
+    "yearsInOffice": null,
+    "photoUrl": "https://admin-legislature.telangana.gov.in/preview.tsl?filePath=photoPath&fileName=16/760.jpg"
+  },
+  {
+    "acId": "36027",
+    "constituency": "Choppadandi",
+    "name": "Medipally Sathyam",
+    "party": "INC",
+    "yearsInOffice": null,
+    "photoUrl": "https://admin-legislature.telangana.gov.in/preview.tsl?filePath=photoPath&fileName=16/3539.jpg"
+  },
+  {
+    "acId": "36028",
+    "constituency": "Vemulawada",
+    "name": "Aadi Srinivas",
+    "party": "INC",
+    "yearsInOffice": null,
+    "photoUrl": "https://admin-legislature.telangana.gov.in/preview.tsl?filePath=photoPath&fileName=16/3572.jpg"
+  },
+  {
+    "acId": "36029",
+    "constituency": "Sircilla",
+    "name": "Kalvakuntla Taraka Rama Rao (K.T.R)",
+    "party": "BRS",
+    "yearsInOffice": null,
+    "photoUrl": "https://admin-legislature.telangana.gov.in/preview.tsl?filePath=photoPath&fileName=16/2026.jpg"
+  },
+  {
+    "acId": "36030",
+    "constituency": "Manakondur",
+    "name": "Dr. Kavvampally Satyanarayana",
+    "party": "INC",
+    "yearsInOffice": null,
+    "photoUrl": "https://admin-legislature.telangana.gov.in/preview.tsl?filePath=photoPath&fileName=16/3556.jpg"
+  },
+  {
+    "acId": "36031",
+    "constituency": "Huzurabad",
+    "name": "Kaushik Reddy Padi",
+    "party": "BRS",
+    "yearsInOffice": null,
+    "photoUrl": "https://admin-legislature.telangana.gov.in/preview.tsl?filePath=photoPath&fileName=16/3545.jpg"
+  },
+  {
+    "acId": "36032",
+    "constituency": "Husnabad",
+    "name": "Ponnam Prabhakar",
+    "party": "INC",
+    "yearsInOffice": null,
+    "photoUrl": "https://admin-legislature.telangana.gov.in/preview.tsl?filePath=photoPath&fileName=16/3544.jpg"
+  },
+  {
+    "acId": "36033",
+    "constituency": "Siddipet",
+    "name": "Thanneeru Harish Rao",
+    "party": "BRS",
+    "yearsInOffice": null,
+    "photoUrl": "https://admin-legislature.telangana.gov.in/preview.tsl?filePath=photoPath&fileName=16/690.jpg"
+  },
+  {
+    "acId": "36034",
+    "constituency": "Medak",
+    "name": "Mynampally Rohith",
+    "party": "INC",
+    "yearsInOffice": null,
+    "photoUrl": "https://admin-legislature.telangana.gov.in/preview.tsl?filePath=photoPath&fileName=16/3558.jpg"
+  },
+  {
+    "acId": "36035",
+    "constituency": "Narayankhed",
+    "name": "Patlolla Sanjeeva Reddy",
+    "party": "INC",
+    "yearsInOffice": null,
+    "photoUrl": "https://admin-legislature.telangana.gov.in/preview.tsl?filePath=photoPath&fileName=16/3565.jpg"
+  },
+  {
+    "acId": "36036",
+    "constituency": "Andole",
+    "name": "C. Damodar Rajanarsimha",
+    "party": "INC",
+    "yearsInOffice": null,
+    "photoUrl": "https://admin-legislature.telangana.gov.in/preview.tsl?filePath=photoPath&fileName=16/539.jpg"
+  },
+  {
+    "acId": "36037",
+    "constituency": "Narsapur",
+    "name": "Vakiti Sunitha Laxma Reddy",
+    "party": "BRS",
+    "yearsInOffice": null,
+    "photoUrl": "https://admin-legislature.telangana.gov.in/preview.tsl?filePath=photoPath&fileName=16/123.jpg"
+  },
+  {
+    "acId": "36038",
+    "constituency": "Zahirabad",
+    "name": "Koninty Manik Rao",
+    "party": "BRS",
+    "yearsInOffice": null,
+    "photoUrl": "https://admin-legislature.telangana.gov.in/preview.tsl?filePath=photoPath&fileName=16/3396.jpg"
+  },
+  {
+    "acId": "36039",
+    "constituency": "Sangareddy",
+    "name": "Chinta Prabhakar",
+    "party": "BRS",
+    "yearsInOffice": null,
+    "photoUrl": "https://admin-legislature.telangana.gov.in/preview.tsl?filePath=photoPath&fileName=16/3088.jpg"
+  },
+  {
+    "acId": "36040",
+    "constituency": "Patancheru",
+    "name": "Gudem Mahipal Reddy",
+    "party": "BRS",
+    "yearsInOffice": null,
+    "photoUrl": "https://admin-legislature.telangana.gov.in/preview.tsl?filePath=photoPath&fileName=16/3065.jpg"
+  },
+  {
+    "acId": "36041",
+    "constituency": "Dubbak",
+    "name": "Kotta Prabhakar Reddy",
+    "party": "BRS",
+    "yearsInOffice": null,
+    "photoUrl": "https://admin-legislature.telangana.gov.in/preview.tsl?filePath=photoPath&fileName=16/3543.jpg"
+  },
+  {
+    "acId": "36042",
+    "constituency": "Gajwel",
+    "name": "Kalvakuntla Chandrashekar Rao",
+    "party": "BRS",
+    "yearsInOffice": null,
+    "photoUrl": "https://admin-legislature.telangana.gov.in/preview.tsl?filePath=photoPath&fileName=16/489.jpg"
+  },
+  {
+    "acId": "36043",
+    "constituency": "Medchal",
+    "name": "Chamakura Malla Reddy",
+    "party": "BRS",
+    "yearsInOffice": null,
+    "photoUrl": "https://admin-legislature.telangana.gov.in/preview.tsl?filePath=photoPath&fileName=16/3432.jpg"
+  },
+  {
+    "acId": "36044",
+    "constituency": "Malkajgiri",
+    "name": "Marri Rajashekar Reddy",
+    "party": "BRS",
+    "yearsInOffice": null,
+    "photoUrl": "https://admin-legislature.telangana.gov.in/preview.tsl?filePath=photoPath&fileName=16/3555.jpg"
+  },
+  {
+    "acId": "36045",
+    "constituency": "Quthbullapur",
+    "name": "K.P. Vivekanand",
+    "party": "BRS",
+    "yearsInOffice": null,
+    "photoUrl": "https://admin-legislature.telangana.gov.in/preview.tsl?filePath=photoPath&fileName=16/3198.jpg"
+  },
+  {
+    "acId": "36046",
+    "constituency": "Kukatpally",
+    "name": "Madhavaram Krishna Rao",
+    "party": "BRS",
+    "yearsInOffice": null,
+    "photoUrl": "https://admin-legislature.telangana.gov.in/preview.tsl?filePath=photoPath&fileName=16/3190.jpg"
+  },
+  {
+    "acId": "36047",
+    "constituency": "Uppal",
+    "name": "Bandari Lakshma Reddy",
+    "party": "BRS",
+    "yearsInOffice": null,
+    "photoUrl": "https://admin-legislature.telangana.gov.in/preview.tsl?filePath=photoPath&fileName=16/3573.jpg"
+  },
+  {
+    "acId": "36048",
+    "constituency": "Ibrahimpatnam",
+    "name": "Malreddy Ranga Reddy",
+    "party": "INC",
+    "yearsInOffice": null,
+    "photoUrl": "https://admin-legislature.telangana.gov.in/preview.tsl?filePath=photoPath&fileName=16/1642.jpg"
+  },
+  {
+    "acId": "36049",
+    "constituency": "Lal Bahadur Nagar",
+    "name": "Devireddy Sudhir Reddy",
+    "party": "BRS",
+    "yearsInOffice": null,
+    "photoUrl": "https://admin-legislature.telangana.gov.in/preview.tsl?filePath=photoPath&fileName=16/3434.jpg"
+  },
+  {
+    "acId": "36050",
+    "constituency": "Maheshwaram",
+    "name": "Patlolla Sabitha Indra Reddy",
+    "party": "BRS",
+    "yearsInOffice": null,
+    "photoUrl": "https://admin-legislature.telangana.gov.in/preview.tsl?filePath=photoPath&fileName=16/3435.jpg"
+  },
+  {
+    "acId": "36051",
+    "constituency": "Rajendranagar",
+    "name": "T. Prakash Goud",
+    "party": "BRS",
+    "yearsInOffice": null,
+    "photoUrl": "https://admin-legislature.telangana.gov.in/preview.tsl?filePath=photoPath&fileName=16/1320.jpg"
+  },
+  {
+    "acId": "36052",
+    "constituency": "Serilingampally",
+    "name": "Arekapudi Gandhi",
+    "party": "BRS",
+    "yearsInOffice": null,
+    "photoUrl": "https://admin-legislature.telangana.gov.in/preview.tsl?filePath=photoPath&fileName=16/3199.jpg"
+  },
+  {
+    "acId": "36053",
+    "constituency": "Chevella",
+    "name": "Kale Yadaiah",
+    "party": "BRS",
+    "yearsInOffice": null,
+    "photoUrl": "https://admin-legislature.telangana.gov.in/preview.tsl?filePath=photoPath&fileName=16/3185.jpg"
+  },
+  {
+    "acId": "36054",
+    "constituency": "Pargi",
+    "name": "Dr. T. Ram Mohan Reddy",
+    "party": "INC",
+    "yearsInOffice": null,
+    "photoUrl": "https://admin-legislature.telangana.gov.in/preview.tsl?filePath=photoPath&fileName=16/3094.jpg"
+  },
+  {
+    "acId": "36055",
+    "constituency": "Vikarabad",
+    "name": "Gaddam Prasad Kumar",
+    "party": "INC",
+    "yearsInOffice": null,
+    "photoUrl": "https://admin-legislature.telangana.gov.in/preview.tsl?filePath=photoPath&fileName=16/1326.jpg"
+  },
+  {
+    "acId": "36056",
+    "constituency": "Tandur",
+    "name": "B. Manohar Reddy",
+    "party": "INC",
+    "yearsInOffice": null,
+    "photoUrl": "https://admin-legislature.telangana.gov.in/preview.tsl?filePath=photoPath&fileName=16/3575.jpg"
+  },
+  {
+    "acId": "36057",
+    "constituency": "Musheerabad",
+    "name": "Muta Gopal",
+    "party": "BRS",
+    "yearsInOffice": null,
+    "photoUrl": "https://admin-legislature.telangana.gov.in/preview.tsl?filePath=photoPath&fileName=16/3428.jpg"
+  },
+  {
+    "acId": "36058",
+    "constituency": "Malakpet",
+    "name": "Ahmed Bin Abdullah Balala",
+    "party": "AIMIM",
+    "yearsInOffice": null,
+    "photoUrl": "https://admin-legislature.telangana.gov.in/preview.tsl?filePath=photoPath&fileName=16/281.jpg"
+  },
+  {
+    "acId": "36059",
+    "constituency": "Amberpet",
+    "name": "Kaleru Venkatesh",
+    "party": "BRS",
+    "yearsInOffice": null,
+    "photoUrl": "https://admin-legislature.telangana.gov.in/preview.tsl?filePath=photoPath&fileName=16/3395.jpg"
+  },
+  {
+    "acId": "36060",
+    "constituency": "Khairatabad",
+    "name": "Vacant",
+    "party": "VACANT",
+    "yearsInOffice": null,
+    "photoUrl": "https://admin-legislature.telangana.gov.in/preview.tsl?filePath=photoPath&fileName=vacant.png"
+  },
+  {
+    "acId": "36061",
+    "constituency": "Jubilee Hills",
+    "name": "V. Naveen Yadav",
+    "party": "INC",
+    "yearsInOffice": 1,
+    "photoUrl": "https://admin-legislature.telangana.gov.in/preview.tsl?filePath=photoPath&fileName=16/3618.jpg"
+  },
+  {
+    "acId": "36062",
+    "constituency": "Sanathnagar",
+    "name": "Talasani Srinivas Yadav",
+    "party": "BRS",
+    "yearsInOffice": 12,
+    "photoUrl": "https://admin-legislature.telangana.gov.in/preview.tsl?filePath=photoPath&fileName=16/1921.jpg"
+  },
+  {
+    "acId": "36063",
+    "constituency": "Nampally",
+    "name": "Mohammed Majid Hussain",
+    "party": "AIMIM",
+    "yearsInOffice": 3,
+    "photoUrl": "https://admin-legislature.telangana.gov.in/preview.tsl?filePath=photoPath&fileName=16/3564.jpg"
+  },
+  {
+    "acId": "36064",
+    "constituency": "Karwan",
+    "name": "Kausar Mohiuddin",
+    "party": "AIMIM",
+    "yearsInOffice": null,
+    "photoUrl": "https://admin-legislature.telangana.gov.in/preview.tsl?filePath=photoPath&fileName=16/3099.jpg"
+  },
+  {
+    "acId": "36065",
+    "constituency": "Goshamahal",
+    "name": "T. Raja Singh",
+    "party": "BJP",
+    "yearsInOffice": 12,
+    "photoUrl": "https://admin-legislature.telangana.gov.in/preview.tsl?filePath=photoPath&fileName=16/3083.jpg"
+  },
+  {
+    "acId": "36066",
+    "constituency": "Charminar",
+    "name": "Mir Zulfeqar Ali",
+    "party": "AIMIM",
+    "yearsInOffice": null,
+    "photoUrl": "https://admin-legislature.telangana.gov.in/preview.tsl?filePath=photoPath&fileName=16/3537.jpg"
+  },
+  {
+    "acId": "36067",
+    "constituency": "Chandrayangutta",
+    "name": "Akbar Uddin Owaisi",
+    "party": "AIMIM",
+    "yearsInOffice": null,
+    "photoUrl": "https://admin-legislature.telangana.gov.in/preview.tsl?filePath=photoPath&fileName=16/284.jpg"
+  },
+  {
+    "acId": "36068",
+    "constituency": "Yakutpura",
+    "name": "Jaffar Hussain",
+    "party": "AIMIM",
+    "yearsInOffice": null,
+    "photoUrl": "https://admin-legislature.telangana.gov.in/preview.tsl?filePath=photoPath&fileName=16/3092.jpg"
+  },
+  {
+    "acId": "36069",
+    "constituency": "Bahadurpura",
+    "name": "Mohammed Mubeen",
+    "party": "AIMIM",
+    "yearsInOffice": null,
+    "photoUrl": "https://admin-legislature.telangana.gov.in/preview.tsl?filePath=photoPath&fileName=16/3531.jpg"
+  },
+  {
+    "acId": "36070",
+    "constituency": "Secunderabad",
+    "name": "T. Padma Rao",
+    "party": "BRS",
+    "yearsInOffice": null,
+    "photoUrl": "https://admin-legislature.telangana.gov.in/preview.tsl?filePath=photoPath&fileName=16/1241.jpg"
+  },
+  {
+    "acId": "36071",
+    "constituency": "Secunderabad Cantt.",
+    "name": "Sriganesh",
+    "party": "INC",
+    "yearsInOffice": 2,
+    "photoUrl": "https://admin-legislature.telangana.gov.in/preview.tsl?filePath=photoPath&fileName=16/3597.jpg"
+  },
+  {
+    "acId": "36072",
+    "constituency": "Kodangal",
+    "name": "A. Revanth Reddy",
+    "party": "INC",
+    "yearsInOffice": null,
+    "photoUrl": "https://admin-legislature.telangana.gov.in/preview.tsl?filePath=photoPath&fileName=16/1681.jpg"
+  },
+  {
+    "acId": "36073",
+    "constituency": "Narayanpet",
+    "name": "Chittem Parnika Reddy",
+    "party": "INC",
+    "yearsInOffice": null,
+    "photoUrl": "https://admin-legislature.telangana.gov.in/preview.tsl?filePath=photoPath&fileName=16/3581.jpg"
+  },
+  {
+    "acId": "36074",
+    "constituency": "Mahbubnagar",
+    "name": "Yennam Srinivas Reddy",
+    "party": "INC",
+    "yearsInOffice": null,
+    "photoUrl": "https://admin-legislature.telangana.gov.in/preview.tsl?filePath=photoPath&fileName=16/1902.jpg"
+  },
+  {
+    "acId": "36075",
+    "constituency": "Jadcherla",
+    "name": "Anirudh Reddy Janampalli",
+    "party": "INC",
+    "yearsInOffice": null,
+    "photoUrl": "https://admin-legislature.telangana.gov.in/preview.tsl?filePath=photoPath&fileName=16/3546.jpg"
+  },
+  {
+    "acId": "36076",
+    "constituency": "Devarkadra",
+    "name": "Gavinolla Madhusudan Reddy",
+    "party": "INC",
+    "yearsInOffice": null,
+    "photoUrl": "https://admin-legislature.telangana.gov.in/preview.tsl?filePath=photoPath&fileName=16/3540.jpg"
+  },
+  {
+    "acId": "36077",
+    "constituency": "Makthal",
+    "name": "Vakiti Srihari",
+    "party": "INC",
+    "yearsInOffice": null,
+    "photoUrl": "https://admin-legislature.telangana.gov.in/preview.tsl?filePath=photoPath&fileName=16/3554.jpg"
+  },
+  {
+    "acId": "36078",
+    "constituency": "Wanaparthy",
+    "name": "Megha Reddy Tudi",
+    "party": "INC",
+    "yearsInOffice": null,
+    "photoUrl": "https://admin-legislature.telangana.gov.in/preview.tsl?filePath=photoPath&fileName=16/3570.jpg"
+  },
+  {
+    "acId": "36079",
+    "constituency": "Gadwal",
+    "name": "Bandla Krishna Mohan Reddy",
+    "party": "BRS",
+    "yearsInOffice": null,
+    "photoUrl": "https://admin-legislature.telangana.gov.in/preview.tsl?filePath=photoPath&fileName=16/3417.jpg"
+  },
+  {
+    "acId": "36080",
+    "constituency": "Alampur",
+    "name": "Vijayudu",
+    "party": "BRS",
+    "yearsInOffice": null,
+    "photoUrl": "https://admin-legislature.telangana.gov.in/preview.tsl?filePath=photoPath&fileName=16/3528.jpg"
+  },
+  {
+    "acId": "36081",
+    "constituency": "Nagarkurnool",
+    "name": "Dr. Kuchkulla Rajesh Reddy",
+    "party": "INC",
+    "yearsInOffice": null,
+    "photoUrl": "https://admin-legislature.telangana.gov.in/preview.tsl?filePath=photoPath&fileName=16/3563.jpg"
+  },
+  {
+    "acId": "36082",
+    "constituency": "Achampet",
+    "name": "Chikkudu Vamshi Krishna",
+    "party": "INC",
+    "yearsInOffice": null,
+    "photoUrl": "https://admin-legislature.telangana.gov.in/preview.tsl?filePath=photoPath&fileName=16/57.jpg"
+  },
+  {
+    "acId": "36083",
+    "constituency": "Kalwakurthy",
+    "name": "Kasireddy Narayan Reddy",
+    "party": "INC",
+    "yearsInOffice": null,
+    "photoUrl": "https://admin-legislature.telangana.gov.in/preview.tsl?filePath=photoPath&fileName=16/3549.jpg"
+  },
+  {
+    "acId": "36084",
+    "constituency": "Shadnagar",
+    "name": "K. Shankaraiah",
+    "party": "INC",
+    "yearsInOffice": null,
+    "photoUrl": "https://admin-legislature.telangana.gov.in/preview.tsl?filePath=photoPath&fileName=16/3577.jpg"
+  },
+  {
+    "acId": "36085",
+    "constituency": "Kollapur",
+    "name": "Jupally Krishna Rao",
+    "party": "INC",
+    "yearsInOffice": null,
+    "photoUrl": "https://admin-legislature.telangana.gov.in/preview.tsl?filePath=photoPath&fileName=16/843.jpg"
+  },
+  {
+    "acId": "36086",
+    "constituency": "Devarakonda",
+    "name": "Balu Naik Nenavath",
+    "party": "INC",
+    "yearsInOffice": null,
+    "photoUrl": "https://admin-legislature.telangana.gov.in/preview.tsl?filePath=photoPath&fileName=16/398.jpg"
+  },
+  {
+    "acId": "36087",
+    "constituency": "Nagarjuna Sagar",
+    "name": "Kunduru Jayaveer",
+    "party": "INC",
+    "yearsInOffice": null,
+    "photoUrl": "https://admin-legislature.telangana.gov.in/preview.tsl?filePath=photoPath&fileName=16/3562.jpg"
+  },
+  {
+    "acId": "36088",
+    "constituency": "Miryalaguda",
+    "name": "Bathula Laxma Reddy",
+    "party": "INC",
+    "yearsInOffice": null,
+    "photoUrl": "https://admin-legislature.telangana.gov.in/preview.tsl?filePath=photoPath&fileName=16/3559.jpg"
+  },
+  {
+    "acId": "36089",
+    "constituency": "Huzurnagar",
+    "name": "Uttam Kumar Reddy Nalamada",
+    "party": "INC",
+    "yearsInOffice": null,
+    "photoUrl": "https://admin-legislature.telangana.gov.in/preview.tsl?filePath=photoPath&fileName=16/2051.jpg"
+  },
+  {
+    "acId": "36090",
+    "constituency": "Kodad",
+    "name": "Nalamada Padmavathi Reddy",
+    "party": "INC",
+    "yearsInOffice": null,
+    "photoUrl": "https://admin-legislature.telangana.gov.in/preview.tsl?filePath=photoPath&fileName=16/3050.jpg"
+  },
+  {
+    "acId": "36091",
+    "constituency": "Suryapet",
+    "name": "Guntakandla Jagadish Reddy",
+    "party": "BRS",
+    "yearsInOffice": null,
+    "photoUrl": "https://admin-legislature.telangana.gov.in/preview.tsl?filePath=photoPath&fileName=16/3066.jpg"
+  },
+  {
+    "acId": "36092",
+    "constituency": "Nalgonda",
+    "name": "Komati Reddy Venkat Reddy",
+    "party": "INC",
+    "yearsInOffice": null,
+    "photoUrl": "https://admin-legislature.telangana.gov.in/preview.tsl?filePath=photoPath&fileName=16/2122.jpg"
+  },
+  {
+    "acId": "36093",
+    "constituency": "Munugode",
+    "name": "Komatireddy Raj Gopal Reddy",
+    "party": "INC",
+    "yearsInOffice": null,
+    "photoUrl": "https://admin-legislature.telangana.gov.in/preview.tsl?filePath=photoPath&fileName=16/3430.jpg"
+  },
+  {
+    "acId": "36094",
+    "constituency": "Bhongir",
+    "name": "Kumbam Anil Kumar Reddy",
+    "party": "INC",
+    "yearsInOffice": null,
+    "photoUrl": "https://admin-legislature.telangana.gov.in/preview.tsl?filePath=photoPath&fileName=16/3533.jpg"
+  },
+  {
+    "acId": "36095",
+    "constituency": "Nakrekal",
+    "name": "Vemula Veeresham",
+    "party": "INC",
+    "yearsInOffice": null,
+    "photoUrl": "https://admin-legislature.telangana.gov.in/preview.tsl?filePath=photoPath&fileName=16/3051.jpg"
+  },
+  {
+    "acId": "36096",
+    "constituency": "Thungathurthi",
+    "name": "Mandula Samel",
+    "party": "INC",
+    "yearsInOffice": null,
+    "photoUrl": "https://admin-legislature.telangana.gov.in/preview.tsl?filePath=photoPath&fileName=16/3574.jpg"
+  },
+  {
+    "acId": "36097",
+    "constituency": "Alair",
+    "name": "Ilaiah Beerla",
+    "party": "INC",
+    "yearsInOffice": null,
+    "photoUrl": "https://admin-legislature.telangana.gov.in/preview.tsl?filePath=photoPath&fileName=16/3527.jpg"
+  },
+  {
+    "acId": "36098",
+    "constituency": "Jangaon",
+    "name": "Palla Rajeshwar Reddy",
+    "party": "BRS",
+    "yearsInOffice": null,
+    "photoUrl": "https://admin-legislature.telangana.gov.in/preview.tsl?filePath=photoPath&fileName=16/3547.jpg"
+  },
+  {
+    "acId": "36099",
+    "constituency": "Ghanpur (Station)",
+    "name": "Kadiyam Srihari",
+    "party": "BRS",
+    "yearsInOffice": null,
+    "photoUrl": "https://admin-legislature.telangana.gov.in/preview.tsl?filePath=photoPath&fileName=16/1895.jpg"
+  },
+  {
+    "acId": "36100",
+    "constituency": "Palakurthi",
+    "name": "Yashaswini Mamidala",
+    "party": "INC",
+    "yearsInOffice": 3,
+    "photoUrl": "https://admin-legislature.telangana.gov.in/preview.tsl?filePath=photoPath&fileName=16/3585.jpg"
+  },
+  {
+    "acId": "36101",
+    "constituency": "Dornakal",
+    "name": "Jatoth Ram Chander Naik",
+    "party": "INC",
+    "yearsInOffice": null,
+    "photoUrl": "https://admin-legislature.telangana.gov.in/preview.tsl?filePath=photoPath&fileName=16/3542.jpg"
+  },
+  {
+    "acId": "36102",
+    "constituency": "Mahabubabad",
+    "name": "Dr. Murali Naik Bhukya",
+    "party": "INC",
+    "yearsInOffice": null,
+    "photoUrl": "https://admin-legislature.telangana.gov.in/preview.tsl?filePath=photoPath&fileName=16/3553.jpg"
+  },
+  {
+    "acId": "36103",
+    "constituency": "Narsampet",
+    "name": "Donthi Madhava Reddy",
+    "party": "INC",
+    "yearsInOffice": null,
+    "photoUrl": "https://admin-legislature.telangana.gov.in/preview.tsl?filePath=photoPath&fileName=16/3047.jpg"
+  },
+  {
+    "acId": "36104",
+    "constituency": "Parkal",
+    "name": "Revuri Prakash Reddy",
+    "party": "INC",
+    "yearsInOffice": null,
+    "photoUrl": "https://admin-legislature.telangana.gov.in/preview.tsl?filePath=photoPath&fileName=16/1324.jpg"
+  },
+  {
+    "acId": "36105",
+    "constituency": "Warangal West",
+    "name": "Naini Rajender Reddy",
+    "party": "INC",
+    "yearsInOffice": null,
+    "photoUrl": "https://admin-legislature.telangana.gov.in/preview.tsl?filePath=photoPath&fileName=16/3569.jpg"
+  },
+  {
+    "acId": "36106",
+    "constituency": "Warangal East",
+    "name": "Konda Surekha",
+    "party": "INC",
+    "yearsInOffice": null,
+    "photoUrl": "https://admin-legislature.telangana.gov.in/preview.tsl?filePath=photoPath&fileName=16/230.jpg"
+  },
+  {
+    "acId": "36107",
+    "constituency": "Wardhannapet",
+    "name": "K.R. Nagaraj",
+    "party": "INC",
+    "yearsInOffice": null,
+    "photoUrl": "https://admin-legislature.telangana.gov.in/preview.tsl?filePath=photoPath&fileName=16/3568.jpg"
+  },
+  {
+    "acId": "36108",
+    "constituency": "Bhupalpalle",
+    "name": "Gandra Satyanarayana Rao",
+    "party": "INC",
+    "yearsInOffice": null,
+    "photoUrl": "https://admin-legislature.telangana.gov.in/preview.tsl?filePath=photoPath&fileName=16/3534.jpg"
+  },
+  {
+    "acId": "36109",
+    "constituency": "Mulug",
+    "name": "Danasari Anasuya Seethakka",
+    "party": "INC",
+    "yearsInOffice": null,
+    "photoUrl": "https://admin-legislature.telangana.gov.in/preview.tsl?filePath=photoPath&fileName=16/76.jpg"
+  },
+  {
+    "acId": "36110",
+    "constituency": "Pinapaka",
+    "name": "Payam Venkateswarlu",
+    "party": "INC",
+    "yearsInOffice": null,
+    "photoUrl": "https://admin-legislature.telangana.gov.in/preview.tsl?filePath=photoPath&fileName=16/2312.jpg"
+  },
+  {
+    "acId": "36111",
+    "constituency": "Yellandu",
+    "name": "Koram Kanakaiah",
+    "party": "INC",
+    "yearsInOffice": null,
+    "photoUrl": "https://admin-legislature.telangana.gov.in/preview.tsl?filePath=photoPath&fileName=16/3090.jpg"
+  },
+  {
+    "acId": "36112",
+    "constituency": "Khammam",
+    "name": "Tummala Nageswara Rao",
+    "party": "INC",
+    "yearsInOffice": null,
+    "photoUrl": "https://admin-legislature.telangana.gov.in/preview.tsl?filePath=photoPath&fileName=16/1092.jpg"
+  },
+  {
+    "acId": "36113",
+    "constituency": "Palair",
+    "name": "Ponguleti Srinivasa Reddy",
+    "party": "INC",
+    "yearsInOffice": null,
+    "photoUrl": "https://admin-legislature.telangana.gov.in/preview.tsl?filePath=photoPath&fileName=16/3584.jpg"
+  },
+  {
+    "acId": "36114",
+    "constituency": "Madhira",
+    "name": "Bhatti Vikramarka Mallu",
+    "party": "INC",
+    "yearsInOffice": null,
+    "photoUrl": "https://admin-legislature.telangana.gov.in/preview.tsl?filePath=photoPath&fileName=16/434.jpg"
+  },
+  {
+    "acId": "36115",
+    "constituency": "Wyra",
+    "name": "Ramdas Maloth",
+    "party": "INC",
+    "yearsInOffice": null,
+    "photoUrl": "https://admin-legislature.telangana.gov.in/preview.tsl?filePath=photoPath&fileName=16/3567.jpg"
+  },
+  {
+    "acId": "36116",
+    "constituency": "Sathupalle",
+    "name": "Matta Ragamayee",
+    "party": "INC",
+    "yearsInOffice": 3,
+    "photoUrl": "https://admin-legislature.telangana.gov.in/preview.tsl?filePath=photoPath&fileName=16/3579.jpg"
+  },
+  {
+    "acId": "36117",
+    "constituency": "Kothagudem",
+    "name": "Kunamneni Sambasiva Rao",
+    "party": "CPI",
+    "yearsInOffice": null,
+    "photoUrl": "https://admin-legislature.telangana.gov.in/preview.tsl?filePath=photoPath&fileName=16/1702.jpg"
+  },
+  {
+    "acId": "36118",
+    "constituency": "Aswaraopeta",
+    "name": "Adinarayana Jare",
+    "party": "INC",
+    "yearsInOffice": null,
+    "photoUrl": "https://admin-legislature.telangana.gov.in/preview.tsl?filePath=photoPath&fileName=16/3530.jpg"
+  },
+  {
+    "acId": "36119",
+    "constituency": "Bhadrachalam",
+    "name": "Dr. Tellam Venkata Rao",
+    "party": "BRS",
+    "yearsInOffice": null,
+    "photoUrl": "https://admin-legislature.telangana.gov.in/preview.tsl?filePath=photoPath&fileName=16/3532.jpg"
+  }
+]

@@ -14,6 +14,7 @@ import { runPipelineStreaming } from "@/ml/pipeline/run-streaming";
 import { uploadImage } from "@/ml/pipeline/storage";
 import { extractGpsFromExif } from "@/ml/pipeline/exif";
 import { notifyOnReportCreatedAsync } from "@/lib/notifications/notifyOnReportCreated";
+import { findMlaRecordByConstituency } from "@/lib/mlaStats";
 
 export const maxDuration = 60;
 
@@ -275,6 +276,9 @@ export async function POST(req: NextRequest) {
           );
 
           const dbStart = Date.now();
+          const dbMla = await findMlaRecordByConstituency(
+            locationData?.constituency?.acName
+          );
 
           const report = await prisma.report.create({
             data: {
@@ -285,8 +289,10 @@ export async function POST(req: NextRequest) {
               tags: reportData.tags,
 
               areaName: locationData?.ward?.wardName || "Unknown",
-              constituencyName: locationData?.constituency?.acName,
-              mlaName: mlaData?.name,
+              assignedMlaId: dbMla?.id ?? null,
+              constituencyName:
+                dbMla?.constituency ?? locationData?.constituency?.acName,
+              mlaName: dbMla?.name ?? mlaData?.name,
               latitude,
               longitude,
               locationSource: locationSource as any,

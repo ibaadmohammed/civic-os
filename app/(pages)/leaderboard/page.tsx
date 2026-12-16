@@ -19,6 +19,7 @@ import {
   TrendingUp,
   ChevronUp,
   ChevronDown,
+  ChevronLeft,
   ChevronRight,
   Building2,
   Search,
@@ -120,12 +121,30 @@ function SectionHeading({
   );
 }
 
+const LEADERBOARD_PAGE_SIZE = 15;
+const DIRECTORY_PAGE_SIZE = 12;
+
+function buildLeaderboardHref(params: {
+  sort?: string;
+  q?: string;
+  page?: number;
+  dirPage?: number;
+}) {
+  const sp = new URLSearchParams();
+  if (params.sort && params.sort !== "overall") sp.set("sort", params.sort);
+  if (params.q && params.q.trim()) sp.set("q", params.q.trim());
+  if (params.page && params.page > 1) sp.set("page", String(params.page));
+  if (params.dirPage && params.dirPage > 1) sp.set("dirPage", String(params.dirPage));
+  const qs = sp.toString();
+  return qs ? `/leaderboard?${qs}` : "/leaderboard";
+}
+
 export default async function LeaderboardPage({
   searchParams,
 }: {
-  searchParams: Promise<{ sort?: string; q?: string }>;
+  searchParams: Promise<{ sort?: string; q?: string; page?: string; dirPage?: string }>;
 }) {
-  const { sort = "overall", q } = await searchParams;
+  const { sort = "overall", q, page, dirPage } = await searchParams;
 
   const sortKey = (
     ["overall", "rate", "fixed", "ignored", "reopened"].includes(sort)
@@ -135,6 +154,17 @@ export default async function LeaderboardPage({
 
   const mlas = await getMlaStatsFromReports();
   const sorted = sortMlas(mlas, sortKey);
+
+  const totalLeaderboardPages = Math.max(1, Math.ceil(sorted.length / LEADERBOARD_PAGE_SIZE));
+  const currentPage = Math.min(
+    totalLeaderboardPages,
+    Math.max(1, Number.parseInt(page ?? "1", 10) || 1)
+  );
+  const leaderboardStart = (currentPage - 1) * LEADERBOARD_PAGE_SIZE;
+  const paginatedLeaderboard = sorted.slice(
+    leaderboardStart,
+    leaderboardStart + LEADERBOARD_PAGE_SIZE
+  );
 
   const top5 = [...mlas]
     .sort((a, b) => b.resolutionRate - a.resolutionRate)
@@ -157,6 +187,14 @@ export default async function LeaderboardPage({
   const sortedAuthMlas = [...filteredMlas].sort(
     (a, b) => b.resolutionRate - a.resolutionRate
   );
+
+  const totalDirPages = Math.max(1, Math.ceil(sortedAuthMlas.length / DIRECTORY_PAGE_SIZE));
+  const currentDirPage = Math.min(
+    totalDirPages,
+    Math.max(1, Number.parseInt(dirPage ?? "1", 10) || 1)
+  );
+  const dirStart = (currentDirPage - 1) * DIRECTORY_PAGE_SIZE;
+  const paginatedAuthMlas = sortedAuthMlas.slice(dirStart, dirStart + DIRECTORY_PAGE_SIZE);
 
   const now = new Date();
   const thisMonthStart = new Date(now.getFullYear(), now.getMonth(), 1);
@@ -475,6 +513,18 @@ export default async function LeaderboardPage({
                             {index + 1}
                           </span>
 
+                          <div className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-border bg-muted text-xs font-semibold text-primary">
+                            {mla.photoUrl ? (
+                              <img
+                                src={mla.photoUrl}
+                                alt={mla.mlaName}
+                                className="h-full w-full object-cover"
+                              />
+                            ) : (
+                              mla.mlaName.charAt(0)
+                            )}
+                          </div>
+
                           <div className="min-w-0">
                             <p className="truncate text-sm font-semibold text-foreground group-hover:text-primary">
                               {mla.mlaName}
@@ -526,6 +576,18 @@ export default async function LeaderboardPage({
                           <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-rose-500/10 text-xs font-bold text-rose-500">
                             {index + 1}
                           </span>
+
+                          <div className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-border bg-muted text-xs font-semibold text-primary">
+                            {mla.photoUrl ? (
+                              <img
+                                src={mla.photoUrl}
+                                alt={mla.mlaName}
+                                className="h-full w-full object-cover"
+                              />
+                            ) : (
+                              mla.mlaName.charAt(0)
+                            )}
+                          </div>
 
                           <div className="min-w-0">
                             <p className="truncate text-sm font-semibold text-foreground group-hover:text-primary">
@@ -691,8 +753,8 @@ export default async function LeaderboardPage({
                 <>
                   {/* Mobile leaderboard */}
                   <div className="divide-y divide-border lg:hidden">
-                    {sorted.map((mla, index) => {
-                      const rank = index + 1;
+                    {paginatedLeaderboard.map((mla, index) => {
+                      const rank = leaderboardStart + index + 1;
                       const isTopThree = rank <= 3;
 
                       return (
@@ -770,8 +832,8 @@ export default async function LeaderboardPage({
                       </thead>
 
                       <tbody>
-                        {sorted.map((mla, index) => {
-                          const rank = index + 1;
+                        {paginatedLeaderboard.map((mla, index) => {
+                          const rank = leaderboardStart + index + 1;
                           const isTopThree = rank <= 3;
 
                           return (
@@ -877,6 +939,43 @@ export default async function LeaderboardPage({
                       </tbody>
                     </table>
                   </div>
+
+                  {totalLeaderboardPages > 1 && (
+                    <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border px-5 py-4">
+                      <p className="text-xs text-muted-foreground">
+                        Showing {leaderboardStart + 1}–{Math.min(leaderboardStart + LEADERBOARD_PAGE_SIZE, sorted.length)} of {sorted.length} representatives
+                      </p>
+                      <div className="flex items-center gap-2">
+                        <Link
+                          href={buildLeaderboardHref({ sort, q, page: Math.max(1, currentPage - 1), dirPage: currentDirPage })}
+                          aria-disabled={currentPage <= 1}
+                          className={`inline-flex items-center gap-1 rounded-lg border border-border px-3 py-1.5 text-xs font-medium transition-colors ${
+                            currentPage <= 1
+                              ? "pointer-events-none opacity-40"
+                              : "bg-card text-foreground hover:bg-muted"
+                          }`}
+                        >
+                          <ChevronLeft size={14} />
+                          Prev
+                        </Link>
+                        <span className="px-2 text-xs font-medium text-muted-foreground">
+                          Page {currentPage} of {totalLeaderboardPages}
+                        </span>
+                        <Link
+                          href={buildLeaderboardHref({ sort, q, page: Math.min(totalLeaderboardPages, currentPage + 1), dirPage: currentDirPage })}
+                          aria-disabled={currentPage >= totalLeaderboardPages}
+                          className={`inline-flex items-center gap-1 rounded-lg border border-border px-3 py-1.5 text-xs font-medium transition-colors ${
+                            currentPage >= totalLeaderboardPages
+                              ? "pointer-events-none opacity-40"
+                              : "bg-card text-foreground hover:bg-muted"
+                          }`}
+                        >
+                          Next
+                          <ChevronRight size={14} />
+                        </Link>
+                      </div>
+                    </div>
+                  )}
                 </>
               )}
             </div>
@@ -1017,8 +1116,11 @@ export default async function LeaderboardPage({
                   </p>
                 </div>
               ) : (
+                <>
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
-                  {sortedAuthMlas.map((mla, index) => (
+                  {paginatedAuthMlas.map((mla, index) => {
+                    const globalRank = dirStart + index + 1;
+                    return (
                     <Link
                       key={`${mla.mlaName}-${mla.constituency}`}
                       href={`/authorities/mla/${mla.slug}`}
@@ -1043,10 +1145,10 @@ export default async function LeaderboardPage({
                             )}
                           </div>
 
-                          {index < 3 && (
+                          {globalRank <= 3 && (
                             <span className="inline-flex items-center gap-1 rounded-lg bg-amber-500/10 px-2.5 py-1.5 text-[10px] font-bold text-amber-600">
                               <Trophy size={12} />
-                              Rank #{index + 1}
+                              Rank #{globalRank}
                             </span>
                           )}
                         </div>
@@ -1107,8 +1209,47 @@ export default async function LeaderboardPage({
                         </div>
                       </div>
                     </Link>
-                  ))}
+                    );
+                  })}
                 </div>
+
+                {totalDirPages > 1 && (
+                  <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-card px-5 py-4">
+                    <p className="text-xs text-muted-foreground">
+                      Showing {dirStart + 1}–{Math.min(dirStart + DIRECTORY_PAGE_SIZE, sortedAuthMlas.length)} of {sortedAuthMlas.length} representatives
+                    </p>
+                    <div className="flex items-center gap-2">
+                      <Link
+                        href={buildLeaderboardHref({ sort, q, page: currentPage, dirPage: Math.max(1, currentDirPage - 1) })}
+                        aria-disabled={currentDirPage <= 1}
+                        className={`inline-flex items-center gap-1 rounded-lg border border-border px-3 py-1.5 text-xs font-medium transition-colors ${
+                          currentDirPage <= 1
+                            ? "pointer-events-none opacity-40"
+                            : "bg-card text-foreground hover:bg-muted"
+                        }`}
+                      >
+                        <ChevronLeft size={14} />
+                        Prev
+                      </Link>
+                      <span className="px-2 text-xs font-medium text-muted-foreground">
+                        Page {currentDirPage} of {totalDirPages}
+                      </span>
+                      <Link
+                        href={buildLeaderboardHref({ sort, q, page: currentPage, dirPage: Math.min(totalDirPages, currentDirPage + 1) })}
+                        aria-disabled={currentDirPage >= totalDirPages}
+                        className={`inline-flex items-center gap-1 rounded-lg border border-border px-3 py-1.5 text-xs font-medium transition-colors ${
+                          currentDirPage >= totalDirPages
+                            ? "pointer-events-none opacity-40"
+                            : "bg-card text-foreground hover:bg-muted"
+                        }`}
+                      >
+                        Next
+                        <ChevronRight size={14} />
+                      </Link>
+                    </div>
+                  </div>
+                )}
+                </>
               )}
             </div>
           </section>

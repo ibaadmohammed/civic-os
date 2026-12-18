@@ -10,7 +10,9 @@
     "seed": "tsx prisma/seed.ts",
     "seed:demo": "tsx prisma/seed-demo-only.ts",
     "seed:add-demo": "tsx prisma/add-demo-report.ts",
-    "check:reports": "tsx prisma/check-reports.ts"
+    "check:reports": "tsx prisma/check-reports.ts",
+    "try:routing": "node --conditions=react-server --import tsx scripts/demo/try-routing.ts",
+    "try:escalation": "node --conditions=react-server --import tsx scripts/demo/try-escalation.ts"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"
@@ -21,8 +23,6 @@
     "@tanstack/react-query": "^5.108.7",
     "@turf/boolean-point-in-polygon": "^7.3.4",
     "@turf/turf": "^7.5.1",
-    "@upstash/ratelimit": "^2.2.4",
-    "@upstash/redis": "^1.41.1",
     "@vercel/blob": "^2.4.0",
     "bcrypt": "^6.0.0",
     "class-variance-authority": "^0.7.1",
@@ -32,7 +32,6 @@
     "framer-motion": "^12.38.0",
     "groq-sdk": "^1.6.0",
     "leaflet": "^1.9.4",
-    "leaflet.heat": "^0.2.0",
     "lucide-react": "^0.574.0",
     "next": "16.1.6",
     "next-auth": "^4.24.13",
@@ -53,7 +52,6 @@
     "@tanstack/react-query-devtools": "^5.108.7",
     "@types/bcrypt": "^6.0.0",
     "@types/leaflet": "^1.9.21",
-    "@types/leaflet.heat": "^0.2.5",
     "@types/node": "^20",
     "@types/qrcode": "^1.5.6",
     "@types/react": "^19.2.17",

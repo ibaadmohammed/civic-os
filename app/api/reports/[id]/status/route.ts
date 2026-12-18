@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import type { Prisma, ReportStatus } from "@prisma/client";
 
 import { prisma } from "@/lib/prisma";
 import { requireServerSession } from "@/lib/auth/server";
@@ -13,7 +14,7 @@ export async function PATCH(
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  const user = session.user as any;
+  const user = session.user;
 
   
   const dbUser = await prisma.user.findUnique({
@@ -42,6 +43,13 @@ export async function PATCH(
   const issue = await prisma.report.findUnique({ where: { id } });
   if (!issue) {
     return NextResponse.json({ error: "Issue not found" }, { status: 404 });
+  }
+
+  if (dbUser?.authorityBody === "MLA") {
+    return NextResponse.json(
+      { error: "MLAs cannot change report status" },
+      { status: 403 }
+    );
   }
 
   const allowedActions = getAllowedActions(dbUser, issue);
@@ -84,7 +92,10 @@ export async function PATCH(
     : [];
 
   
-  const updateData: any = { status: newStatus, updatedAt: new Date() };
+  const updateData: Prisma.ReportUncheckedUpdateInput = {
+    status: newStatus as ReportStatus,
+    updatedAt: new Date(),
+  };
 
   if (newStatus === "RESOLVED_PENDING_VERIFICATION") {
     updateData.fixPhotoUrl = fixPhotoUrl;

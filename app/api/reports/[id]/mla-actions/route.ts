@@ -92,9 +92,11 @@ export async function POST(
   }
 
   const now = new Date();
-  const parts = [
-    `${user.name ?? "MLA"} ${ACTION_LABEL[action]} this escalated report.`,
-  ];
+  const isProactive = !report.escalated;
+  const actionText = isProactive
+    ? `${ACTION_LABEL[action]} this report proactively.`
+    : `${ACTION_LABEL[action]} this escalated report.`;
+  const parts = [`${user.name ?? "MLA"} ${actionText}`];
   if (note) parts.push(note);
   if (evidenceUrl) parts.push(`Evidence: ${evidenceUrl}`);
   if (photoUrls.length > 0) parts.push(`${photoUrls.length} photo(s) attached.`);

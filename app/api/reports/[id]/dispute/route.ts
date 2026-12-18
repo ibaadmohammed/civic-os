@@ -47,6 +47,17 @@ export async function POST(
     );
   }
 
+  await prisma.issueTimeline.create({
+    data: {
+      issueId: id,
+      actorId: user.id,
+      actorName: user.name || "Citizen",
+      actorRole: "CITIZEN",
+      action: "REJECTION_DISPUTED",
+      note: "Citizen disputed the rejection.",
+    },
+  });
+
   const updated = await prisma.report.findUniqueOrThrow({ where: { id } });
   return NextResponse.json({ report: updated });
 }

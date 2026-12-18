@@ -275,6 +275,8 @@ enum TimelineAction {
   MLA_ACKNOWLEDGED
   MLA_FORWARDED
   MLA_FOLLOWED_UP
+  DEPARTMENT_NOTE
+  REJECTION_DISPUTED
 }
 
 enum LocationSource {

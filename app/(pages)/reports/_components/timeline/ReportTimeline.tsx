@@ -1,12 +1,10 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { Fragment, useEffect, useMemo, useState } from "react";
 import { useSession } from "next-auth/react";
-import { motion, useReducedMotion } from "framer-motion";
 import {
   AlertTriangle,
   Camera,
-  CheckCircle2,
   Clock3,
   Landmark,
   Timer,
@@ -22,12 +20,14 @@ import {
   formatDurationShort,
   formatExact,
   formatRelative,
+  type TimelineActor,
   type TimelineActorType,
   type TimelineAuthorities,
-  type TimelineDeadline,
+  type TimelineClock,
+  type TimelineConnector,
+  type TimelineEvent,
   type TimelineEventInput,
   type TimelineReportInput,
-  type TimelineStep,
   type TimelineViewModel,
 } from "@/lib/reports/timeline";
 
@@ -79,12 +79,22 @@ function Avatar({
   actor,
   size = "md",
 }: {
-  actor: TimelineStep["actor"];
+  actor: TimelineActor;
   size?: "md" | "sm";
 }) {
   const dim = size === "md" ? "w-10 h-10" : "w-6 h-6";
   const iconSize = size === "md" ? 17 : 11;
   const base = `${dim} rounded-full flex items-center justify-center font-bold overflow-hidden shrink-0`;
+
+  if (actor.type === "department") {
+    return (
+      <AuthorityAvatar
+        name={actor.name}
+        src={actor.imageUrl}
+        size={size === "md" ? 40 : 24}
+      />
+    );
+  }
 
   if (actor.imageUrl) {
     return (
@@ -123,16 +133,6 @@ function Avatar({
     );
   }
 
-  if (actor.type === "department") {
-    return (
-      <AuthorityAvatar
-        name={actor.name}
-        src={actor.imageUrl}
-        size={size === "md" ? 40 : 24}
-      />
-    );
-  }
-
   return (
     <div
       className={`${base} bg-[var(--surface-muted)] text-[var(--text-muted)] ring-2 ring-[var(--surface)]`}
@@ -142,47 +142,29 @@ function Avatar({
   );
 }
 
-function DeadlineClock({
-  deadline,
+function ActiveClock({
+  clock,
   now,
 }: {
-  deadline: TimelineDeadline | null;
+  clock: TimelineClock | null;
   now: number | null;
 }) {
-  if (!deadline || deadline.kind === "none") {
+  if (!clock || !clock.endsAt) {
     return (
       <div className="flex items-center gap-2 text-xs font-medium text-[var(--text-muted)]">
-        <Clock3 size={14} /> No active deadline
+        <Clock3 size={14} /> No active clock
       </div>
     );
   }
 
-  if (deadline.kind === "resolved") {
-    return (
-      <div className="flex items-center gap-3">
-        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-green-500/10 text-green-600 dark:text-green-400">
-          <CheckCircle2 size={19} />
-        </div>
-        <div className="min-w-0">
-          <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--text-muted)]">
-            {deadline.label}
-          </p>
-          <p className="text-base font-bold tabular-nums text-green-600 dark:text-green-400">
-            {formatDurationShort(deadline.resolvedMs ?? 0)}
-          </p>
-        </div>
-      </div>
-    );
-  }
-
-  if (now === null || !deadline.endsAt) {
+  if (now === null) {
     return <div className="h-12 rounded-xl bg-[var(--surface-muted)] animate-pulse" />;
   }
 
-  const endsMs = new Date(deadline.endsAt).getTime();
-  const startedMs = deadline.startedAt
-    ? new Date(deadline.startedAt).getTime()
-    : endsMs - deadline.windowMs;
+  const endsMs = new Date(clock.endsAt).getTime();
+  const startedMs = clock.startedAt
+    ? new Date(clock.startedAt).getTime()
+    : endsMs - clock.windowMs;
   const remaining = endsMs - now;
   const total = Math.max(endsMs - startedMs, 1);
   const fraction = Math.min(Math.max(remaining / total, 0), 1);
@@ -217,7 +199,7 @@ function DeadlineClock({
       </div>
       <div className="min-w-0 flex-1">
         <p className="truncate text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--text-muted)]">
-          {deadline.label}
+          {clock.label}
         </p>
         <p
           className={`text-base font-bold tabular-nums leading-tight ${tone.text}`}
@@ -236,164 +218,123 @@ function DeadlineClock({
   );
 }
 
-function StepCard({
-  step,
+function accentBorder(accent: TimelineEvent["accent"]): string {
+  switch (accent) {
+    case "danger":
+      return "border-red-500/30";
+    case "mla":
+      return "border-violet-500/25";
+    case "restart":
+      return "border-amber-500/25";
+    default:
+      return "border-[var(--border)]";
+  }
+}
+
+function EventCard({
+  event,
   nowMs,
   onPhoto,
 }: {
-  step: TimelineStep;
+  event: TimelineEvent;
   nowMs: number;
   onPhoto: (url: string) => void;
 }) {
-  const muted = step.state === "upcoming";
-  const isCurrent = step.state === "current";
-  const isOverdue = step.state === "overdue";
-  const isFailed = step.state === "failed";
-
-  const actorChip =
-    "bg-green-700 text-white border-green-700 dark:bg-green-600 dark:border-green-600";
-
-  const stateBadge = isFailed
-    ? "bg-red-500/10 text-red-600 border-red-500/20 dark:text-red-400"
-    : isOverdue
-      ? "bg-red-500/10 text-red-600 border-red-500/20 dark:text-red-400"
-      : isCurrent
-        ? "bg-green-500/10 text-green-700 border-green-500/20 dark:text-green-300"
-        : step.state === "done"
-          ? "bg-green-500/10 text-green-700 border-green-500/20 dark:text-green-300"
-          : "bg-[var(--surface-muted)] text-[var(--text-body)] border-[var(--border)]";
-
-  const stateLabel = isFailed
-    ? "Failed"
-    : isOverdue
-      ? "Overdue"
-      : isCurrent
-        ? "In progress"
-        : step.state === "done"
-          ? "Completed"
-          : "Upcoming";
-
-  const nodeClass = isFailed
-    ? "border-red-500/40 bg-red-500/10 text-red-600 dark:text-red-400"
-    : isOverdue
-      ? "border-red-500/40 bg-red-500/10 text-red-600 dark:text-red-400"
-      : isCurrent
-        ? "border-green-500/40 bg-green-500/10 text-green-600 dark:text-green-400"
-        : step.state === "done"
-          ? "border-green-500/40 bg-green-500/10 text-green-600 dark:text-green-400"
-          : "border-[var(--border)] bg-[var(--surface-muted)] text-[var(--text-muted)]";
-
-  const cardBorder = isFailed || isOverdue
-    ? "border-red-500/25"
-    : isCurrent || step.state === "done"
-      ? step.actor.type === "mla"
-        ? "border-violet-500/25"
-        : step.actor.type === "department"
-          ? "border-sky-500/25"
-          : step.actor.type === "citizen"
-            ? "border-green-500/25"
-            : "border-[var(--border)]"
-      : "border-[var(--border)]";
-
-  const cardSurface = muted
-    ? "bg-[var(--surface)] opacity-70"
-    : "bg-[var(--surface)]";
+  const isDanger = event.accent === "danger";
+  const isRestart = event.accent === "restart";
 
   return (
-    <li
-      aria-current={isCurrent ? "step" : undefined}
-      className="relative grid grid-cols-[44px_minmax(0,1fr)] gap-3 pb-5 last:pb-0 sm:grid-cols-[52px_minmax(0,1fr)] sm:gap-4"
-    >
-      <div className="relative z-10 flex flex-col items-center">
-       
+    <li className="relative grid grid-cols-[44px_minmax(0,1fr)] gap-3 pb-5 last:pb-0 sm:grid-cols-[52px_minmax(0,1fr)] sm:gap-4">
+      <span
+        className={`absolute left-[21px] top-0 bottom-0 w-0 border-l-2 sm:left-[25px] ${
+          isDanger
+            ? "border-red-500/50"
+            : isRestart
+              ? "border-amber-500/40"
+              : "border-[var(--border)]"
+        }`}
+        aria-hidden="true"
+      />
+      <div className="relative z-10 flex flex-col items-center pt-1">
+        <Avatar actor={event.actor} />
         <span
-          className={`mt-1.5 rounded-full border px-2 py-0.5 text-[9px] font-bold uppercase tracking-wide ${actorChip}`}
+          className={`mt-1.5 rounded-full border px-2 py-0.5 text-[9px] font-bold uppercase tracking-wide ${
+            event.actor.type === "mla"
+              ? "bg-violet-600 text-white border-violet-600 dark:bg-violet-500 dark:border-violet-500"
+              : event.actor.type === "department"
+                ? "bg-sky-600 text-white border-sky-600 dark:bg-sky-500 dark:border-sky-500"
+                : event.actor.type === "citizen"
+                  ? "bg-green-700 text-white border-green-700 dark:bg-green-600 dark:border-green-600"
+                  : "bg-slate-600 text-white border-slate-600 dark:bg-slate-500 dark:border-slate-500"
+          }`}
         >
-          {ROLE_LABEL[step.actor.type]}
+          {ROLE_LABEL[event.actor.type]}
         </span>
       </div>
 
       <article
-        className={`relative min-w-0 rounded-xl border ${cardBorder} ${cardSurface} p-4 shadow-sm sm:p-5`}
+        className={`relative min-w-0 rounded-xl border ${accentBorder(event.accent)} bg-[var(--surface)] p-4 shadow-sm sm:p-5`}
       >
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div className="flex min-w-0 flex-wrap items-center gap-2">
-            <span
-              className={`inline-flex items-center rounded-md border px-2 py-1 text-[9px] font-bold uppercase tracking-wider ${stateBadge}`}
-            >
-              {stateLabel}
-            </span>
-            {step.chip && (
-              <span className="rounded-md border border-[var(--border)] bg-[var(--surface-muted)] px-2 py-1 text-[10px] font-semibold text-[var(--text-body)]">
-                {step.chip}
+            {isDanger && (
+              <span className="inline-flex items-center rounded-md border border-red-500/20 bg-red-500/10 px-2 py-1 text-[9px] font-bold uppercase tracking-wider text-red-600 dark:text-red-400">
+                Attention
               </span>
             )}
+            {isRestart && (
+              <span className="inline-flex items-center rounded-md border border-amber-500/20 bg-amber-500/10 px-2 py-1 text-[9px] font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">
+                Restart
+              </span>
+            )}
+            {event.chips.map((chip) => (
+              <span
+                key={chip}
+                className="rounded-md border border-[var(--border)] bg-[var(--surface-muted)] px-2 py-1 text-[10px] font-semibold text-[var(--text-body)]"
+              >
+                {chip}
+              </span>
+            ))}
           </div>
-          {step.timestamp && (
-            <p className="shrink-0 text-[10px] font-medium tabular-nums text-[var(--text-muted)]">
-              {formatRelative(step.timestamp, nowMs)}
-            </p>
-          )}
+          <p className="shrink-0 text-[10px] font-medium tabular-nums text-[var(--text-muted)]">
+            {formatRelative(event.occurredAt, nowMs)}
+          </p>
         </div>
 
         <h4 className="mt-2.5 text-sm font-bold leading-snug text-[var(--text-heading)] sm:text-[15px]">
-          {step.title}
+          {event.title}
         </h4>
         <p className="mt-1.5 text-[13px] leading-relaxed text-[var(--text-body)]">
-          {step.description}
+          {event.description}
         </p>
 
         <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border)] pt-3">
           <div className="flex min-w-0 items-center gap-2.5">
-            <Avatar actor={step.actor} size="sm" />
+            <Avatar actor={event.actor} size="sm" />
             <div className="min-w-0">
               <p className="truncate text-xs font-bold text-[var(--text-heading)]">
-                {step.actor.name}
+                {event.actor.name}
               </p>
               <p className="text-[10px] font-medium text-[var(--text-muted)]">
-                {ROLE_LABEL[step.actor.type]}
+                {ROLE_LABEL[event.actor.type]}
               </p>
             </div>
           </div>
-          {step.timestamp && (
-            <p className="text-[10px] font-medium tabular-nums text-[var(--text-muted)]">
-              {formatExact(step.timestamp)}
-            </p>
-          )}
+          <p className="text-[10px] font-medium tabular-nums text-[var(--text-muted)]">
+            {formatExact(event.occurredAt)}
+          </p>
         </div>
 
-        {(step.durationMs !== null && step.state !== "upcoming" ||
-          step.expectedBy) && (
-          <div className="mt-3 flex flex-wrap gap-2">
-            {step.durationMs !== null && step.state !== "upcoming" && (
-              <span className="rounded-md border border-[var(--border)] bg-[var(--surface-muted)] px-2.5 py-1 text-[10px] font-semibold text-[var(--text-body)]">
-                {step.state === "done" ? "Completed in" : "Time elapsed"}{" "}
-                {formatDurationShort(step.durationMs)}
-              </span>
-            )}
-            {isOverdue && step.expectedBy && (
-              <span className="rounded-md border border-red-500/20 bg-red-500/10 px-2.5 py-1 text-[10px] font-semibold text-red-600 dark:text-red-400">
-                Was due {formatExact(step.expectedBy)}
-              </span>
-            )}
-            {(step.state === "upcoming" || isCurrent) && step.expectedBy && (
-              <span className="rounded-md border border-[var(--border)] bg-[var(--surface-muted)] px-2.5 py-1 text-[10px] font-semibold text-[var(--text-body)]">
-                Expected by {formatExact(step.expectedBy)}
-              </span>
-            )}
-          </div>
-        )}
-
-        {step.photoUrl && (
+        {event.photoUrl && (
           <button
             type="button"
-            onClick={() => onPhoto(step.photoUrl!)}
+            onClick={() => onPhoto(event.photoUrl!)}
             className="mt-4 flex w-full items-center gap-3 rounded-lg border border-[var(--border)] bg-[var(--surface-muted)] p-2 text-left transition-colors hover:bg-[var(--surface-hover)] sm:w-auto"
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src={step.photoUrl}
-              alt={`${step.title} photo`}
+              src={event.photoUrl}
+              alt={`${event.title} photo`}
               className="h-14 w-16 rounded-md object-cover"
             />
             <span className="pr-3 text-xs font-semibold text-[var(--text-body)]">
@@ -407,6 +348,78 @@ function StepCard({
   );
 }
 
+function ConnectorRow({
+  connector,
+  now,
+}: {
+  connector: TimelineConnector;
+  now: number | null;
+}) {
+  const isOverdue = connector.variant === "overdue";
+  const isWaiting = connector.variant === "waiting";
+
+  const lineClass = isOverdue
+    ? "border-dashed border-red-500"
+    : isWaiting
+      ? "border-dashed border-green-500"
+      : "border-[var(--border)]";
+
+  return (
+    <li className="relative grid grid-cols-[44px_minmax(0,1fr)] gap-3 pb-5 sm:grid-cols-[52px_minmax(0,1fr)] sm:gap-4">
+      <span
+        className={`absolute left-[21px] top-0 bottom-0 w-0 border-l-2 sm:left-[25px] ${lineClass}`}
+        aria-hidden="true"
+      />
+      <div />
+      <div>
+        {isWaiting && connector.clock ? (
+          <div className="flex items-center gap-2 rounded-lg border border-green-500/20 bg-green-500/5 px-3 py-2">
+            <Timer size={13} className="shrink-0 text-green-600 dark:text-green-400" />
+            <WaitingLabel clock={connector.clock} now={now} />
+          </div>
+        ) : connector.label ? (
+          <div
+            className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider ${
+              isOverdue
+                ? "border-red-500/20 bg-red-500/10 text-red-600 dark:text-red-400"
+                : "border-[var(--border)] bg-[var(--surface-muted)] text-[var(--text-body)]"
+            }`}
+          >
+            {isOverdue && <AlertTriangle size={11} />}
+            {connector.label}
+          </div>
+        ) : null}
+      </div>
+    </li>
+  );
+}
+
+function WaitingLabel({
+  clock,
+  now,
+}: {
+  clock: TimelineClock;
+  now: number | null;
+}) {
+  if (now === null || !clock.endsAt) {
+    return <span className="text-xs font-semibold text-[var(--text-body)]">{clock.label}</span>;
+  }
+  const remaining = new Date(clock.endsAt).getTime() - now;
+  const parts = formatClockParts(Math.abs(remaining));
+  const overdue = remaining < 0;
+  return (
+    <span
+      className={`text-xs font-semibold tabular-nums ${
+        overdue ? "text-red-600 dark:text-red-400" : "text-green-700 dark:text-green-300"
+      }`}
+    >
+      {clock.label}:{" "}
+      {overdue ? "overdue by " : ""}
+      {parts.d}d {parts.h}h {parts.m}m {parts.s}s
+    </span>
+  );
+}
+
 export default function ReportTimeline({
   report,
   events,
@@ -416,7 +429,6 @@ export default function ReportTimeline({
   events: TimelineEventInput[];
   authorities?: TimelineAuthorities;
 }) {
-  const reduceMotion = useReducedMotion() ?? false;
   const { data: session } = useSession();
   const { openLightbox, lightboxImage, closeLightbox } = useUIStore();
   const now = useNow(1000);
@@ -442,12 +454,6 @@ export default function ReportTimeline({
     [enrichedReport, events, authorities, now]
   );
 
-  const doneCount = model
-    ? model.steps.filter((s) => s.state === "done").length
-    : 0;
-  const fillFraction = model?.steps.length
-    ? Math.min(doneCount / model.steps.length, 1)
-    : 0;
   const nowMs = now ?? 0;
 
   if (!model) {
@@ -466,6 +472,8 @@ export default function ReportTimeline({
     );
   }
 
+  const eventCount = model.events.length;
+
   return (
     <div className="overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-sm">
       <div className="flex items-center justify-between gap-3 border-b border-[var(--border)] px-5 py-4">
@@ -475,10 +483,10 @@ export default function ReportTimeline({
           </div>
           <div className="min-w-0">
             <h3 className="text-sm font-bold text-[var(--text-heading)]">
-              Tracking timeline
+              Event timeline
             </h3>
             <p className="text-[11px] text-[var(--text-muted)]">
-              Every action and update on this report
+              {eventCount} {eventCount === 1 ? "event" : "events"} recorded
             </p>
           </div>
         </div>
@@ -498,25 +506,9 @@ export default function ReportTimeline({
           <p className="mt-1 text-2xl font-bold tracking-tight text-[var(--text-heading)] tabular-nums">
             {formatDurationShort(model.reportAgeMs)}
           </p>
-          <div className="mt-3 flex items-center gap-3">
-            <div className="h-2 max-w-[180px] flex-1 overflow-hidden rounded-full bg-[var(--surface-muted)]">
-              <motion.div
-                className="h-full rounded-full bg-green-500"
-                initial={reduceMotion ? false : { width: 0 }}
-                animate={{ width: `${fillFraction * 100}%` }}
-                transition={{
-                  duration: reduceMotion ? 0 : 0.9,
-                  ease: "easeOut",
-                }}
-              />
-            </div>
-            <p className="text-xs font-medium text-[var(--text-body)]">
-              {doneCount}/{model.steps.length} completed
-            </p>
-          </div>
         </div>
         <div className="flex items-center bg-[var(--surface)] px-5 py-4">
-          <DeadlineClock deadline={model.deadline} now={now} />
+          <ActiveClock clock={model.clock} now={now} />
         </div>
       </div>
 
@@ -526,26 +518,31 @@ export default function ReportTimeline({
             Activity history
           </p>
           <p className="text-[11px] font-medium text-[var(--text-muted)]">
-            {model.steps.length} events
+            {eventCount} events
           </p>
         </div>
-        <ol className="relative">
-          <div className="absolute bottom-3 left-[21px] top-3 w-[2px] rounded-full bg-[var(--border)] sm:left-[25px]" />
-          <motion.div
-            className="absolute left-[21px] top-3 w-[2px] origin-top rounded-full bg-green-500 sm:left-[25px]"
-            initial={reduceMotion ? false : { scaleY: 0 }}
-            animate={{ scaleY: fillFraction }}
-            transition={{ duration: reduceMotion ? 0 : 0.9, ease: "easeOut" }}
-            style={{ height: "calc(100% - 1.5rem)" }}
-          />
-          {model.steps.map((step) => (
-            <StepCard
-              key={step.id}
-              step={step}
-              nowMs={nowMs}
-              onPhoto={openLightbox}
-            />
-          ))}
+        <ol>
+          {model.events.map((event, index) => {
+            const connector =
+              index > 0 ? model.connectors[index] ?? null : null;
+            return (
+              <Fragment key={event.id}>
+                {connector && connector.variant !== "waiting" && (
+                  <ConnectorRow connector={connector} now={now} />
+                )}
+                <EventCard
+                  event={event}
+                  nowMs={nowMs}
+                  onPhoto={openLightbox}
+                />
+              </Fragment>
+            );
+          })}
+          {model.connectors
+            .filter((c) => c.variant === "waiting")
+            .map((connector) => (
+              <ConnectorRow key={connector.id} connector={connector} now={now} />
+            ))}
         </ol>
 
         {model.reopened && (

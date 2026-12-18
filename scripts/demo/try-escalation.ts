@@ -72,14 +72,14 @@ async function printStage(label: string, reportId: string) {
         dueAt: iso(report.dueAt),
         mlaDueAt: iso(report.mlaDueAt),
         mlaAcknowledgedAt: iso(report.mlaAcknowledgedAt),
-        deadline: vm.deadline
+        clock: vm.clock
           ? {
-              kind: vm.deadline.kind,
-              label: vm.deadline.label,
-              endsAt: vm.deadline.endsAt,
+              kind: vm.clock.kind,
+              label: vm.clock.label,
+              endsAt: vm.clock.endsAt,
             }
           : null,
-        steps: vm.steps.map((s) => `${s.id}:${s.state}`),
+        events: vm.events.map((e) => `${e.kind}:${e.occurredAt}`),
       },
       null,
       2

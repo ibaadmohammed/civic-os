@@ -7,10 +7,12 @@ export default function SidebarLayout({
   children,
   sidebar,
   navbar,
+  footer,
 }: {
   children: React.ReactNode;
   sidebar: React.ReactNode;
   navbar: React.ReactNode;
+  footer?: React.ReactNode;
 }) {
   const pathname = usePathname();
   const isAuthoritiesRoute =
@@ -18,8 +20,9 @@ export default function SidebarLayout({
 
   if (isAuthoritiesRoute) {
     return (
-      <div className="min-h-screen w-full max-w-[100vw] overflow-x-hidden bg-[var(--bg)] text-[var(--text-primary)] antialiased">
-        {children}
+      <div className="flex min-h-screen w-full max-w-[100vw] flex-col overflow-x-hidden bg-[var(--bg)] text-[var(--text-primary)] antialiased">
+        <div className="flex-1">{children}</div>
+        {footer}
       </div>
     );
   }
@@ -36,6 +39,8 @@ export default function SidebarLayout({
             {children}
           </div>
         </main>
+
+        {footer}
       </div>
     </div>
   );

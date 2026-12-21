@@ -1,0 +1,244 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1760 1400" width="1760" height="1400">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#d4d4d4" />
+    </marker>
+    <style>
+      .bg { fill: #121212; }
+      .box { fill: #181818; stroke: #d4d4d4; stroke-width: 1.4; rx: 4; ry: 4; }
+      .store { fill: #151515; stroke: #d4d4d4; stroke-width: 1.4; rx: 4; ry: 4; }
+      .pill { fill: #262626; stroke: #666666; stroke-width: 1; rx: 3; ry: 3; }
+      .title { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; font-size: 17px; font-weight: 700; fill: #ffffff; }
+      .subtitle { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; font-size: 12.5px; fill: #ededed; }
+      .bullet { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; font-size: 14px; fill: #ffffff; }
+      .code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 13.5px; font-weight: 500; fill: #ffffff; }
+      .route { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 12px; font-weight: 500; fill: #ffffff; }
+      .verb { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; font-size: 12px; font-weight: 700; fill: #ffffff; }
+      .edge-label { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; font-size: 11.5px; font-weight: 600; fill: #ffffff; letter-spacing: 0.3px; }
+      .line { fill: none; stroke: #c4c4c4; stroke-width: 1.45; stroke-linejoin: round; stroke-linecap: round; }
+      .halo { fill: #121212; }
+    </style>
+  </defs>
+
+  <rect class="bg" width="1760" height="1400" />
+
+  <!-- ==================== LEFT: CLIENT ==================== -->
+  <rect class="box" x="28" y="680" width="132" height="100" />
+  <text x="94" y="716" text-anchor="middle" class="title">Client</text>
+  <text x="94" y="740" text-anchor="middle" class="subtitle">Next.js UI</text>
+  <text x="94" y="760" text-anchor="middle" class="subtitle">TanStack · Zustand</text>
+
+  <!-- ==================== API RAIL ==================== -->
+  <rect class="box" x="204" y="24" width="206" height="1330" />
+  <text x="307" y="56" text-anchor="middle" class="title">API Layer /api/v1</text>
+  <line x1="220" y1="70" x2="394" y2="70" stroke="#404040" stroke-width="1" />
+  <text x="220" y="100" class="bullet">•</text>
+  <text x="238" y="100" class="subtitle">NextAuth session guard</text>
+  <text x="220" y="128" class="bullet">•</text>
+  <text x="238" y="128" class="subtitle">Role check: citizen / dept / MLA</text>
+  <text x="220" y="156" class="bullet">•</text>
+  <text x="238" y="156" class="subtitle">Input validation (zod)</text>
+  <text x="220" y="184" class="bullet">•</text>
+  <text x="238" y="184" class="subtitle">ok / fail envelope</text>
+  <text x="220" y="212" class="bullet">•</text>
+  <text x="238" y="212" class="subtitle">Streams: SSE + NDJSON</text>
+  <text x="220" y="252" class="subtitle">Thin routes only -</text>
+  <text x="220" y="270" class="subtitle">logic lives in server/services</text>
+
+  <!-- Client <-> API rail -->
+  <path class="line" d="M 160 730 L 204 730" marker-start="url(#arrow)" marker-end="url(#arrow)" />
+
+  <!-- ==================== SERVICES ==================== -->
+
+  <!-- 1. ML Pipeline -->
+  <rect class="box" x="700" y="24" width="360" height="220" />
+  <text x="880" y="50" text-anchor="middle" class="title">ML Pipeline</text>
+  <line x1="716" y1="62" x2="1044" y2="62" stroke="#404040" stroke-width="1" />
+  <text x="712" y="92" class="bullet">•</text><rect class="pill" x="726" y="76" width="104" height="24" /><text x="736" y="92" class="code">preprocess()</text>
+  <text x="712" y="122" class="bullet">•</text><rect class="pill" x="726" y="106" width="97" height="24" /><text x="736" y="122" class="code">gateImage()</text>
+  <text x="712" y="152" class="bullet">•</text><rect class="pill" x="726" y="136" width="118" height="24" /><text x="736" y="152" class="code">detectObjects()</text>
+  <text x="712" y="182" class="bullet">•</text><rect class="pill" x="726" y="166" width="111" height="24" /><text x="736" y="182" class="code">analyzeImage()</text>
+  <text x="712" y="212" class="bullet">•</text><rect class="pill" x="726" y="196" width="104" height="24" /><text x="736" y="212" class="code">fuseResults()</text>
+  <text x="736" y="236" class="subtitle">server/ml · Groq Qwen3-27B · Roboflow YOLO · NDJSON</text>
+
+  <!-- 2. Reports Service -->
+  <rect class="box" x="700" y="264" width="360" height="310" />
+  <text x="880" y="290" text-anchor="middle" class="title">Reports Service</text>
+  <line x1="716" y1="302" x2="1044" y2="302" stroke="#404040" stroke-width="1" />
+  <text x="712" y="332" class="bullet">•</text><rect class="pill" x="726" y="316" width="111" height="24" /><text x="736" y="332" class="code">createReport()</text>
+  <text x="712" y="362" class="bullet">•</text><rect class="pill" x="726" y="346" width="90" height="24" /><text x="736" y="362" class="code">getReport()</text>
+  <text x="712" y="392" class="bullet">•</text><rect class="pill" x="726" y="376" width="97" height="24" /><text x="736" y="392" class="code">addComment()</text>
+  <text x="712" y="422" class="bullet">•</text><rect class="pill" x="726" y="406" width="111" height="24" /><text x="736" y="422" class="code">toggleUpvote()</text>
+  <text x="712" y="452" class="bullet">•</text><rect class="pill" x="726" y="436" width="111" height="24" /><text x="736" y="452" class="code">updateStatus()</text>
+  <text x="712" y="482" class="bullet">•</text><rect class="pill" x="726" y="466" width="90" height="24" /><text x="736" y="482" class="code">verifyFix()</text>
+  <text x="712" y="512" class="bullet">•</text><rect class="pill" x="726" y="496" width="139" height="24" /><text x="736" y="512" class="code">departmentAction()</text>
+  <text x="712" y="542" class="bullet">•</text><rect class="pill" x="726" y="526" width="97" height="24" /><text x="736" y="542" class="code">mlaAction()</text>
+  <text x="736" y="566" class="subtitle">timeline · escalation · SLA rules</text>
+
+  <!-- 3. Rewards Service -->
+  <rect class="box" x="700" y="594" width="360" height="190" />
+  <text x="880" y="620" text-anchor="middle" class="title">Rewards Service</text>
+  <line x1="716" y1="632" x2="1044" y2="632" stroke="#404040" stroke-width="1" />
+  <text x="712" y="662" class="bullet">•</text><rect class="pill" x="726" y="646" width="104" height="24" /><text x="736" y="662" class="code">getRewards()</text>
+  <text x="712" y="692" class="bullet">•</text><rect class="pill" x="726" y="676" width="104" height="24" /><text x="736" y="692" class="code">getProfile()</text>
+  <text x="712" y="722" class="bullet">•</text><rect class="pill" x="726" y="706" width="132" height="24" /><text x="736" y="722" class="code">getLeaderboard()</text>
+  <text x="712" y="752" class="bullet">•</text><rect class="pill" x="726" y="736" width="125" height="24" /><text x="736" y="752" class="code">recordActivity()</text>
+  <text x="736" y="776" class="subtitle">points · badges · transactions</text>
+
+  <!-- 4. Dashboard & Civic Intelligence -->
+  <rect class="box" x="700" y="804" width="360" height="190" />
+  <text x="880" y="830" text-anchor="middle" class="title">Dashboard &amp; Civic Intelligence</text>
+  <line x1="716" y1="842" x2="1044" y2="842" stroke="#404040" stroke-width="1" />
+  <text x="712" y="872" class="bullet">•</text><rect class="pill" x="726" y="856" width="97" height="24" /><text x="736" y="872" class="code">getCharts()</text>
+  <text x="712" y="902" class="bullet">•</text><rect class="pill" x="726" y="886" width="111" height="24" /><text x="736" y="902" class="code">getHotspots()</text>
+  <text x="712" y="932" class="bullet">•</text><rect class="pill" x="726" y="916" width="139" height="24" /><text x="736" y="932" class="code">getRecentReports()</text>
+  <text x="712" y="962" class="bullet">•</text><rect class="pill" x="726" y="946" width="132" height="24" /><text x="736" y="962" class="code">getNearbyPlaces()</text>
+  <text x="736" y="986" class="subtitle">charts · hotspots · OSM nearby explorer</text>
+
+  <!-- 5. MLA Service -->
+  <rect class="box" x="700" y="1014" width="360" height="170" />
+  <text x="880" y="1040" text-anchor="middle" class="title">MLA Service</text>
+  <line x1="716" y1="1052" x2="1044" y2="1052" stroke="#404040" stroke-width="1" />
+  <text x="712" y="1082" class="bullet">•</text><rect class="pill" x="726" y="1066" width="90" height="24" /><text x="736" y="1082" class="code">listMlas()</text>
+  <text x="712" y="1112" class="bullet">•</text><rect class="pill" x="726" y="1096" width="76" height="24" /><text x="736" y="1112" class="code">getMla()</text>
+  <text x="712" y="1142" class="bullet">•</text><rect class="pill" x="726" y="1126" width="104" height="24" /><text x="736" y="1142" class="code">getMlaStats()</text>
+  <text x="736" y="1166" class="subtitle">profiles · stats · ward maps</text>
+
+  <!-- 6. Smart Route Service -->
+  <rect class="box" x="700" y="1204" width="360" height="170" />
+  <text x="880" y="1230" text-anchor="middle" class="title">Smart Route Service</text>
+  <line x1="716" y1="1242" x2="1044" y2="1242" stroke="#404040" stroke-width="1" />
+  <text x="712" y="1272" class="bullet">•</text><rect class="pill" x="726" y="1256" width="111" height="24" /><text x="736" y="1272" class="code">analyzeRoute()</text>
+  <text x="712" y="1302" class="bullet">•</text><rect class="pill" x="726" y="1286" width="118" height="24" /><text x="736" y="1302" class="code">getDirections()</text>
+  <text x="712" y="1332" class="bullet">•</text><rect class="pill" x="726" y="1316" width="125" height="24" /><text x="736" y="1332" class="code">summarizeRoute()</text>
+  <text x="736" y="1356" class="subtitle">OSRM · Nominatim · Groq summary</text>
+
+  <!-- ==================== STORES (RIGHT) ==================== -->
+  <rect class="store" x="1454" y="24" width="290" height="330" />
+  <text x="1599" y="52" text-anchor="middle" class="title">PostgreSQL</text>
+  <line x1="1470" y1="64" x2="1728" y2="64" stroke="#404040" stroke-width="1" />
+  <text x="1472" y="94" class="bullet">• users &amp; roles</text>
+  <text x="1472" y="124" class="bullet">• reports</text>
+  <text x="1472" y="154" class="bullet">• timeline_entries</text>
+  <text x="1472" y="184" class="bullet">• comments · upvotes · disputes</text>
+  <text x="1472" y="214" class="bullet">• rewards · badges · transactions</text>
+  <text x="1472" y="244" class="bullet">• ml_as · authorities</text>
+  <text x="1472" y="300" class="subtitle">Prisma ORM · server/services only</text>
+
+  <rect class="store" x="1454" y="374" width="290" height="150" />
+  <text x="1599" y="402" text-anchor="middle" class="title">Vercel Blob</text>
+  <line x1="1470" y1="414" x2="1728" y2="414" stroke="#404040" stroke-width="1" />
+  <text x="1472" y="444" class="bullet">• report images</text>
+  <text x="1472" y="474" class="bullet">• fix / work photos</text>
+  <text x="1472" y="504" class="bullet">• MLA evidence photos</text>
+  <text x="1472" y="530" class="subtitle">image storage</text>
+
+  <rect class="store" x="1454" y="544" width="290" height="210" />
+  <text x="1599" y="572" text-anchor="middle" class="title">Groq API</text>
+  <line x1="1470" y1="584" x2="1728" y2="584" stroke="#404040" stroke-width="1" />
+  <text x="1472" y="614" class="bullet">• Qwen3-27B vision - gate + describe</text>
+  <text x="1472" y="644" class="bullet">• GPT-OSS-120B - route summary</text>
+  <text x="1472" y="674" class="bullet">• JSON-mode structured output</text>
+  <text x="1472" y="704" class="bullet">• streaming responses</text>
+  <text x="1472" y="734" class="subtitle">groq-sdk · server/ml + routes</text>
+
+  <rect class="store" x="1454" y="774" width="290" height="130" />
+  <text x="1599" y="802" text-anchor="middle" class="title">Roboflow</text>
+  <line x1="1470" y1="814" x2="1728" y2="814" stroke="#404040" stroke-width="1" />
+  <text x="1472" y="844" class="bullet">• hosted YOLO detections</text>
+  <text x="1472" y="874" class="bullet">• bbox → category mapping</text>
+  <text x="1472" y="904" class="subtitle">serverless · 8s timeout</text>
+
+  <rect class="store" x="1454" y="924" width="290" height="170" />
+  <text x="1599" y="952" text-anchor="middle" class="title">Geo Services</text>
+  <line x1="1470" y1="964" x2="1728" y2="964" stroke="#404040" stroke-width="1" />
+  <text x="1472" y="994" class="bullet">• OSRM - driving routes</text>
+  <text x="1472" y="1024" class="bullet">• Nominatim - geocoding</text>
+  <text x="1472" y="1054" class="bullet">• Overpass / OSM - nearby places</text>
+  <text x="1472" y="1084" class="subtitle">smart-route + civic intelligence</text>
+
+  <rect class="store" x="1454" y="1114" width="290" height="130" />
+  <text x="1599" y="1142" text-anchor="middle" class="title">WhatsApp</text>
+  <line x1="1470" y1="1154" x2="1728" y2="1154" stroke="#404040" stroke-width="1" />
+  <text x="1472" y="1184" class="bullet">• area alerts on new reports</text>
+  <text x="1472" y="1214" class="subtitle">notifications · server/notifications</text>
+
+  <!-- ==================== ROUTE ARROWS: API -> SERVICES ==================== -->
+  <path class="line" d="M 410 134 L 700 134" marker-end="url(#arrow)" />
+  <rect class="halo" x="418" y="108" width="272" height="52" />
+  <text x="422" y="128" class="verb">POST</text>
+  <rect class="pill" x="466" y="112" width="196" height="22" />
+  <text x="564" y="127" text-anchor="middle" class="route">/api/v1/ml/upload</text>
+  <text x="422" y="150" class="edge-label">NDJSON stream</text>
+
+  <path class="line" d="M 410 419 L 700 419" marker-end="url(#arrow)" />
+  <rect class="halo" x="418" y="386" width="272" height="66" />
+  <text x="422" y="406" class="verb">GET·POST·PATCH</text>
+  <rect class="pill" x="512" y="390" width="174" height="22" />
+  <text x="599" y="405" text-anchor="middle" class="route">/api/v1/reports/*</text>
+  <text x="422" y="436" class="edge-label">comments · upvote · actions</text>
+
+  <path class="line" d="M 410 689 L 700 689" marker-end="url(#arrow)" />
+  <rect class="halo" x="418" y="663" width="272" height="52" />
+  <text x="422" y="683" class="verb">GET</text>
+  <rect class="pill" x="466" y="667" width="150" height="22" />
+  <text x="541" y="682" text-anchor="middle" class="route">/api/v1/rewards</text>
+
+  <path class="line" d="M 410 899 L 700 899" marker-end="url(#arrow)" />
+  <rect class="halo" x="418" y="852" width="272" height="94" />
+  <text x="422" y="872" class="verb">GET</text>
+  <rect class="pill" x="466" y="856" width="196" height="22" />
+  <text x="564" y="871" text-anchor="middle" class="route">/api/v1/dashboard/*</text>
+  <text x="422" y="902" class="verb">GET</text>
+  <rect class="pill" x="466" y="886" width="226" height="22" />
+  <text x="579" y="901" text-anchor="middle" class="route">/api/v1/civic-intelligence/*</text>
+
+  <path class="line" d="M 410 1099 L 700 1099" marker-end="url(#arrow)" />
+  <rect class="halo" x="418" y="1073" width="272" height="52" />
+  <text x="422" y="1093" class="verb">GET</text>
+  <rect class="pill" x="466" y="1077" width="140" height="22" />
+  <text x="536" y="1092" text-anchor="middle" class="route">/api/v1/mlas</text>
+
+  <path class="line" d="M 410 1289 L 700 1289" marker-end="url(#arrow)" />
+  <rect class="halo" x="418" y="1263" width="272" height="52" />
+  <text x="422" y="1283" class="verb">POST</text>
+  <rect class="pill" x="466" y="1267" width="200" height="22" />
+  <text x="566" y="1282" text-anchor="middle" class="route">/api/v1/smart-route/*</text>
+
+  <!-- ==================== SERVICE -> STORE ==================== -->
+  <g class="line">
+    <!-- Reports -> PostgreSQL / WhatsApp -->
+    <path d="M 1060 300 L 1140 300 L 1140 189  L 1452 189" marker-end="url(#arrow)" />
+    <path d="M 1060 340 L 1180 340 L 1180 1179 L 1452 1179" marker-end="url(#arrow)" />
+    <!-- ML Pipeline -> Groq / Roboflow / Vercel Blob -->
+    <path d="M 1060 80  L 1220 80  L 1220 649  L 1452 649" marker-end="url(#arrow)" />
+    <path d="M 1060 110 L 1260 110 L 1260 839  L 1452 839" marker-end="url(#arrow)" />
+    <path d="M 1060 170 L 1300 170 L 1300 449  L 1452 449" marker-end="url(#arrow)" />
+    <!-- Smart Route -> Geo Services -->
+    <path d="M 1060 1250 L 1140 1250 L 1140 1009 L 1452 1009" marker-end="url(#arrow)" />
+    <!-- bridge hops at crossings -->
+    <path d="M 1220 196 A 7 7 0 0 1 1220 182" />
+    <path d="M 1260 196 A 7 7 0 0 1 1260 182" />
+    <path d="M 1300 196 A 7 7 0 0 1 1300 182" />
+    <path d="M 1180 1016 A 7 7 0 0 1 1180 1002" />
+    <path d="M 1260 656 A 7 7 0 0 1 1260 642" />
+    <path d="M 1180 656 A 7 7 0 0 1 1180 642" />
+    <path d="M 1220 117 A 7 7 0 0 1 1220 103" />
+    <path d="M 1180 846 A 7 7 0 0 1 1180 832" />
+    <path d="M 1220 177 A 7 7 0 0 1 1220 163" />
+    <path d="M 1260 177 A 7 7 0 0 1 1260 163" />
+    <path d="M 1180 456 A 7 7 0 0 1 1180 442" />
+    <path d="M 1220 456 A 7 7 0 0 1 1220 442" />
+    <path d="M 1260 456 A 7 7 0 0 1 1260 442" />
+  </g>
+
+  <!-- edge labels on service->store lines -->
+  <g class="edge-label" text-anchor="middle">
+    <rect class="halo" x="1216" y="174" width="160" height="18" /><text x="1296" y="187">PRISMA - ALL SERVICES</text>
+    <rect class="halo" x="1276" y="634" width="120" height="18" /><text x="1336" y="647">VISION + TEXT</text>
+    <rect class="halo" x="1316" y="824" width="80"  height="18" /><text x="1356" y="837">DETECTIONS</text>
+    <rect class="halo" x="1346" y="434" width="60"  height="18" /><text x="1376" y="447">IMAGE</text>
+    <rect class="halo" x="1256" y="1160" width="100" height="18" /><text x="1306" y="1173">AREA ALERT</text>
+    <rect class="halo" x="1236" y="994" width="120" height="18" /><text x="1296" y="1007">OSRM · GEO</text>
+  </g>
+</svg>

@@ -24,7 +24,7 @@ export const metadata: Metadata = {
     default: "CivicOS",
     template: "%s | CivicOS",
   },
-  description: "AI-powered civic governance accountability platform",
+  description: "Autonomous Civic Intelligence Engine - AI-verified civic issue reporting and resolution tracking",
 };
 
 export default function RootLayout({

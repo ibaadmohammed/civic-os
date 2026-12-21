@@ -69,7 +69,7 @@ server/ml/
 ### Configuration
 
 Environment variables required:
-- `AI_API_KEY` - Groq API key
+- `AI_API_KEY` - Gemini/Groq API key
 - `VISION_MODEL` - Vision model name (default: `-`)
 - `ROBOFLOW_API_KEY` - Roboflow API key
 - `ROBOFLOW_MODEL` - Model ID in format: `workspace/project/version`

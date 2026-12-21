@@ -194,7 +194,7 @@ export default function Navbar({ user }: NavbarProps) {
               href="/upload"
               className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-primary to-green-600 px-3.5 py-2.5 text-sm font-semibold text-white shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md active:translate-y-0"
               aria-label="Report an Issue"
-              title="AI-powered quick reporting"
+              title="Autonomous quick reporting"
             >
               <svg
                 className="h-4 w-4"

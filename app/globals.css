@@ -75,7 +75,8 @@
     --text-green-dark: #15803d;
     --text-stats: #166534;
     --text-stats-label: #16a34a;
-        /* Report Status Colors - Light Theme */
+
+    /* Report Status Colors - Light Theme */
     --status-reported-text: #b91c1c;
     --status-reported-bg: #fef2f2;
     --status-reported-border: #fca5a5;

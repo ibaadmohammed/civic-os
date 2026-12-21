@@ -1,11 +1,11 @@
 
 import type { Metadata } from "next";
 import Link from "next/link";
-import { prisma } from "@/lib/prisma";
-import { getMlaBySlug } from "@/lib/stats/mlaStats";
-import MlaProfileClient from "@/app/(pages)/authorities/_components/MlaProfileClient";
-import { PageShell } from "@/components/global/AppSidebar";
-import { getStatusStyle } from "@/lib/ui/styleHelpers";
+import { prisma } from "@/server/db/prisma";
+import { getMlaBySlug } from "@/server/stats/mlaStats";
+import MlaProfileClient from "@/app/(main)/authorities/_components/MlaProfileClient";
+import { PageShell } from "@/app/_components/global/AppSidebar";
+import { getStatusStyle } from "@/lib/reports/styleHelpers";
 import {
   ChevronLeft, MapPin, ArrowUpRight, TrendingUp, Activity,
   Zap, AlertCircle, FileText, CheckCircle2,

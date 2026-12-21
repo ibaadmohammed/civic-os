@@ -1,9 +1,11 @@
+
 import type { Metadata } from "next";
+import { Flame } from "lucide-react";
 import { PageShell } from "@/app/_components/global";
 import { CivicIntelligenceClient } from "./_components";
 
 export const metadata: Metadata = {
-  title: "Community Hotspot Analysis",
+  title: "Civic Intelligence",
   description:
     "Discover civic issue concentrations, recurring problems, and unresolved hotspots across local areas.",
 };
@@ -13,6 +15,13 @@ export default function CivicIntelligencePage() {
     <PageShell>
       <div className="mx-auto max-w-[1600px] px-4 py-6 lg:p-10">
         <div className="mb-6 lg:mb-10">
+          <div className="mb-3 flex items-center gap-2">
+            <Flame className="h-5 w-5 text-[#22c55e]" />
+            <span className="text-sm font-bold uppercase tracking-wider text-[#22c55e]">
+              Civic Intelligence
+            </span>
+          </div>
+
           <h1 className="text-2xl font-bold tracking-tight text-gray-900 sm:text-3xl lg:text-4xl">
             Community Hotspot Analysis
           </h1>

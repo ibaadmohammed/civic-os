@@ -140,7 +140,7 @@ export default function CivicIntelligenceClient() {
       setLoading(true);
       setError("");
 
-      const response = await fetch("/api/civic-intelligence", {
+      const response = await fetch("/api/v1/civic-intelligence", {
         cache: "no-store",
       });
 

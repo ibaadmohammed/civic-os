@@ -133,7 +133,7 @@ export default function NearbyCommunityExplorer() {
         });
 
         const response = await fetch(
-          `/api/civic-intelligence/nearby?${params.toString()}`,
+          `/api/v1/civic-intelligence/nearby?${params.toString()}`,
           { cache: "no-store" }
         );
 

@@ -230,7 +230,7 @@ export default function AuthorityLogin({
             </div>
 
             {error && (
-              <p className="text-sm font-medium text-red-600 ">
+              <p className="text-sm font-medium text-red-600">
                 {error}
               </p>
             )}

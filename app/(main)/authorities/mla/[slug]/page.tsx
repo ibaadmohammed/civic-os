@@ -3,8 +3,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { prisma } from "@/server/db/prisma";
 import { getMlaBySlug } from "@/server/stats/mlaStats";
-import { MlaProfileClient } from "@/app/(main)/authorities/_components";
-import { PageShell } from "@/app/_components/global";
+import MlaProfileClient from "@/app/(main)/authorities/_components/MlaProfileClient";
+import { PageShell } from "@/app/_components/global/AppSidebar";
 import { getStatusStyle } from "@/lib/reports/styleHelpers";
 import {
   ChevronLeft, MapPin, ArrowUpRight, TrendingUp, Activity,
@@ -39,7 +39,7 @@ export default async function MlaProfilePage({ params }: { params: Promise<{ slu
       <PageShell>
         <div className="flex items-center justify-center min-h-screen p-10">
           <div className="text-center">
-            <h1 className="text-2xl font-bold text-gray-900  mb-4">MLA not found</h1>
+            <h1 className="text-2xl font-bold text-gray-900 mb-4">MLA not found</h1>
             <Link href="/authorities" className="inline-flex items-center gap-2 px-6 py-3 bg-green-600 text-white font-bold rounded-md text-sm no-underline">
               <ChevronLeft size={18} /> Back to Authorities
             </Link>
@@ -97,7 +97,7 @@ export default async function MlaProfilePage({ params }: { params: Promise<{ slu
 
   return (
     <PageShell>
-      <div className="bg-gray-50/30  min-h-screen">
+      <div className="bg-gray-50/30 min-h-screen">
         <div className="relative h-64 bg-gray-900 overflow-hidden">
           <div className="absolute inset-0 bg-gradient-to-br from-gray-900 via-gray-800 to-green-900/50" />
           <div className="absolute inset-0 opacity-5">
@@ -113,7 +113,7 @@ export default async function MlaProfilePage({ params }: { params: Promise<{ slu
 
           <div className="absolute bottom-0 left-0 w-full p-4 lg:p-8 z-20 flex flex-col md:flex-row md:items-end justify-between gap-4 lg:gap-6">
             <div className="flex items-center gap-4 lg:gap-6 min-w-0">
-              <div className="w-20 h-20 lg:w-28 lg:h-28 rounded-md bg-green-600 border-4 border-white  shadow-2xl overflow-hidden flex items-center justify-center text-white text-2xl lg:text-4xl font-bold shrink-0">
+              <div className="w-20 h-20 lg:w-28 lg:h-28 rounded-md bg-green-600 border-4 border-white shadow-2xl overflow-hidden flex items-center justify-center text-white text-2xl lg:text-4xl font-bold shrink-0">
                 {mla.photoUrl ? (
                   <img src={mla.photoUrl} alt={mla.mlaName} className="w-full h-full object-cover" />
                 ) : (
@@ -147,18 +147,18 @@ export default async function MlaProfilePage({ params }: { params: Promise<{ slu
 
         <div className="p-4 lg:p-8 -mt-4 lg:-mt-6 relative z-30 max-w-full overflow-x-hidden">
           <div className="grid grid-cols-1 md:grid-cols-4 gap-5 mb-10">
-            <div className="md:col-span-2 bg-white  p-6 rounded-md border border-gray-100  shadow-xl flex items-center justify-between overflow-hidden relative group">
+            <div className="md:col-span-2 bg-white p-6 rounded-md border border-gray-100 shadow-xl flex items-center justify-between overflow-hidden relative group">
               <div className="absolute -right-8 -bottom-8 opacity-[0.04] group-hover:scale-110 transition-transform duration-700 pointer-events-none"><Activity size={140} /></div>
               <div className="relative z-10">
-                <p className="text-[9px] font-bold text-gray-400  uppercase tracking-widest mb-1.5">Resolution Rate</p>
-                <div className="text-5xl font-bold text-gray-900  tracking-tight mb-2">
-                  {resolutionRate.toFixed(1)}<span className="text-xl text-gray-300 ">%</span>
+                <p className="text-[9px] font-bold text-gray-400 uppercase tracking-widest mb-1.5">Resolution Rate</p>
+                <div className="text-5xl font-bold text-gray-900 tracking-tight mb-2">
+                  {resolutionRate.toFixed(1)}<span className="text-xl text-gray-300">%</span>
                 </div>
                 <div className="flex items-center gap-1.5 text-green-600 font-bold text-xs">
                   <TrendingUp size={14} />{confirmedFixed} total issues resolved
                 </div>
               </div>
-              <div className="w-16 h-16 bg-green-50  rounded-md flex items-center justify-center">
+              <div className="w-16 h-16 bg-green-50 rounded-md flex items-center justify-center">
                 <Activity size={32} className="text-green-600" />
               </div>
             </div>
@@ -171,11 +171,11 @@ export default async function MlaProfilePage({ params }: { params: Promise<{ slu
               </div>
             </div>
 
-            <div className="bg-white  p-6 rounded-md border border-gray-100  shadow-xl flex flex-col justify-between">
-              <div className="w-10 h-10 bg-red-50  text-red-500 rounded-md flex items-center justify-center mb-4"><AlertCircle size={20} /></div>
+            <div className="bg-white p-6 rounded-md border border-gray-100 shadow-xl flex flex-col justify-between">
+              <div className="w-10 h-10 bg-red-50 text-red-500 rounded-md flex items-center justify-center mb-4"><AlertCircle size={20} /></div>
               <div>
-                <div className="text-3xl font-bold text-gray-900  tracking-tight mb-0.5">{ignoredCount}</div>
-                <p className="text-[9px] font-bold text-gray-400  uppercase tracking-widest">Critical Backlog (30+ days)</p>
+                <div className="text-3xl font-bold text-gray-900 tracking-tight mb-0.5">{ignoredCount}</div>
+                <p className="text-[9px] font-bold text-gray-400 uppercase tracking-widest">Critical Backlog (30+ days)</p>
               </div>
             </div>
           </div>
@@ -184,10 +184,10 @@ export default async function MlaProfilePage({ params }: { params: Promise<{ slu
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
               <div className="lg:col-span-2 space-y-5">
                 <div className="flex items-center justify-between">
-                  <h2 className="text-xl font-bold text-gray-900  flex items-center gap-2.5">
+                  <h2 className="text-xl font-bold text-gray-900 flex items-center gap-2.5">
                     <FileText className="text-green-600" size={20} /> Recent Issues in Jurisdiction
                   </h2>
-                  <Link href="/feed" className="px-3.5 py-1.5 bg-white  border border-gray-200  rounded-md text-[10px] font-bold text-gray-500  hover:text-green-600 hover:border-green-300 transition-colors no-underline">
+                  <Link href="/feed" className="px-3.5 py-1.5 bg-white border border-gray-200 rounded-md text-[10px] font-bold text-gray-500 hover:text-green-600 hover:border-green-300 transition-colors no-underline">
                     All Issues
                   </Link>
                 </div>
@@ -200,8 +200,8 @@ export default async function MlaProfilePage({ params }: { params: Promise<{ slu
                     const statusStyle = getStatusStyle(r.status);
 
                     return (
-                      <Link key={r.id} href={`/reports/${r.id}`} className="group flex gap-4 bg-white  border border-gray-100  rounded-md overflow-hidden shadow-sm hover:shadow-lg hover:-translate-y-0.5 transition-all no-underline">
-                        <div className="w-24 h-24 flex-shrink-0 bg-green-50  overflow-hidden">
+                      <Link key={r.id} href={`/reports/${r.id}`} className="group flex gap-4 bg-white border border-gray-100 rounded-md overflow-hidden shadow-sm hover:shadow-lg hover:-translate-y-0.5 transition-all no-underline">
+                        <div className="w-24 h-24 flex-shrink-0 bg-green-50 overflow-hidden">
                           {imgSrc
                             ? <img src={imgSrc} alt="" className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" />
                             : <div className="w-full h-full flex items-center justify-center"><FileText size={20} className="text-green-600/30" /></div>}
@@ -210,16 +210,16 @@ export default async function MlaProfilePage({ params }: { params: Promise<{ slu
                         <div className="flex-1 p-4 flex flex-col justify-between min-w-0">
                           <div>
                             <div className="flex items-start justify-between gap-3 mb-1.5">
-                              <h3 className="text-sm font-bold text-gray-900  group-hover:text-green-600 transition-colors line-clamp-1">{r.title}</h3>
+                              <h3 className="text-sm font-bold text-gray-900 group-hover:text-green-600 transition-colors line-clamp-1">{r.title}</h3>
                               <span className="text-[9px] font-bold px-2.5 py-0.5 rounded-full flex-shrink-0" style={statusStyle}>
                                 {sc.label}
                               </span>
                             </div>
-                            <p className="text-[10px] text-gray-400  font-bold uppercase tracking-widest">{r.category.replaceAll("_", " ")} · {r.areaName}</p>
+                            <p className="text-[10px] text-gray-400 font-bold uppercase tracking-widest">{r.category.replaceAll("_", " ")} · {r.areaName}</p>
                           </div>
 
-                          <div className="flex items-center justify-between mt-2 pt-2 border-t border-gray-50 ">
-                            <span className="text-[9px] text-gray-400  font-medium">
+                          <div className="flex items-center justify-between mt-2 pt-2 border-t border-gray-50">
+                            <span className="text-[9px] text-gray-400 font-medium">
                               {new Date(r.createdAt).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}
                             </span>
                             <div className="flex items-center gap-1 text-green-600 font-bold text-[10px] group-hover:gap-1.5 transition-all">
@@ -232,50 +232,50 @@ export default async function MlaProfilePage({ params }: { params: Promise<{ slu
                   })}
 
                   {reports.length === 0 && (
-                    <div className="py-10 text-center bg-white  rounded-md border border-gray-100 ">
-                      <p className="text-xs text-gray-400  font-bold">No issues reported in this jurisdiction yet.</p>
+                    <div className="py-10 text-center bg-white rounded-md border border-gray-100">
+                      <p className="text-xs text-gray-400 font-bold">No issues reported in this jurisdiction yet.</p>
                     </div>
                   )}
                 </div>
               </div>
 
               <div className="space-y-6">
-                <div className="bg-white  p-6 rounded-md border border-gray-100  shadow-lg">
-                  <h3 className="text-base font-bold text-gray-900  mb-6 flex items-center gap-2">
+                <div className="bg-white p-6 rounded-md border border-gray-100 shadow-lg">
+                  <h3 className="text-base font-bold text-gray-900 mb-6 flex items-center gap-2">
                     <Layers size={16} className="text-green-600" /> Issue Distribution
                   </h3>
                   <div className="space-y-4">
                     {categoryEntries.slice(0, 6).map(([cat, count]: [string, any]) => (
                       <div key={cat}>
                         <div className="flex items-center justify-between mb-1.5">
-                          <span className="text-[9px] font-bold text-gray-400  uppercase tracking-widest">{cat.replaceAll("_", " ")}</span>
-                          <span className="text-[10px] font-bold text-gray-900 ">{(count as number)} Reports</span>
+                          <span className="text-[9px] font-bold text-gray-400 uppercase tracking-widest">{cat.replaceAll("_", " ")}</span>
+                          <span className="text-[10px] font-bold text-gray-900">{(count as number)} Reports</span>
                         </div>
-                        <div className="h-1 bg-green-50  rounded-full overflow-hidden">
+                        <div className="h-1 bg-green-50 rounded-full overflow-hidden">
                           <div className="h-full bg-green-600 rounded-full" style={{ width: `${((count as number) / maxCatCount) * 100}%` }} />
                         </div>
                       </div>
                     ))}
-                    {categoryEntries.length === 0 && <p className="text-xs text-gray-400  text-center py-2">No category data</p>}
+                    {categoryEntries.length === 0 && <p className="text-xs text-gray-400 text-center py-2">No category data</p>}
                   </div>
                 </div>
 
-                <div className="bg-white  p-6 rounded-md border border-gray-100  shadow-lg relative overflow-hidden group">
-                  <h3 className="text-base font-bold text-gray-900  mb-6 relative z-10">Ward Summary</h3>
+                <div className="bg-white p-6 rounded-md border border-gray-100 shadow-lg relative overflow-hidden group">
+                  <h3 className="text-base font-bold text-gray-900 mb-6 relative z-10">Ward Summary</h3>
                   <div className="space-y-4 relative z-10">
                     {[
-                      { label: "Total Issues", value: total, icon: FileText, color: "text-green-600", bg: "bg-green-50 " },
-                      { label: "Confirmed Fixed", value: confirmedFixed, icon: CheckCircle2, color: "text-green-600", bg: "bg-green-50 " },
-                      { label: "Pending", value: pending, icon: Clock, color: "text-amber-500", bg: "bg-amber-50 " },
-                      { label: "Reopened", value: reopened, icon: AlertCircle, color: "text-red-500", bg: "bg-red-50 " },
+                      { label: "Total Issues", value: total, icon: FileText, color: "text-green-600", bg: "bg-green-50" },
+                      { label: "Confirmed Fixed", value: confirmedFixed, icon: CheckCircle2, color: "text-green-600", bg: "bg-green-50" },
+                      { label: "Pending", value: pending, icon: Clock, color: "text-amber-500", bg: "bg-amber-50" },
+                      { label: "Reopened", value: reopened, icon: AlertCircle, color: "text-red-500", bg: "bg-red-50" },
                     ].map((stat) => (
                       <div key={stat.label} className="flex items-center gap-3">
                         <div className={`w-9 h-9 ${stat.bg} rounded-md flex items-center justify-center`}>
                           <stat.icon size={16} className={stat.color} />
                         </div>
                         <div className="flex-1 flex items-center justify-between">
-                          <p className="text-[9px] font-bold text-gray-400  uppercase tracking-widest">{stat.label}</p>
-                          <p className="text-xs font-bold text-gray-900 ">{stat.value}</p>
+                          <p className="text-[9px] font-bold text-gray-400 uppercase tracking-widest">{stat.label}</p>
+                          <p className="text-xs font-bold text-gray-900">{stat.value}</p>
                         </div>
                       </div>
                     ))}

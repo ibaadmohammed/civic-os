@@ -11,7 +11,6 @@ import {
   RefreshCw,
   AlertTriangle,
 } from "lucide-react";
-import { getNearbyPlaces } from "@/lib/api/client";
 
 type UserLocation = {
   latitude: number;
@@ -127,11 +126,24 @@ export default function NearbyCommunityExplorer() {
       try {
         setLoadingPlaces(true);
 
-        const result = await getNearbyPlaces<NearbyPlace>({
-          lat: currentLocation.latitude,
-          lng: currentLocation.longitude,
-          radius: 3000,
+        const params = new URLSearchParams({
+          lat: String(currentLocation.latitude),
+          lng: String(currentLocation.longitude),
+          radius: "3000",
         });
+
+        const response = await fetch(
+          `/api/civic-intelligence/nearby?${params.toString()}`,
+          { cache: "no-store" }
+        );
+
+        const result = await response.json();
+
+        if (!response.ok) {
+          throw new Error(
+            result.error || "Unable to retrieve nearby places."
+          );
+        }
 
         setPlaces(result.places ?? []);
       } catch (err) {
@@ -397,24 +409,24 @@ export default function NearbyCommunityExplorer() {
   }, [location, places, placeName]);
 
   return (
-    <section className="space-y-4 rounded-2xl border border-gray-100 bg-white p-4 shadow-sm transition-colors duration-200   sm:p-6">
+    <section className="space-y-4 rounded-2xl border border-gray-100 bg-white p-4 shadow-sm transition-colors duration-200 sm:p-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <div className="mb-2 flex items-center gap-2">
-            <div className="rounded-xl bg-green-50 p-2 text-green-600  ">
+            <div className="rounded-xl bg-green-50 p-2 text-green-600">
               <Crosshair size={20} />
             </div>
 
-            <span className="text-xs font-bold tracking-wider text-green-700 ">
+            <span className="text-xs font-bold tracking-wider text-green-700">
               COMMUNITY EXPLORER
             </span>
           </div>
 
-          <h2 className="text-xl font-bold text-gray-900  sm:text-2xl">
+          <h2 className="text-xl font-bold text-gray-900 sm:text-2xl">
             Explore places near you
           </h2>
 
-          <p className="mt-1 text-sm text-gray-500 ">
+          <p className="mt-1 text-sm text-gray-500">
             Discover nearby community facilities directly on the map.
           </p>
         </div>
@@ -423,7 +435,7 @@ export default function NearbyCommunityExplorer() {
           type="button"
           onClick={findMyLocation}
           disabled={loadingLocation || loadingPlaces}
-          className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-green-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-green-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2  disabled:cursor-not-allowed disabled:opacity-60"
+          className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-green-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-green-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
         >
           {loadingLocation || loadingPlaces ? (
             <RefreshCw size={17} className="animate-spin" />
@@ -442,36 +454,36 @@ export default function NearbyCommunityExplorer() {
       </div>
 
       {location && (
-        <div className="rounded-xl border border-blue-100 bg-blue-50/70 p-4  ">
+        <div className="rounded-xl border border-blue-100 bg-blue-50/70 p-4">
           <div className="flex items-start gap-3">
-            <div className="rounded-lg bg-blue-100 p-2 text-blue-700  ">
+            <div className="rounded-lg bg-blue-100 p-2 text-blue-700">
               <MapPin size={19} />
             </div>
 
             <div className="min-w-0 flex-1">
-              <p className="text-sm font-semibold text-blue-900 ">
+              <p className="text-sm font-semibold text-blue-900">
                 Your current location
               </p>
 
-              <p className="mt-1 text-sm font-semibold text-blue-900 ">
+              <p className="mt-1 text-sm font-semibold text-blue-900">
                 {loadingAddress
                   ? "Finding your area..."
                   : placeName || "Address name unavailable"}
               </p>
 
-              <p className="mt-3 text-[11px] font-semibold uppercase tracking-wide text-blue-700 ">
+              <p className="mt-3 text-[11px] font-semibold uppercase tracking-wide text-blue-700">
                 GPS coordinates
               </p>
 
-              <p className="mt-1 break-all font-mono text-xs text-blue-800 ">
+              <p className="mt-1 break-all font-mono text-xs text-blue-800">
                 Latitude: {location.latitude.toFixed(7)}
               </p>
 
-              <p className="mt-1 break-all font-mono text-xs text-blue-800 ">
+              <p className="mt-1 break-all font-mono text-xs text-blue-800">
                 Longitude: {location.longitude.toFixed(7)}
               </p>
 
-              <p className="mt-2 text-xs text-blue-700 ">
+              <p className="mt-2 text-xs text-blue-700">
                 GPS accuracy: approximately ±
                 {Math.round(location.accuracy)} metres
               </p>
@@ -481,30 +493,30 @@ export default function NearbyCommunityExplorer() {
       )}
 
       {error && !error.toLowerCase().includes("nearby places") && (
-        <div className="flex items-start gap-2 rounded-xl border border-red-100 bg-red-50 p-3 text-sm text-red-700   ">
+        <div className="flex items-start gap-2 rounded-xl border border-red-100 bg-red-50 p-3 text-sm text-red-700">
           <AlertTriangle size={18} className="mt-0.5 shrink-0" />
           <p>{error}</p>
         </div>
       )}
 
-      <div className="relative overflow-hidden rounded-2xl border border-gray-200 ">
+      <div className="relative overflow-hidden rounded-2xl border border-gray-200">
         <div
           ref={mapElement}
           className="h-[420px] w-full sm:h-[550px] lg:h-[650px]"
         />
 
         {!location && (
-          <div className="absolute inset-0 z-[400] flex items-center justify-center bg-white/75 p-6 text-center backdrop-blur-[2px] ">
+          <div className="absolute inset-0 z-[400] flex items-center justify-center bg-white/75 p-6 text-center backdrop-blur-[2px]">
             <div className="max-w-sm">
-              <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-green-50 text-green-600  ">
+              <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-green-50 text-green-600">
                 <LocateFixed size={27} />
               </div>
 
-              <p className="font-semibold text-gray-900 ">
+              <p className="font-semibold text-gray-900">
                 Discover your neighbourhood
               </p>
 
-              <p className="mt-2 text-sm leading-6 text-gray-500 ">
+              <p className="mt-2 text-sm leading-6 text-gray-500">
                 Allow location access to see your current position and nearby
                 community facilities.
               </p>
@@ -513,7 +525,7 @@ export default function NearbyCommunityExplorer() {
         )}
       </div>
 
-      <p className="text-center text-[11px] text-gray-400 ">
+      <p className="text-center text-[11px] text-gray-400">
         Map data © OpenStreetMap contributors. GPS accuracy depends on your
         device and location settings.
       </p>

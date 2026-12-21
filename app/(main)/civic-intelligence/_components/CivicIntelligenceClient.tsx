@@ -13,7 +13,6 @@ import {
   RefreshCw,
   TrendingUp,
 } from "lucide-react";
-import { getCivicIntelligence } from "@/lib/api/client";
 
 const NearbyCommunityExplorer = dynamic(
   () => import("./NearbyCommunityExplorer"),
@@ -141,7 +140,15 @@ export default function CivicIntelligenceClient() {
       setLoading(true);
       setError("");
 
-      const result = await getCivicIntelligence<IntelligenceData>();
+      const response = await fetch("/api/civic-intelligence", {
+        cache: "no-store",
+      });
+
+      if (!response.ok) {
+        throw new Error("Could not load civic intelligence data.");
+      }
+
+      const result: IntelligenceData = await response.json();
 
       setData(result);
       setSelectedHotspot(null);
@@ -345,8 +352,8 @@ export default function CivicIntelligenceClient() {
                   }
                   className={`w-full rounded-xl border p-4 text-left transition ${
                     selectedHotspot === hotspot.id
-                      ? "border-green-400 bg-green-50/60  "
-                      : "border-gray-100 hover:border-green-200 hover:bg-gray-50   "
+  ? "border-green-400 bg-green-50/60"
+  : "border-gray-100 hover:border-green-200 hover:bg-gray-50"
                   }`}
                 >
                   <div className="flex flex-wrap items-start justify-between gap-3">

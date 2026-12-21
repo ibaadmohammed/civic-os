@@ -148,9 +148,16 @@ export default function CivicIntelligenceClient() {
         throw new Error("Could not load civic intelligence data.");
       }
 
-      const result: IntelligenceData = await response.json();
+      const result: { data: IntelligenceData } = await response.json();
 
-      setData(result);
+if (
+  !Array.isArray(result.data?.hotspots) ||
+  !Array.isArray(result.data?.reports)
+) {
+  throw new Error("Invalid civic intelligence response.");
+}
+
+setData(result.data);
       setSelectedHotspot(null);
     } catch (err) {
       setError(

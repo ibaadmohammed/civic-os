@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1520 500" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">
+  <rect width="1520" height="500" fill="#000000"/>
+
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L9,3 L0,6 Z" fill="#ffffff"/>
+    </marker>
+  </defs>
+
+  <text x="30" y="44" fill="#ffffff" font-size="22" font-weight="700">CivicOS ML Pipeline</text>
+  <text x="30" y="68" fill="#ffffff" font-size="13" opacity="0.6">server/ml · streams NDJSON progress events</text>
+
+  <!-- boxes -->
+  <g fill="none" stroke="#ffffff" stroke-width="1.5">
+    <rect x="30"  y="200" width="140" height="80" rx="10"/>
+    <rect x="230" y="200" width="150" height="80" rx="10"/>
+    <rect x="440" y="200" width="150" height="80" rx="10"/>
+    <rect x="660" y="90"  width="170" height="80" rx="10"/>
+    <rect x="660" y="310" width="170" height="80" rx="10"/>
+    <rect x="900" y="195" width="150" height="90" rx="10"/>
+    <rect x="1130" y="200" width="150" height="80" rx="10"/>
+    <rect x="1330" y="200" width="140" height="80" rx="10"/>
+  </g>
+
+  <!-- box labels -->
+  <g fill="#ffffff" text-anchor="middle">
+    <text x="100"  y="236" font-size="14" font-weight="600">Image Upload</text>
+    <text x="100"  y="258" font-size="12" opacity="0.65">photo + GPS</text>
+
+    <text x="305"  y="236" font-size="14" font-weight="600">Preprocess</text>
+    <text x="305"  y="258" font-size="12" opacity="0.65">resize · EXIF</text>
+
+    <text x="515"  y="236" font-size="14" font-weight="600">Location</text>
+    <text x="515"  y="258" font-size="12" opacity="0.65">ward · MLA</text>
+
+    <text x="745"  y="126" font-size="14" font-weight="600">Vision LLM</text>
+    <text x="745"  y="148" font-size="12" opacity="0.65">Qwen3-27B · Groq · gate + describe</text>
+
+    <text x="745"  y="346" font-size="14" font-weight="600">Detector</text>
+    <text x="745"  y="368" font-size="12" opacity="0.65">Roboflow YOLO</text>
+
+    <text x="975"  y="232" font-size="14" font-weight="600">Fusion</text>
+    <text x="975"  y="254" font-size="12" opacity="0.65">category · confidence</text>
+    <text x="975"  y="274" font-size="11" opacity="0.5">needsReview flag</text>
+
+    <text x="1205" y="236" font-size="14" font-weight="600">Publish</text>
+    <text x="1205" y="258" font-size="12" opacity="0.65">Blob + Prisma</text>
+
+    <text x="1400" y="236" font-size="14" font-weight="600">Client</text>
+    <text x="1400" y="258" font-size="12" opacity="0.65">live progress</text>
+  </g>
+
+  <!-- arrows -->
+  <g stroke="#ffffff" stroke-width="1.5" fill="none">
+    <line x1="170" y1="240" x2="228" y2="240" marker-end="url(#arrow)"/>
+    <line x1="380" y1="240" x2="438" y2="240" marker-end="url(#arrow)"/>
+    <line x1="590" y1="222" x2="658" y2="142" marker-end="url(#arrow)"/>
+    <line x1="590" y1="258" x2="658" y2="338" marker-end="url(#arrow)"/>
+    <line x1="830" y1="142" x2="898" y2="218" marker-end="url(#arrow)"/>
+    <line x1="830" y1="338" x2="898" y2="262" marker-end="url(#arrow)"/>
+    <line x1="1050" y1="240" x2="1128" y2="240" marker-end="url(#arrow)"/>
+    <line x1="1280" y1="240" x2="1328" y2="240" marker-end="url(#arrow)"/>
+  </g>
+
+  <text x="745" y="420" fill="#ffffff" font-size="12" opacity="0.55" text-anchor="middle">vision + detector run in parallel</text>
+
+  <line x1="100" y1="452" x2="1390" y2="452" stroke="#ffffff" stroke-width="1.5" stroke-dasharray="6 6" opacity="0.35"/>
+  <text x="745" y="478" fill="#ffffff" font-size="13" opacity="0.6" text-anchor="middle">NDJSON step events (resize → location → vision → detector → fusion → database → complete)</text>
+</svg>

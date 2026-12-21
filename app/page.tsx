@@ -8,9 +8,9 @@ import Image from "next/image";
 import {
   MapPin, AlertTriangle, TrendingUp, Users, Shield,
   ChevronRight, Zap, BarChart2, CheckCircle, Flag,
-  Leaf, TreePine, Eye, Star, X
+  Leaf, Eye, Star, X
 } from "lucide-react";
-import { QrModal } from "@/app/_components/global";
+import { Footer, QrModal } from "@/app/_components/global";
 
 
 const FontLoader = () => (
@@ -203,11 +203,11 @@ const carouselItems = [
   { icon: AlertTriangle, label: "Waterlogging Issue", loc: "LB Nagar, Hyd", status: "In Progress", color: "#3b82f6", bg: "#eff6ff" },
   { icon: Shield, label: "Illegal Construction", loc: "Secunderabad", status: "Escalated", color: "#ef4444", bg: "#fef2f2" },
   { icon: MapPin, label: "Road Damage", loc: "Dilsukhnagar, Hyd", status: "Under Review", color: "#f59e0b", bg: "#fffbeb" },
-  { icon: BarChart2, label: "MLA Scorecard", loc: "Jubilee Hills Ward", status: "67/100 Score", color: "#16a34a", bg: "#f0fdf4" },
+  { icon: BarChart2, label: "Authority Scorecard", loc: "Jubilee Hills Ward", status: "67/100 Score", color: "#16a34a", bg: "#f0fdf4" },
   { icon: CheckCircle, label: "Drain Blocked", loc: "Ameerpet, Hyd", status: "Resolved ✓", color: "#16a34a", bg: "#f0fdf4" },
   { icon: Flag, label: "Park Encroachment", loc: "Gachibowli, Hyd", status: "Escalated", color: "#ef4444", bg: "#fef2f2" },
   { icon: Eye, label: "Bridge Inspection", loc: "Nampally, Hyd", status: "In Progress", color: "#3b82f6", bg: "#eff6ff" },
-  { icon: Star, label: "Top MLA This Month", loc: "Khairatabad", status: "94/100 Score", color: "#16a34a", bg: "#f0fdf4" },
+  { icon: Star, label: "Top Authority This Month", loc: "Khairatabad", status: "94/100 Score", color: "#16a34a", bg: "#f0fdf4" },
   { icon: AlertTriangle, label: "Broken Footpath", loc: "Begumpet, Hyd", status: "Under Review", color: "#f59e0b", bg: "#fffbeb" },
 ];
 
@@ -314,7 +314,7 @@ const Nav = () => (
         width: 34, height: 34, background: "#16a34a",
         borderRadius: 9, display: "flex", alignItems: "center", justifyContent: "center",
       }}>
-        <TreePine size={18} color="white" />
+        <Leaf size={18} color="white" />
       </div>
       <span style={{ fontFamily: "Arvo, serif", fontWeight: 700, fontSize: 20, color: "#111827", letterSpacing: "-0.3px" }}>
         CIVICOS
@@ -341,10 +341,10 @@ const Nav = () => (
 
 
 const stats = [
-  { label: "Issues Reported", value: 48200, suffix: "+", icon: AlertTriangle },
-  { label: "Issues Resolved", value: 31500, suffix: "+", icon: CheckCircle },
-  { label: "Active Citizens", value: 12800, suffix: "+", icon: Users },
-  { label: "MLAs Tracked", value: 119, suffix: "", icon: BarChart2 },
+  { label: "GHMC Wards Covered", value: 300, suffix: "+", icon: MapPin },
+  { label: "Constituencies Tracked", value: 119, suffix: "", icon: BarChart2 },
+  { label: "Issue Categories", value: 13, suffix: "", icon: Flag },
+  { label: "Departments Connected", value: 11, suffix: "", icon: Shield },
 ];
 
 export default function Home() {
@@ -406,12 +406,10 @@ export default function Home() {
                 background: "#f0fdf4", border: "1.5px solid #bbf7d0",
                 borderRadius: 40, padding: "7px 16px", marginBottom: 36,
               }}>
-              <div style={{ position: "relative", width: 8, height: 8 }} className="pulse-dot">
-                <div style={{ width: 8, height: 8, borderRadius: "50%", background: "#16a34a" }} />
-              </div>
+            
               <Leaf size={13} color="#16a34a" />
               <span style={{ fontSize: 12, fontWeight: 700, color: "#16a34a", fontFamily: "Arvo, serif", letterSpacing: "0.5px" }}>
-                LIVE · HYDERABAD CIVIC PLATFORM
+               India's Autonomous Civic Intelligence Engine
               </span>
             </motion.div>
 
@@ -437,7 +435,7 @@ export default function Home() {
                   <path d="M0 4 Q50 1 100 4 Q150 7 200 4" stroke="#16a34a" strokeWidth="3" fill="none" strokeLinecap="round" opacity="0.5" />
                 </motion.svg>
               </span>
-              <br />Your Accountability.
+              <br />Your Action.
             </motion.h1>
 
             <motion.p
@@ -449,8 +447,8 @@ export default function Home() {
                 fontSize: "clamp(15px, 2vw, 18px)", color: "#4b5563",
                 lineHeight: 1.75, maxWidth: 620, margin: "0 auto 40px",
               }}>
-              Report urban issues, track resolutions in real time, and hold your
-              MLAs publicly accountable - all on a live civic intelligence map of Hyderabad.
+              Snap a photo of any civic issue - our AI verifies it, routes it to
+              the right authority, and tracks it to resolution on a live map of Hyderabad.
             </motion.p>
 
             <motion.div
@@ -473,10 +471,10 @@ export default function Home() {
               style={{ display: "flex", gap: 10, justifyContent: "center", flexWrap: "wrap", marginBottom: 70 }}>
               {[
                 { icon: MapPin, text: "Live Issue Map" },
-                { icon: BarChart2, text: "MLA Scorecards" },
+                { icon: BarChart2, text: "Smart Routing" },
                 { icon: Shield, text: "Issue Tracking" },
                 { icon: TrendingUp, text: "Leaderboards" },
-                { icon: Zap, text: "AI-Powered" },
+                { icon: Zap, text: "Autonomous AI" },
               ].map(({ icon: Icon, text }, i) => (
                 <motion.div
                   key={text}
@@ -588,87 +586,12 @@ export default function Home() {
             }}>
               Hyderabad deserves better. Start today.
             </h2>
-            <p style={{ fontFamily: "Arvo, serif", color: "rgba(255,255,255,0.82)", fontSize: 16, marginBottom: 30 }}>
-              Join 12,800+ citizens building a more accountable city.
-            </p>
-            <div style={{ display: "flex", gap: 12, justifyContent: "center", flexWrap: "wrap" }}>
-              <button
-                onClick={() => signIn("google", { callbackUrl: "/dashboard" })}
-                style={{
-                  fontFamily: "Arvo, serif", fontSize: 15, fontWeight: 700,
-                  padding: "14px 30px", background: "white", color: "#16a34a",
-                  border: "none", borderRadius: 10, cursor: "pointer",
-                  transition: "transform 0.15s ease", display: "inline-flex",
-                  alignItems: "center", gap: 8
-                }}
-                onMouseOver={(e: any) => e.currentTarget.style.transform = "translateY(-2px)"}
-                onMouseOut={(e: any) => e.currentTarget.style.transform = "translateY(0)"}
-              >
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
-                  <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
-                  <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
-                  <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/>
-                  <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/>
-                </svg>
-                Join Now <ChevronRight size={16} />
-              </button>
-
-              <button
-                onClick={() => setQrOpen(true)}
-                style={{
-                  fontFamily: "Arvo, serif", fontSize: 15, fontWeight: 700,
-                  padding: "14px 30px", background: "rgba(255,255,255,0.15)", color: "white",
-                  border: "2px solid rgba(255,255,255,0.3)", borderRadius: 10, cursor: "pointer",
-                  transition: "all 0.15s ease", display: "inline-flex",
-                  alignItems: "center", gap: 8
-                }}
-                onMouseOver={(e: any) => {
-                  e.currentTarget.style.background = "rgba(255,255,255,0.25)";
-                  e.currentTarget.style.transform = "translateY(-2px)";
-                }}
-                onMouseOut={(e: any) => {
-                  e.currentTarget.style.background = "rgba(255,255,255,0.15)";
-                  e.currentTarget.style.transform = "translateY(0)";
-                }}
-              >
-                <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <rect x="3" y="3" width="7" height="7" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-                  <rect x="14" y="3" width="7" height="7" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-                  <rect x="14" y="14" width="7" height="7" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-                  <rect x="3" y="14" width="7" height="7" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-                </svg>
-                Scan QR
-              </button>
-            </div>
-            <button
-              style={{
-                background: "white", color: "#16a34a", border: "none",
-                padding: "14px 30px", borderRadius: 8,
-                fontFamily: "Arvo, serif", fontWeight: 700, fontSize: 15,
-                cursor: "pointer", display: "inline-flex", alignItems: "center", gap: 8,
-                boxShadow: "0 4px 20px rgba(0,0,0,0.15)", transition: "transform 0.2s",
-              }}
-            >
-              Get Started Free {" "}
-              <GoogleG />
-            </button>
+           
+            
           </div>
         </motion.section>
 
-        <div className="landing-footer" style={{ background: "#f9fafb", borderTop: "1.5px solid #e5e7eb" }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-            <div style={{ width: 22, height: 22, background: "#16a34a", borderRadius: 6, display: "flex", alignItems: "center", justifyContent: "center" }}>
-              <TreePine size={12} color="white" />
-            </div>
-            <span style={{ fontFamily: "Arvo, serif", fontWeight: 700, fontSize: 13, color: "#111827" }}>CIVICOS</span>
-          </div>
-          <span style={{ fontFamily: "Arvo, serif", fontSize: 12, color: "#9ca3af" }}>© 2025 Civicos · Built for Hyderabad</span>
-          <div className="landing-footer-links">
-            {["Privacy", "Terms", "Contact"].map(t => (
-              <span key={t} style={{ fontFamily: "Arvo, serif", fontSize: 12, color: "#6b7280", cursor: "pointer" }}>{t}</span>
-            ))}
-          </div>
-        </div>
+        <Footer />
       </div>
 
       {qrOpen && <QrModal onClose={() => setQrOpen(false)} />}

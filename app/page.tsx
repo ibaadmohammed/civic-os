@@ -10,7 +10,7 @@ import {
   ChevronRight, Zap, BarChart2, CheckCircle, Flag,
   Leaf, TreePine, Eye, Star, X
 } from "lucide-react";
-import QrModal from "@/components/QrModal";
+import { QrModal } from "@/app/_components/global";
 
 
 const FontLoader = () => (

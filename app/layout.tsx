@@ -1,11 +1,11 @@
 
 import type { Metadata } from "next";
 import { Arvo, Geist } from "next/font/google";
-import AuthProvider from "@/components/auth/AuthProvider";
+import { AuthProvider } from "@/app/_components/auth";
+import { CivicAssistant } from "@/app/_components/global";
 import { QueryProvider } from "./providers";
 import { Toaster } from "sonner";
-import { cn } from "@/lib/utils";
-import ThemeProvider from "@/components/theme/ThemeProvider";
+import { cn } from "@/lib/utils/utils";
 import "./globals.css";
 
 const geist = Geist({
@@ -34,17 +34,15 @@ export default function RootLayout({
     <html
       lang="en"
       className={cn("font-sans", geist.variable)}
-      suppressHydrationWarning
     >
       <body className={`${arvo.className} antialiased`}>
-        <ThemeProvider>
-          <QueryProvider>
-            <AuthProvider>
-              {children}
-              <Toaster position="top-right" richColors />
-            </AuthProvider>
-          </QueryProvider>
-        </ThemeProvider>
+        <QueryProvider>
+          <AuthProvider>
+            {children}
+            <CivicAssistant />
+            <Toaster position="top-right" richColors />
+          </AuthProvider>
+        </QueryProvider>
       </body>
     </html>
   );

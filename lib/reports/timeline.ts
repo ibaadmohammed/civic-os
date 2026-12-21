@@ -235,12 +235,12 @@ export function formatRelative(isoStr: string, nowMs: number): string {
 }
 
 const AUTHORITY_BODY_LOGOS: Record<string, string> = {
-  GHMC: "/authorities/ghmc.jpg",
-  CMC: "/authorities/cmc.png",
-  MMC: "/authorities/mmc.png",
-  HMWSSB: "/authorities/hmwssb.jpg",
-  TRAFFIC_POLICE: "/authorities/traffic-police.png",
-  HYDRAA: "/authorities/hydraa.png",
+  GHMC: "/authorities/ghmc-municipal-corporation-logo.jpg",
+  CMC: "/authorities/cyberabad-municipal-corporation-logo.png",
+  MMC: "/authorities/malkajgiri-municipal-corporation-logo.png",
+  HMWSSB: "/authorities/hmwssb-water-supply-board-logo.jpg",
+  TRAFFIC_POLICE: "/authorities/traffic-police-logo.png",
+  HYDRAA: "/authorities/hydraa-disaster-management-logo.png",
 };
 
 function authorityLogoUrl(
@@ -279,7 +279,7 @@ function eventFromInput(
     mla: TimelineActor;
     system: TimelineActor;
   },
-  report: TimelineReportInput
+  report: TimelineReportInput,
 ): TimelineEvent | null {
   const createdAt = ms(input.createdAt);
   if (createdAt === null) return null;
@@ -403,7 +403,8 @@ function eventFromInput(
       occurredAt: iso(createdAt),
       actor: actors.department,
       title: "Fixed by department",
-      description: note ?? "The department uploaded proof of the completed fix.",
+      description:
+        note ?? "The department uploaded proof of the completed fix.",
       chips: [],
       photoUrl: report.fixPhotoUrl,
       accent: "normal",
@@ -418,7 +419,8 @@ function eventFromInput(
       occurredAt: iso(createdAt),
       actor: actors.citizen,
       title: "Citizen confirmed fixed",
-      description: note ?? `${actors.citizen.name} confirmed that the issue was fixed.`,
+      description:
+        note ?? `${actors.citizen.name} confirmed that the issue was fixed.`,
       chips: [],
       photoUrl: report.fixPhotoUrl,
       accent: "normal",
@@ -433,7 +435,9 @@ function eventFromInput(
       occurredAt: iso(createdAt),
       actor: actors.citizen,
       title: "Issue reopened",
-      description: note ?? `${actors.citizen.name} reported that the fix was not satisfactory.`,
+      description:
+        note ??
+        `${actors.citizen.name} reported that the fix was not satisfactory.`,
       chips: [],
       photoUrl: null,
       accent: "restart",
@@ -448,7 +452,10 @@ function eventFromInput(
       occurredAt: iso(createdAt),
       actor: actors.department,
       title: "Report rejected",
-      description: note ?? report.rejectionReason ?? "The department rejected this report.",
+      description:
+        note ??
+        report.rejectionReason ??
+        "The department rejected this report.",
       chips: [],
       photoUrl: null,
       accent: "danger",
@@ -508,7 +515,8 @@ function eventFromInput(
       occurredAt: iso(createdAt),
       actor: actors.mla,
       title: "MLA proactive action",
-      description: note ?? `${actors.mla.name} proactively acknowledged the report.`,
+      description:
+        note ?? `${actors.mla.name} proactively acknowledged the report.`,
       chips: ["Proactive"],
       photoUrl: null,
       accent: "mla",
@@ -523,7 +531,8 @@ function eventFromInput(
       occurredAt: iso(createdAt),
       actor: actors.mla,
       title: "MLA proactive action",
-      description: note ?? `${actors.mla.name} proactively forwarded the report.`,
+      description:
+        note ?? `${actors.mla.name} proactively forwarded the report.`,
       chips: ["Proactive"],
       photoUrl: null,
       accent: "mla",
@@ -538,7 +547,8 @@ function eventFromInput(
       occurredAt: iso(createdAt),
       actor: actors.mla,
       title: "MLA proactive action",
-      description: note ?? `${actors.mla.name} proactively followed up on the report.`,
+      description:
+        note ?? `${actors.mla.name} proactively followed up on the report.`,
       chips: ["Proactive"],
       photoUrl: null,
       accent: "mla",
@@ -567,8 +577,11 @@ function eventFromInput(
       kind: isProactiveMla ? "mla_proactive" : "mla_forwarded",
       occurredAt: iso(createdAt),
       actor: actors.mla,
-      title: isProactiveMla ? "MLA proactive action" : "MLA forwarded to department",
-      description: note ?? `${actors.mla.name} forwarded the report with instructions.`,
+      title: isProactiveMla
+        ? "MLA proactive action"
+        : "MLA forwarded to department",
+      description:
+        note ?? `${actors.mla.name} forwarded the report with instructions.`,
       chips: isProactiveMla ? ["Proactive"] : [],
       photoUrl: null,
       accent: "mla",
@@ -614,14 +627,19 @@ function connectorLabel(overdueMs: number): string {
   const days = Math.floor(abs / DAY);
   const hours = Math.floor((abs % DAY) / HOUR);
   const minutes = Math.floor((abs % HOUR) / MINUTE);
-  const duration = days > 0 ? `${days}d ${hours}h` : hours > 0 ? `${hours}h ${minutes}m` : `${minutes}m`;
+  const duration =
+    days > 0
+      ? `${days}d ${hours}h`
+      : hours > 0
+        ? `${hours}h ${minutes}m`
+        : `${minutes}m`;
   return `Deadline missed by ${duration}`;
 }
 
 function clockFor(
   report: TimelineReportInput,
   events: TimelineEvent[],
-  nowMs: number
+  nowMs: number,
 ): TimelineClock | null {
   const status = report.status;
   if (status === "CONFIRMED_FIXED") return null;
@@ -666,13 +684,15 @@ function clockFor(
     };
   }
 
-  const restart = [...events].reverse().find((event) =>
-    ["mla_acknowledged", "reopened"].includes(event.kind)
-  );
+  const restart = [...events]
+    .reverse()
+    .find((event) => ["mla_acknowledged", "reopened"].includes(event.kind));
   const startedAt = restart?.occurredAt ?? report.createdAt;
   const startedMs = ms(startedAt) ?? nowMs;
-  const endsAt = report.dueAt ?? iso(addDays(startedMs, departmentWindow(report) / DAY));
-  const endsMs = ms(endsAt) ?? addDays(startedMs, departmentWindow(report) / DAY);
+  const endsAt =
+    report.dueAt ?? iso(addDays(startedMs, departmentWindow(report) / DAY));
+  const endsMs =
+    ms(endsAt) ?? addDays(startedMs, departmentWindow(report) / DAY);
   return {
     kind: "department",
     label: restart ? "Department deadline (restarted)" : "Department deadline",
@@ -687,7 +707,7 @@ function statusSummary(
   events: TimelineEvent[],
   clock: TimelineClock | null,
   departmentName: string,
-  mlaName: string
+  mlaName: string,
 ): TimelineStatusSummary {
   const latest = events.at(-1);
   const status = report.status;
@@ -711,7 +731,8 @@ function statusSummary(
   if (status === "RESOLVED_PENDING_VERIFICATION") {
     return {
       sentence: `${departmentName} marked the issue fixed and uploaded proof.`,
-      nextStep: "The reporting citizen needs to confirm whether the fix worked.",
+      nextStep:
+        "The reporting citizen needs to confirm whether the fix worked.",
       clock,
     };
   }
@@ -753,8 +774,10 @@ function statusSummary(
     };
   }
   return {
-    sentence: "The report is waiting for routing and the first department response.",
-    nextStep: "The system needs to assign the report to a responsible department.",
+    sentence:
+      "The report is waiting for routing and the first department response.",
+    nextStep:
+      "The system needs to assign the report to a responsible department.",
     clock,
   };
 }
@@ -763,31 +786,37 @@ export function buildTimeline(
   report: TimelineReportInput,
   events: TimelineEventInput[],
   authorities: TimelineAuthorities | undefined,
-  now: Date
+  now: Date,
 ): TimelineViewModel;
 export function buildTimeline(
   report: TimelineReportInput,
   events: TimelineEventInput[],
-  now: Date
+  now: Date,
 ): TimelineViewModel;
 export function buildTimeline(
   report: TimelineReportInput,
   events: TimelineEventInput[],
   authoritiesOrNow: TimelineAuthorities | Date | undefined,
-  maybeNow?: Date
+  maybeNow?: Date,
 ): TimelineViewModel {
-  const authorities = authoritiesOrNow instanceof Date ? undefined : authoritiesOrNow;
-  const now = authoritiesOrNow instanceof Date ? authoritiesOrNow : maybeNow ?? new Date();
+  const authorities =
+    authoritiesOrNow instanceof Date ? undefined : authoritiesOrNow;
+  const now =
+    authoritiesOrNow instanceof Date
+      ? authoritiesOrNow
+      : (maybeNow ?? new Date());
   const nowMs = now.getTime();
   const createdMs = ms(report.createdAt) ?? nowMs;
 
-  const departmentSource = authorities?.department ?? report.assignedAuthority ?? null;
+  const departmentSource =
+    authorities?.department ?? report.assignedAuthority ?? null;
   const departmentName =
     departmentSource?.authorityBody === "MLA"
       ? `${departmentSource.name} (MLA Office)`
-      : departmentSource?.name ?? "Municipal Corporation";
+      : (departmentSource?.name ?? "Municipal Corporation");
   const mlaSource = authorities?.mla ?? report.assignedMla ?? null;
-  const mlaName = mlaSource?.name ?? report.mlaName ?? report.constituencyName ?? "the MLA";
+  const mlaName =
+    mlaSource?.name ?? report.mlaName ?? report.constituencyName ?? "the MLA";
 
   const actors = {
     citizen: {
@@ -820,23 +849,43 @@ export function buildTimeline(
 
   const assignment = timelineEvents.find((event) => event.kind === "assigned");
   const departmentStart = timelineEvents.find((event) =>
-    ["department_accepted", "department_started", "department_note", "fixed"].includes(event.kind)
+    [
+      "department_accepted",
+      "department_started",
+      "department_note",
+      "fixed",
+    ].includes(event.kind),
   );
   const fixed = timelineEvents.find((event) => event.kind === "fixed");
-  const verified = timelineEvents.find((event) => event.kind === "citizen_confirmed");
+  const verified = timelineEvents.find(
+    (event) => event.kind === "citizen_confirmed",
+  );
   const reopened = timelineEvents.find((event) => event.kind === "reopened");
   const rejected = timelineEvents.find((event) => event.kind === "rejected");
-  const disputed = timelineEvents.find((event) => event.kind === "rejection_disputed");
+  const disputed = timelineEvents.find(
+    (event) => event.kind === "rejection_disputed",
+  );
   const escalated = timelineEvents.find((event) => event.kind === "escalated");
-  const notified = timelineEvents.find((event) => event.kind === "mla_notified");
-  const acknowledged = timelineEvents.find((event) => event.kind === "mla_acknowledged");
+  const notified = timelineEvents.find(
+    (event) => event.kind === "mla_notified",
+  );
+  const acknowledged = timelineEvents.find(
+    (event) => event.kind === "mla_acknowledged",
+  );
 
   const hasEscalation = report.escalated || !!report.escalatedAt || !!escalated;
   const unresolved = !["CONFIRMED_FIXED", "REJECTED"].includes(report.status);
-  const firstDepartmentDeadline = ms(report.dueAt) ?? addDays(createdMs, departmentWindow(report) / DAY);
-  const departmentActedByDue = timelineEvents.some((event) =>
-    ["department_accepted", "department_started", "department_note", "fixed"].includes(event.kind) &&
-    (ms(event.occurredAt) ?? Infinity) <= firstDepartmentDeadline
+  const firstDepartmentDeadline =
+    ms(report.dueAt) ?? addDays(createdMs, departmentWindow(report) / DAY);
+  const departmentActedByDue = timelineEvents.some(
+    (event) =>
+      [
+        "department_accepted",
+        "department_started",
+        "department_note",
+        "fixed",
+      ].includes(event.kind) &&
+      (ms(event.occurredAt) ?? Infinity) <= firstDepartmentDeadline,
   );
   const deadlineMissed =
     unresolved &&
@@ -860,7 +909,8 @@ export function buildTimeline(
     });
   }
 
-  const escalatedAt = ms(report.escalatedAt) ?? ms(escalated?.occurredAt) ?? null;
+  const escalatedAt =
+    ms(report.escalatedAt) ?? ms(escalated?.occurredAt) ?? null;
   if (hasEscalation && escalatedAt !== null && !escalated) {
     timelineEvents.push({
       id: "derived-escalated",
@@ -892,7 +942,9 @@ export function buildTimeline(
     });
   }
 
-  const restartEvents = [acknowledged, reopened].filter(Boolean) as TimelineEvent[];
+  const restartEvents = [acknowledged, reopened].filter(
+    Boolean,
+  ) as TimelineEvent[];
   for (const restart of restartEvents) {
     timelineEvents.push({
       id: `${restart.id}-deadline-restarted`,
@@ -938,7 +990,12 @@ export function buildTimeline(
     });
   }
 
-  if (["RESOLVED_PENDING_VERIFICATION", "CONFIRMED_FIXED", "REOPENED"].includes(report.status) && !fixed) {
+  if (
+    ["RESOLVED_PENDING_VERIFICATION", "CONFIRMED_FIXED", "REOPENED"].includes(
+      report.status,
+    ) &&
+    !fixed
+  ) {
     timelineEvents.push({
       id: "derived-fixed",
       kind: "fixed",
@@ -990,7 +1047,8 @@ export function buildTimeline(
       occurredAt: report.updatedAt,
       actor: actors.department,
       title: "Report rejected",
-      description: report.rejectionReason ?? "The department rejected this report.",
+      description:
+        report.rejectionReason ?? "The department rejected this report.",
       chips: [],
       photoUrl: null,
       accent: "danger",
@@ -1043,7 +1101,13 @@ export function buildTimeline(
   timelineEvents.splice(0, timelineEvents.length, ...deduped);
 
   const clock = clockFor(report, timelineEvents, nowMs);
-  const summary = statusSummary(report, timelineEvents, clock, departmentName, mlaName);
+  const summary = statusSummary(
+    report,
+    timelineEvents,
+    clock,
+    departmentName,
+    mlaName,
+  );
 
   const connectors: TimelineConnector[] = [];
   const departmentKinds = new Set([
@@ -1070,7 +1134,9 @@ export function buildTimeline(
         .slice(0, index)
         .reverse()
         .find((event) =>
-          ["mla_acknowledged", "reopened", "deadline_restarted"].includes(event.kind)
+          ["mla_acknowledged", "reopened", "deadline_restarted"].includes(
+            event.kind,
+          ),
         );
       phaseDue = restart
         ? (ms(restart.occurredAt) ?? createdMs) + departmentWindow(report)

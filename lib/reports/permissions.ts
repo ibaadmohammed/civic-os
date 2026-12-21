@@ -11,7 +11,11 @@ export const AUTHORITY_TRANSITIONS: Record<string, string[]> = {
 export const MLA_ACTIONS = ["ACKNOWLEDGE", "FORWARD", "FOLLOW_UP"] as const;
 export type MlaAction = (typeof MLA_ACTIONS)[number];
 
-export const CITIZEN_ACTIONS = ["CONFIRM_FIXED", "NOT_FIXED", "DISPUTE_REJECTION"] as const;
+export const CITIZEN_ACTIONS = [
+  "CONFIRM_FIXED",
+  "NOT_FIXED",
+  "DISPUTE_REJECTION",
+] as const;
 export type CitizenAction = (typeof CITIZEN_ACTIONS)[number];
 
 export const DEPARTMENT_ACTIONS = [
@@ -54,7 +58,7 @@ export interface AllowedActions {
 
 export function getAllowedActions(
   actor: PermissionActor | null | undefined,
-  report: PermissionReport
+  report: PermissionReport,
 ): AllowedActions {
   const none: AllowedActions = {
     canUpdateStatus: false,
@@ -101,8 +105,7 @@ export function getAllowedActions(
   const transitions = AUTHORITY_TRANSITIONS[report.status] ?? [];
 
   if (actor.authorityBody === "MLA") {
-    const isMlaAssigned =
-      !!actor.mlaId && report.assignedMlaId === actor.mlaId;
+    const isMlaAssigned = !!actor.mlaId && report.assignedMlaId === actor.mlaId;
     return {
       ...none,
       canMlaAction: isMlaAssigned,
@@ -123,7 +126,12 @@ export function getAllowedActions(
       departmentActions.push("START_WORK");
     }
     if (["ASSIGNED", "IN_PROGRESS", "REOPENED"].includes(report.status)) {
-      departmentActions.push("NOTE", "UPLOAD_FIX_PHOTO", "MARK_FIXED", "REJECT");
+      departmentActions.push(
+        "NOTE",
+        "UPLOAD_FIX_PHOTO",
+        "MARK_FIXED",
+        "REJECT",
+      );
     }
   }
 

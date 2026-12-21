@@ -17,6 +17,9 @@
 /.next/
 /out/
 
+seed-codes.local.csv
+./seed-codes.local.csv
+
 # production
 /build
 

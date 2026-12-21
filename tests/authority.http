@@ -1,0 +1,41 @@
+# Authority endpoints
+#   Department: COOKIE_AUTH = next-auth.session-token=<dept token>  (authorityBody != MLA)
+#   MLA:        COOKIE_MLA  = next-auth.session-token=<mla token>   (authorityBody = MLA)
+# Login via /authorities.
+
+BASE_URL="http://localhost:3000"
+REPORT_ID="00000000-0000-0000-0000-000000000000"
+COOKIE_AUTH="next-auth.session-token=<department token>"
+COOKIE_MLA="next-auth.session-token=<mla token>"
+
+# PATCH /api/v1/reports/:id/status - update report status (department)
+# Body: status (required) + optional note, fixPhotoUrl, rejectionReason, workPhotoUrls[]
+curl -s -X PATCH "$BASE_URL/api/v1/reports/$REPORT_ID/status" \
+  -H "Cookie: $COOKIE_AUTH" \
+  -H "Content-Type: application/json" \
+  -d '{"status":"IN_PROGRESS","note":"Crew dispatched to inspect the site."}'
+
+# Response 200
+# { "status": 200, "message": "Status updated", "data": { "report": { "id": "...", "status": "IN_PROGRESS" } } }
+
+# POST /api/v1/reports/:id/department-actions - department workflow (department)
+# Body: action (required): NOTE | START_WORK | UPLOAD_FIX_PHOTO | MARK_FIXED | REJECT
+#       + optional note, photoUrl (data URL), rejectionReason, workPhotoUrls[] (data URLs)
+curl -s -X POST "$BASE_URL/api/v1/reports/$REPORT_ID/department-actions" \
+  -H "Cookie: $COOKIE_AUTH" \
+  -H "Content-Type: application/json" \
+  -d '{"action":"START_WORK","note":"Work order created."}'
+
+# Response 200
+# { "status": 200, "message": "Department action completed", "data": { "report": { "id": "...", "status": "IN_PROGRESS" } } }
+
+# POST /api/v1/reports/:id/mla-actions - MLA workflow (MLA only)
+# Body: action (required): ACKNOWLEDGE | FORWARD | FOLLOW_UP
+#       + optional note, evidenceUrl, photoUrls[] (data URLs)
+curl -s -X POST "$BASE_URL/api/v1/reports/$REPORT_ID/mla-actions" \
+  -H "Cookie: $COOKIE_MLA" \
+  -H "Content-Type: application/json" \
+  -d '{"action":"ACKNOWLEDGE","note":"Issue noted, forwarding to GHMC."}'
+
+# Response 200
+# { "status": 200, "message": "MLA action completed", "data": { "report": { "id": "..." }, "firstAcknowledgment": true } }

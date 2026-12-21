@@ -1,0 +1,33 @@
+# AI / ML endpoints
+#   assistant/chat → text/event-stream (SSE, not JSON envelope)
+#   ml/upload     → application/x-ndjson (stream, requires citizen session)
+
+BASE_URL="http://localhost:3000"
+COOKIE_CITIZEN="next-auth.session-token=<citizen token>"
+
+# POST /api/v1/assistant/chat - AI assistant (SSE)
+# Body: { "message": "...", "history"?: [{ "role": "user|assistant", "content": "..." }] }
+curl -s -N -X POST "$BASE_URL/api/v1/assistant/chat" \
+  -H "Content-Type: application/json" \
+  -d '{"message":"How many of my reports are still pending?","history":[]}'
+
+# Response: text/event-stream - lines like:
+#   data: {"type":"token","content":"You have "}
+#   data: {"type":"token","content":"3 pending reports."}
+#   data: {"type":"done"}
+
+# POST /api/v1/ml/upload - ML image report pipeline (NDJSON stream)
+# Multipart: image (file, required), latitude?, longitude?, locationSource? (GPS|EXIF|MANUAL), accuracyMeters?
+curl -s -N -X POST "$BASE_URL/api/v1/ml/upload" \
+  -H "Cookie: $COOKIE_CITIZEN" \
+  -F "image=@./sample-issue.jpg" \
+  -F "latitude=17.385" \
+  -F "longitude=78.4868" \
+  -F "locationSource=GPS" \
+  -F "accuracyMeters=20"
+
+# Response: application/x-ndjson - one JSON object per line, e.g.:
+#   {"step":"resize","status":"running","message":"Processing your photo..."}
+#   {"step":"location","status":"done","message":"Location verified",...}
+#   {"step":"database","status":"running","message":"Publishing report..."}
+#   {"step":"complete","status":"done","data":{"success":true,"reportId":"...","report":{...}}}

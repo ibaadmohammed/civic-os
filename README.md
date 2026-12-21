@@ -53,7 +53,7 @@ Visit `http://localhost:3000` to see the app.
 ```
 civic-os/
 ├── app/                      # Next.js app directory
-│   ├── (pages)/             # Page routes
+│   ├── (main)/              # Page routes
 │   │   ├── ml-upload/       # AI-powered quick report page
 │   │   ├── reports/         # Reports management
 │   │   └── ...
@@ -68,12 +68,7 @@ civic-os/
 │   ├── constants/          # Constants and enums
 │   ├── actions/            # Server actions
 │   └── utils.ts
-├── ml/                     # ML Pipeline
-│   ├── pipeline/           # 4-layer ML pipeline
-│   │   ├── layer1-vision-gate.ts
-│   │   ├── layer2-detector.ts
-│   │   ├── layer3-vision-analysis.ts
-│   │   └── layer4-location-mla.ts
+├── server/ml/               # ML Pipeline
 │   └── README.md
 ├── prisma/                 # Database schema and migrations
 ├── docs/                   # Documentation

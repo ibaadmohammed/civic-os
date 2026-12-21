@@ -1,0 +1,45 @@
+# Smart-route endpoints - no auth required
+# Envelope: { "status": 200, "message": "...", "data": { ... } }
+
+BASE_URL="http://localhost:3000"
+
+# POST /api/v1/smart-route/analyze - flag open complaints near a route
+# Body: { "routePoints": [[lat,lng], [lat,lng], ...] }
+curl -s -X POST "$BASE_URL/api/v1/smart-route/analyze" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "routePoints": [
+      [17.385, 78.4868],
+      [17.390, 78.4900],
+      [17.395, 78.4950]
+    ]
+  }'
+
+# Response 200
+# { "status": 200, "message": "Route analyzed", "data": { "flaggedComplaints": [ { "id": "...", "title": "...", "category": "POTHOLES", "status": "ASSIGNED", "areaName": "...", "lat": 17.386, "lng": 78.487, "distanceFromRoute": 42 } ] } }
+
+# POST /api/v1/smart-route/directions - calculate driving route (geocode + OSRM)
+# Body: { "source": "...", "destination": "..." }
+curl -s -X POST "$BASE_URL/api/v1/smart-route/directions" \
+  -H "Content-Type: application/json" \
+  -d '{"source":"Banjara Hills, Hyderabad","destination":"Gachibowli, Hyderabad"}'
+
+# Response 200 (illustrative)
+# { "status": 200, "message": "Route calculated", "data": { "distance": 12500, "duration": 1500, "geometry": {}, "routes": [ { "distance": 12500, "duration": 1500 } ], "sourceCoords": { "lat": 17.385, "lng": 78.4868 }, "destCoords": { "lat": 17.440, "lng": 78.349 } } }
+
+# POST /api/v1/smart-route/summarize - AI route safety summary
+# Body: source, destination, flaggedComplaints[], totalDistance (m), totalDuration (s)
+curl -s -X POST "$BASE_URL/api/v1/smart-route/summarize" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "source": "Banjara Hills",
+    "destination": "Gachibowli",
+    "flaggedComplaints": [
+      { "title": "Pothole", "category": "POTHOLES", "distanceFromRoute": 42, "status": "ASSIGNED", "areaName": "Banjara Hills" }
+    ],
+    "totalDistance": 12500,
+    "totalDuration": 1500
+  }'
+
+# Response 200
+# { "status": 200, "message": "Summary generated", "data": { "summary": "Your route passes near 1 open civic issue..." } }

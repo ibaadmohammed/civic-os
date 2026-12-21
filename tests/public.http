@@ -1,0 +1,49 @@
+# Public / no-auth endpoints
+# Base URL: http://localhost:3000
+# Envelope: { "status": 200, "message": "...", "data": { ... } }
+
+BASE_URL="http://localhost:3000"
+REPORT_ID="00000000-0000-0000-0000-000000000000"
+
+# GET /api/v1/reports - list all reports
+curl -s "$BASE_URL/api/v1/reports" -H "Accept: application/json"
+
+# Response 200
+# { "status": 200, "message": "Reports fetched", "data": { "reports": [ { "id": "...", "title": "...", "category": "POTHOLES", "status": "ASSIGNED", "areaName": "Banjara Hills" } ] } }
+
+# GET /api/v1/reports/:id - report detail (optional session for userUpvoted)
+curl -s "$BASE_URL/api/v1/reports/$REPORT_ID" -H "Accept: application/json"
+# add: -H "Cookie: next-auth.session-token=<token>" to get userUpvoted
+
+# Response 200
+# { "status": 200, "message": "Report fetched", "data": { "report": { "id": "...", "timeline": [], "comments": [] }, "userUpvoted": false } }
+
+# GET /api/v1/reports/:id/comments
+curl -s "$BASE_URL/api/v1/reports/$REPORT_ID/comments" -H "Accept: application/json"
+
+# Response 200
+# { "status": 200, "message": "Comments fetched", "data": { "comments": [ { "id": "...", "content": "..." } ] } }
+
+# GET /api/v1/mlas
+curl -s "$BASE_URL/api/v1/mlas" -H "Accept: application/json"
+
+# Response 200 - data is an array
+# { "status": 200, "message": "MLAs fetched", "data": [ { "id": "...", "name": "...", "constituency": "...", "party": "..." } ] }
+
+# GET /api/v1/dashboard/charts
+curl -s "$BASE_URL/api/v1/dashboard/charts" -H "Accept: application/json"
+
+# Response 200 (illustrative)
+# { "status": 200, "message": "Charts loaded", "data": { "byCategory": [], "byStatus": [], "byArea": [], "timeline": [] } }
+
+# GET /api/v1/civic-intelligence
+curl -s "$BASE_URL/api/v1/civic-intelligence" -H "Accept: application/json"
+
+# Response 200 (illustrative)
+# { "status": 200, "message": "Civic intelligence generated", "data": { "hotspots": [], "recentReports": [] } }
+
+# GET /api/v1/civic-intelligence/nearby?lat&lng&radius(500-5000, default 3000)
+curl -s "$BASE_URL/api/v1/civic-intelligence/nearby?lat=17.385&lng=78.4868&radius=3000" -H "Accept: application/json"
+
+# Response 200
+# { "status": 200, "message": "Nearby places fetched", "data": { "radiusMeters": 3000, "count": 12, "places": [ { "id": "node-1", "name": "...", "category": "MOSQUE", "latitude": 17.38, "longitude": 78.48 } ], "source": "OpenStreetMap", "attribution": "© OpenStreetMap contributors", "generatedAt": "..." } }

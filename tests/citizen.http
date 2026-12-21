@@ -1,0 +1,63 @@
+# Citizen endpoints - require COOKIE_CITIZEN = next-auth.session-token=<citizen token>
+# Get the cookie from DevTools → Application → Cookies after Google sign-in.
+
+BASE_URL="http://localhost:3000"
+REPORT_ID="00000000-0000-0000-0000-000000000000"
+COOKIE_CITIZEN="next-auth.session-token=<citizen token>"
+
+# POST /api/v1/reports - create report (multipart/form-data)
+# Required: title, areaName, description, category
+# Optional: latitude, longitude
+# Categories: POTHOLES | GARBAGE | WATER_LEAKAGE | DRAINAGE_SEWAGE | STREETLIGHT | ROAD_DAMAGE | ILLEGAL_DUMPING | STRAY_ANIMALS | TRAFFIC_SIGNAL | ENCROACHMENT | BUILDING | FLOODING | OTHER
+curl -s -X POST "$BASE_URL/api/v1/reports" \
+  -H "Cookie: $COOKIE_CITIZEN" \
+  -F "title=Large pothole near bus stop" \
+  -F "areaName=Banjara Hills" \
+  -F "description=Deep pothole causing vehicle damage during rains." \
+  -F "category=POTHOLES" \
+  -F "latitude=17.385" \
+  -F "longitude=78.4868"
+
+# Response 201
+# { "status": 201, "message": "Report created", "data": { "report": { "id": "...", "status": "REPORTED" }, "whatsapp": { "sent": true } } }
+
+# POST /api/v1/reports/:id/comments - body { "content": "..." }
+curl -s -X POST "$BASE_URL/api/v1/reports/$REPORT_ID/comments" \
+  -H "Cookie: $COOKIE_CITIZEN" \
+  -H "Content-Type: application/json" \
+  -d '{"content":"I can confirm this issue is still present."}'
+
+# Response 201
+# { "status": 201, "message": "Comment added", "data": { "comment": { "id": "...", "content": "..." } } }
+
+# POST /api/v1/reports/:id/upvote - toggle upvote (no body)
+curl -s -X POST "$BASE_URL/api/v1/reports/$REPORT_ID/upvote" \
+  -H "Cookie: $COOKIE_CITIZEN"
+
+# Response 200
+# { "status": 200, "message": "Upvoted", "data": { "upvoted": true, "upvoteCount": 5 } }
+
+# POST /api/v1/reports/:id/dispute - dispute a rejection (no body)
+curl -s -X POST "$BASE_URL/api/v1/reports/$REPORT_ID/dispute" \
+  -H "Cookie: $COOKIE_CITIZEN"
+
+# Response 200
+# { "status": 200, "message": "Dispute submitted", "data": { "report": { "id": "...", "status": "REOPENED" } } }
+
+# POST /api/v1/reports/:id/verify - citizen confirms fix
+# Body: { "verified": true | false }
+curl -s -X POST "$BASE_URL/api/v1/reports/$REPORT_ID/verify" \
+  -H "Cookie: $COOKIE_CITIZEN" \
+  -H "Content-Type: application/json" \
+  -d '{"verified":true}'
+
+# Response 200
+# { "status": 200, "message": "Verification updated", "data": { "report": { "id": "...", "status": "CONFIRMED_FIXED" } } }
+
+# GET /api/v1/rewards - citizen rewards (citizen only)
+curl -s "$BASE_URL/api/v1/rewards" \
+  -H "Cookie: $COOKIE_CITIZEN" \
+  -H "Accept: application/json"
+
+# Response 200
+# { "status": 200, "message": "Rewards loaded", "data": { "profile": { "id": "...", "name": "...", "civicPoints": 120, "confirmedReports": 3, "rank": 4, "level": "SILVER" }, "badges": [], "recentActivity": [], "leaderboard": [] } }

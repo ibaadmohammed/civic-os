@@ -1,26 +1,33 @@
-# CivicOS
+<div align="center">
 
-<p align="center">
-  <img src="https://img.shields.io/badge/CIVICOS-16A34A?style=for-the-badge&labelColor=052E16" />
-</p>
+  <h1>CivicOS - India's Autonomous Civic Intelligence Engine </h1>
 
-<h3 align="center">India's Autonomous Civic Intelligence Engine</h3>
+  <p>
+    <strong>Every issue deserves attention. Every authority deserves accountability.</strong>
+  </p>
 
-<p align="center">
-  <strong>Every issue deserves attention. Every authority deserves accountability.</strong>
-</p>
+  <p>
+    Turning civic complaints into actionable intelligence through machine learning,
+    computer vision, and automated governance workflows.
+  </p>
 
-<p align="center">
-  CivicOS brings AI-powered reporting, intelligent authority routing, and transparent civic tracking into one platform.
-</p>
+  <br/>
 
-<p align="center">
-  <a href="https://nextjs.org"><img src="https://img.shields.io/badge/Next.js-15-111827?style=flat-square&logo=next.js" /></a>
-  <a href="https://react.dev"><img src="https://img.shields.io/badge/React-19-087EA4?style=flat-square&logo=react" /></a>
-  <a href="https://www.typescriptlang.org"><img src="https://img.shields.io/badge/TypeScript-5-3178C6?style=flat-square&logo=typescript" /></a>
-  <a href="https://www.prisma.io"><img src="https://img.shields.io/badge/Prisma-PostgreSQL-16A34A?style=flat-square&logo=prisma" /></a>
-  <img src="https://img.shields.io/badge/AI-POWERED-84CC16?style=flat-square" />
-</p>
+  <img src="https://img.shields.io/badge/AI-Machine%20Learning-7C3AED?style=for-the-badge&logo=googlecolab&logoColor=white" />
+  <img src="https://img.shields.io/badge/Computer%20Vision-YOLO-2563EB?style=for-the-badge&logo=roboflow&logoColor=white" />
+  <img src="https://img.shields.io/badge/LLM-Groq-EC4899?style=for-the-badge" />
+  <img src="https://img.shields.io/badge/Geospatial-Intelligence-059669?style=for-the-badge" />
+  <img src="https://img.shields.io/badge/Full--Stack-Next.js-111827?style=for-the-badge&logo=next.js&logoColor=white" />
+
+  <br/><br/>
+
+  <img src="https://img.shields.io/badge/React-19-087EA4?style=flat-square&logo=react&logoColor=white" />
+  <img src="https://img.shields.io/badge/TypeScript-5-3178C6?style=flat-square&logo=typescript&logoColor=white" />
+  <img src="https://img.shields.io/badge/PostgreSQL-Database-4169E1?style=flat-square&logo=postgresql&logoColor=white" />
+  <img src="https://img.shields.io/badge/Prisma-ORM-2D3748?style=flat-square&logo=prisma&logoColor=white" />
+  <img src="https://img.shields.io/badge/Tailwind-CSS-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white" />
+
+</div>
 
 ---
 

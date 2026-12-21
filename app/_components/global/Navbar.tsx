@@ -167,6 +167,7 @@ export default function Navbar({ user }: NavbarProps) {
                 </button>
               </div>
             )}
+
             {/* Mobile search */}
             <button
               type="button"

@@ -954,32 +954,34 @@ export default function SmartRouteClient() {
                 </div>
               </section>
 
-              {/* Safety tip */}
-              <section className="relative overflow-hidden rounded-2xl bg-slate-950 p-6 text-white shadow-sm">
-                <div className="absolute -right-12 -top-12 h-40 w-40 rounded-full bg-primary/30 blur-3xl" />
-                <div className="absolute -bottom-16 -left-12 h-40 w-40 rounded-full bg-green-500/20 blur-3xl" />
+             {/* Safety tip */}
+<section className="relative overflow-hidden rounded-2xl border border-green-200 bg-gradient-to-br from-green-50 via-white to-emerald-50 p-6 shadow-sm">
+  {/* Soft decorative background */}
+  <div className="absolute -right-12 -top-12 h-40 w-40 rounded-full bg-green-200/50 blur-3xl" />
+  <div className="absolute -bottom-16 -left-12 h-40 w-40 rounded-full bg-emerald-200/40 blur-3xl" />
 
-                <div className="relative z-10">
-                  <div className="mb-5 flex h-10 w-10 items-center justify-center rounded-xl bg-amber-400/15 text-amber-400">
-                    <Lightbulb size={19} />
-                  </div>
+  <div className="relative z-10">
+    {/* Bulb icon */}
+    <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-xl border border-amber-200 bg-amber-100 text-amber-600 shadow-sm">
+      <Lightbulb size={21} strokeWidth={2.2} />
+    </div>
 
-                  <p className="mb-2 text-[10px] font-bold uppercase tracking-[0.16em] text-slate-400">
-                    Smart travel tip
-                  </p>
+    <p className="mb-2 text-[10px] font-bold uppercase tracking-[0.16em] text-green-700">
+      Smart travel tip
+    </p>
 
-                  <p className="text-sm font-medium leading-relaxed text-slate-200">
-                    {isAllClear
-                      ? "No reported civic issues were detected along this route. Travel safely and stay alert to your surroundings."
-                      : "Review reported civic issues along your journey and remain cautious near affected areas."}
-                  </p>
+    <p className="text-sm font-semibold leading-relaxed text-gray-800">
+      {isAllClear
+        ? "No reported civic issues were detected along this route. Travel safely and stay alert to your surroundings."
+        : "Review reported civic issues along your journey and remain cautious near affected areas."}
+    </p>
 
-                  <div className="mt-6 flex items-center gap-2 border-t border-white/10 pt-4 text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                    <ShieldCheck size={13} className="text-green-400" />
-                    Civicos route intelligence
-                  </div>
-                </div>
-              </section>
+    <div className="mt-6 flex items-center gap-2 border-t border-green-200 pt-4 text-[10px] font-bold uppercase tracking-wider text-green-700">
+      <ShieldCheck size={15} className="text-green-600" />
+      Civicos route intelligence
+    </div>
+  </div>
+</section>
             </aside>
           </div>
         </div>

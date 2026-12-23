@@ -5,7 +5,7 @@ import { PageShell } from "@/app/_components/global";
 import { CivicIntelligenceClient } from "./_components";
 
 export const metadata: Metadata = {
-  title: "Civic Intelligence",
+  title: "Community Insights",
   description:
     "Discover civic issue concentrations, recurring problems, and unresolved hotspots across local areas.",
 };

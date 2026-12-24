@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useMemo, useState } from "react";
@@ -35,7 +34,6 @@ export default function AuthorityLogin({
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     if (!q) return options;
-
     return options.filter(
       (o) =>
         o.name.toLowerCase().includes(q) ||
@@ -53,9 +51,7 @@ export default function AuthorityLogin({
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-
     if (!selected || !code.trim() || pending) return;
-
     setPending(true);
     setError(null);
 
@@ -83,11 +79,9 @@ export default function AuthorityLogin({
           <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--surface-tint)] text-primary">
             <Building2 size={24} />
           </div>
-
           <h1 className="text-xl font-bold text-[var(--text-primary)]">
             Authority Sign In
           </h1>
-
           <p className="mt-1 text-sm text-[var(--text-muted)]">
             Select your office and enter your access code
           </p>
@@ -122,7 +116,6 @@ export default function AuthorityLogin({
                 size={16}
                 className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--text-muted)]"
               />
-
               <input
                 type="text"
                 value={selected ? selected.name : query}
@@ -139,7 +132,6 @@ export default function AuthorityLogin({
                 }
                 className="w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] py-2.5 pl-10 pr-10 text-sm text-[var(--text-primary)] outline-none transition-all placeholder:text-[var(--text-muted)] focus:border-primary focus:ring-4 focus:ring-primary/10"
               />
-
               <ChevronDown
                 size={16}
                 className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-[var(--text-muted)]"
@@ -151,7 +143,6 @@ export default function AuthorityLogin({
                     className="fixed inset-0 z-10"
                     onClick={() => setDropdownOpen(false)}
                   />
-
                   <div className="absolute z-20 mt-1 max-h-64 w-full overflow-y-auto rounded-xl border border-[var(--border)] bg-[var(--surface)] shadow-lg">
                     {filtered.length === 0 ? (
                       <p className="px-4 py-3 text-sm text-[var(--text-muted)]">
@@ -188,17 +179,14 @@ export default function AuthorityLogin({
                               <User size={14} />
                             </span>
                           )}
-
                           <span className="min-w-0 flex-1">
                             <span className="block truncate text-sm font-semibold text-[var(--text-primary)]">
                               {o.name}
                             </span>
-
                             <span className="block truncate text-xs text-[var(--text-muted)]">
                               {o.subtitle}
                             </span>
                           </span>
-
                           {selected?.id === o.id && (
                             <Check size={16} className="text-primary" />
                           )}
@@ -227,7 +215,6 @@ export default function AuthorityLogin({
               >
                 Access code
               </label>
-
               <input
                 id="authority-code"
                 type="password"
@@ -243,7 +230,7 @@ export default function AuthorityLogin({
             </div>
 
             {error && (
-              <p className="text-sm font-medium text-red-600 dark:text-red-400">
+              <p className="text-sm font-medium text-red-600">
                 {error}
               </p>
             )}

@@ -133,23 +133,23 @@ export default async function ReportDetailPage({
   if (!report) {
     return (
       <PageShell>
-        <div className="flex min-h-screen items-center justify-center bg-gray-50 p-10 text-gray-900 transition-colors dark:bg-[#0b1410] dark:text-[#e2e8e3]">
+        <div className="flex min-h-screen items-center justify-center bg-gray-50 p-10 text-gray-900 transition-colors  ">
           <div className="text-center">
-            <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-xl bg-green-50 text-green-600 dark:bg-green-500/10 dark:text-green-400">
+            <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-xl bg-green-50 text-green-600  ">
               <FileText size={32} />
             </div>
 
-            <h1 className="mb-2 text-2xl font-bold text-gray-900 dark:text-[#e2e8e3]">
+            <h1 className="mb-2 text-2xl font-bold text-gray-900 ">
               Report not found
             </h1>
 
-            <p className="text-sm text-gray-500 dark:text-[#9aaca0]">
+            <p className="text-sm text-gray-500 ">
               This report may have been removed or does not exist.
             </p>
 
             <Link
               href="/feed"
-              className="mt-4 inline-flex items-center gap-2 rounded-lg bg-green-600 px-6 py-3 text-sm font-bold text-white no-underline transition-colors hover:bg-green-700"
+              className="mt-4 inline-flex items-center gap-2 rounded-lg bg-green-600 px-6 py-3 text-sm font-bold text-white no-underline transition-colors hover:bg-green-700  "
             >
               <ChevronLeft size={18} />
               Back to Feed
@@ -200,10 +200,10 @@ export default async function ReportDetailPage({
 
   return (
     <PageShell>
-      <div className="bg-gray-50 px-8 pt-6 transition-colors dark:bg-[#0b1410]">
+      <div className="bg-gray-50 px-8 pt-6 transition-colors ">
         <Link
           href="/feed"
-          className="group inline-flex items-center gap-2 text-sm font-bold text-gray-500 no-underline transition-colors hover:text-green-600 dark:text-[#9aaca0] dark:hover:text-green-400"
+          className="group inline-flex items-center gap-2 text-sm font-bold text-gray-500 no-underline transition-colors hover:text-green-600  "
         >
           <ChevronLeft
             size={16}

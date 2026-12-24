@@ -70,7 +70,7 @@ export default function SingleMap({
     (lat === 0 && lng === 0)
   ) {
     return (
-      <div className="h-full w-full flex items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--surface-muted, var(--surface-tint))] text-xs font-semibold text-[var(--text-muted, var(--text-body))]">
+      <div className="h-full w-full flex items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--surface-muted)] text-xs font-semibold text-[var(--text-muted)]">
         Location not provided
       </div>
     );
@@ -124,22 +124,13 @@ export default function SingleMap({
         }
 
         .single-report-map .leaflet-control-zoom a.leaflet-disabled {
-          color: var(--text-muted, var(--text-body)) !important;
+          color: var(--text-muted) !important;
           opacity: 0.55;
         }
 
         .single-report-map .leaflet-control-attribution {
           background: var(--surface) !important;
-          color: var(--text-muted, var(--text-body)) !important;
-        }
-        
-                .dark .single-report-map .leaflet-tile {
-          filter: brightness(0.72) invert(1) contrast(0.85) hue-rotate(180deg) saturate(0.65);
-        }
-
-        .dark .single-report-map .leaflet-control-zoom a {
-          background: var(--surface) !important;
-          color: var(--text-heading) !important;
+          color: var(--text-muted) !important;
         }
 
         .single-report-map .leaflet-control-attribution a {

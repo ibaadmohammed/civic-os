@@ -6,12 +6,11 @@
 @tailwind utilities;
 
 /* ============================================
-   CIVICOS - LIGHT THEME
+   CIVICOS - BRIGHT GREEN SAAS DESIGN SYSTEM
    ============================================ */
 
 :root {
-    color-scheme: light;
-
+    /* Primary - Bright Green */
     --primary: #22c55e;
     --primary-hover: #16a34a;
     --primary-light: #f0fdf4;
@@ -22,9 +21,11 @@
     --primary-mint: #dcfce7;
     --primary-subtle: #86efac;
 
+    /* Secondary - Fresh Green */
     --accent: #16a34a;
     --accent-light: #dcfce7;
 
+    /* Grayscale */
     --black: #0f172a;
     --grey-900: #111827;
     --grey-800: #374151;
@@ -36,6 +37,7 @@
     --grey-50: #f8fafc;
     --white: #ffffff;
 
+    /* Typography */
     --font-body: Inter, ui-sans-serif, system-ui, -apple-system,
         BlinkMacSystemFont, "Segoe UI", sans-serif;
     --font-display: Inter, ui-sans-serif, system-ui, sans-serif;
@@ -50,14 +52,12 @@
     --text-3xl: 36px;
     --text-4xl: 48px;
 
-    /* Surfaces */
+    /* Semantic Surfaces */
     --bg: #f8fafc;
     --surface: #ffffff;
     --surface-tint: #f0fdf4;
     --surface-stats: #f0fdf4;
     --surface-hover: #f1f5f9;
-    --surface-elevated: #ffffff;
-    --surface-input: #ffffff;
 
     /* Borders */
     --border: #e2e8f0;
@@ -76,7 +76,7 @@
     --text-stats: #166534;
     --text-stats-label: #16a34a;
 
-    /* Status colors */
+    /* Report Status Colors - Light Theme */
     --status-reported-text: #b91c1c;
     --status-reported-bg: #fef2f2;
     --status-reported-border: #fca5a5;
@@ -105,7 +105,7 @@
     --status-rejected-bg: #f9fafb;
     --status-rejected-border: #d1d5db;
 
-    /* Timeline */
+    /* Timeline Colors */
     --timeline-active: #86efac;
     --timeline-pending: #e5e7eb;
     --timeline-done-bg: #16a34a;
@@ -116,15 +116,10 @@
     --timeline-pending-border: #d1d5db;
     --timeline-pending-text: #6b7280;
 
-    /* Alerts */
+    /* Alert Colors */
     --alert-text: #b91c1c;
     --alert-bg: #fef2f2;
     --alert-border: #fca5a5;
-
-    /* Shadows */
-    --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
-    --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.06);
-    --shadow-lg: 0 10px 30px rgba(15, 23, 42, 0.08);
 
     /* Radius */
     --radius-sm: 6px;
@@ -132,111 +127,11 @@
     --radius-lg: 12px;
     --radius-xl: 16px;
     --radius-pill: 999px;
-}
-
-/* ============================================
-   CIVICOS - DARK THEME
-   ============================================ */
-
-.dark {
-    color-scheme: dark;
-
-    --primary: #4ade80;
-    --primary-hover: #22c55e;
-    --primary-light: #173d29;
-    --primary-dark: #86efac;
-    --primary-mid: #22c55e;
-    --primary-soft: #86efac;
-    --primary-border: #276749;
-    --primary-mint: #173d29;
-    --primary-subtle: #4ade80;
-
-    --accent: #4ade80;
-    --accent-light: #173d29;
-
-    --black: #f8fafc;
-    --grey-900: #f1f5f9;
-    --grey-800: #e2e8f0;
-    --grey-600: #cbd5e1;
-    --grey-500: #94a3b8;
-    --grey-400: #64748b;
-    --grey-200: #334155;
-    --grey-100: #243329;
-    --grey-50: #1c2922;
-    --white: #111c17;
-
-    --bg: #0b1410;
-    --surface: #111c17;
-    --surface-tint: #17271e;
-    --surface-stats: #172c21;
-    --surface-hover: #203229;
-    --surface-elevated: #192720;
-    --surface-input: #15221b;
-
-    --border: #2b4034;
-    --border-green: #285a3c;
-    --border-hover: #3f8054;
-
-    --text-primary: #e2e8e3;
-    --text-heading: #f0fdf4;
-    --text-body: #b0beb4;
-    --text-muted: #829389;
-    --text-nav: #c3d0c6;
-    --text-on-primary: #052e16;
-    --text-green: #4ade80;
-    --text-green-dark: #86efac;
-    --text-stats: #bbf7d0;
-    --text-stats-label: #4ade80;
-
-    /* Status colors */
-    --status-reported-text: #fca5a5;
-    --status-reported-bg: #451f24;
-    --status-reported-border: #873b43;
-
-    --status-assigned-text: #93c5fd;
-    --status-assigned-bg: #172c46;
-    --status-assigned-border: #315d8c;
-
-    --status-progress-text: #fcd34d;
-    --status-progress-bg: #42351b;
-    --status-progress-border: #80652b;
-
-    --status-verification-text: #d8b4fe;
-    --status-verification-bg: #382347;
-    --status-verification-border: #70418d;
-
-    --status-fixed-text: #86efac;
-    --status-fixed-bg: #173d29;
-    --status-fixed-border: #34754c;
-
-    --status-reopened-text: #fdba74;
-    --status-reopened-bg: #43291b;
-    --status-reopened-border: #92532b;
-
-    --status-rejected-text: #cbd5e1;
-    --status-rejected-bg: #27312d;
-    --status-rejected-border: #48574e;
-
-    /* Timeline */
-    --timeline-active: #4ade80;
-    --timeline-pending: #3a4a40;
-    --timeline-done-bg: #16a34a;
-    --timeline-active-bg: #173d29;
-    --timeline-active-border: #4ade80;
-    --timeline-active-text: #86efac;
-    --timeline-pending-bg: #243329;
-    --timeline-pending-border: #45584a;
-    --timeline-pending-text: #a4b3a8;
-
-    /* Alerts */
-    --alert-text: #fca5a5;
-    --alert-bg: #451f24;
-    --alert-border: #873b43;
 
     /* Shadows */
-    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.2);
-    --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.25);
-    --shadow-lg: 0 10px 30px rgba(0, 0, 0, 0.35);
+    --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
+    --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.06);
+    --shadow-lg: 0 10px 30px rgba(15, 23, 42, 0.08);
 }
 
 /* ============================================
@@ -257,14 +152,18 @@ body {
     color: var(--text-primary);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    transition: background-color 0.2s ease, color 0.2s ease;
 }
 
 button {
     cursor: pointer;
 }
 
-h1, h2, h3, h4, h5, h6 {
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
     font-family: var(--font-display);
     color: var(--text-heading);
     letter-spacing: -0.025em;
@@ -280,77 +179,22 @@ a {
     text-decoration: none;
 }
 
+/* Selection */
 ::selection {
     background: #bbf7d0;
     color: #14532d;
 }
 
-.dark ::selection {
-    background: #276749;
-    color: #f0fdf4;
-}
-
+/* Focus accessibility */
 :focus-visible {
     outline: 2px solid var(--primary);
     outline-offset: 3px;
 }
 
+/* Scrollbar */
 * {
     scrollbar-width: thin;
-    scrollbar-color: var(--grey-400) transparent;
-}
-
-/* Form controls */
-input,
-textarea,
-select {
-    color: var(--text-primary);
-    background-color: var(--surface-input);
-    border-color: var(--border);
-}
-
-input::placeholder,
-textarea::placeholder {
-    color: var(--text-muted);
-}
-
-/* Native browser controls */
-.dark input,
-.dark textarea,
-.dark select {
-    color-scheme: dark;
-}
-
-/* ============================================
-   COMMON REUSABLE SURFACE CLASSES
-   ============================================ */
-
-.theme-card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    color: var(--text-primary);
-    box-shadow: var(--shadow-sm);
-}
-
-.theme-muted {
-    background: var(--surface-tint);
-    color: var(--text-body);
-}
-
-.theme-heading {
-    color: var(--text-heading);
-}
-
-.theme-text {
-    color: var(--text-primary);
-}
-
-.theme-secondary-text {
-    color: var(--text-body);
-}
-
-.theme-border {
-    border-color: var(--border);
+    scrollbar-color: #cbd5e1 transparent;
 }
 
 /* ============================================
@@ -370,7 +214,7 @@ textarea::placeholder {
 }
 
 /* ============================================
-   LEAFLET MAP
+   LEAFLET MAP OVERRIDES
    ============================================ */
 
 .leaflet-div-icon {
@@ -394,22 +238,6 @@ textarea::placeholder {
     border-radius: 0 !important;
 }
 
-.dark .leaflet-control-zoom a,
-.dark .leaflet-control-layers {
-    background: #192720;
-    color: #f0fdf4;
-    border-color: #2b4034;
-}
-
-.dark .leaflet-control-attribution {
-    background: rgba(17, 28, 23, 0.9);
-    color: #b0beb4;
-}
-
-.dark .leaflet-control-attribution a {
-    color: #4ade80;
-}
-
 @media (max-width: 1023px) {
     .leaflet-container {
         z-index: 1 !important;
@@ -422,47 +250,4 @@ textarea::placeholder {
     .leaflet-control-container {
         z-index: 100 !important;
     }
-    /* CivicOS - Theme-aware Leaflet popups */
-
-.leaflet-container {
-    background: var(--bg);
-}
-
-.leaflet-popup-content-wrapper {
-    background: var(--surface);
-    color: var(--text-primary);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    box-shadow: var(--shadow-lg);
-}
-
-.leaflet-popup-tip {
-    background: var(--surface);
-    border: 1px solid var(--border);
-}
-
-.leaflet-popup-content {
-    margin: 8px 12px;
-    color: var(--text-primary);
-}
-
-.leaflet-popup-content h3 {
-    color: var(--text-heading);
-}
-
-.leaflet-popup-content p {
-    color: var(--text-body);
-}
-
-.leaflet-popup-content a {
-    color: var(--text-green);
-}
-
-.dark .leaflet-popup-close-button {
-    color: var(--text-muted) !important;
-}
-
-.dark .leaflet-popup-close-button:hover {
-    color: var(--primary) !important;
-}
 }

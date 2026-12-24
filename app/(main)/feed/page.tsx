@@ -109,10 +109,10 @@ export default async function FeedPage({
         {/* Header */}
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between mb-6">
           <div>
-            <h1 className="text-2xl lg:text-3xl font-bold text-gray-900 dark:text-gray-100 tracking-tight">
+            <h1 className="text-2xl lg:text-3xl font-bold text-gray-900  tracking-tight">
               Public Reports
             </h1>
-            <p className="text-xs text-gray-400 dark:text-gray-500 font-bold uppercase tracking-widest mt-1">
+            <p className="text-xs text-gray-400  font-bold uppercase tracking-widest mt-1">
               Showing {feedReports.length} of {feedTotal.toLocaleString()} results
             </p>
           </div>
@@ -123,7 +123,7 @@ export default async function FeedPage({
             <select
               name="category"
               defaultValue={feedCategory}
-              className="h-10 px-3 bg-white dark:bg-[#14231a] border border-gray-200 dark:border-white/10 rounded-md text-xs font-bold text-gray-600 dark:text-gray-200 outline-none hover:border-green-300 transition-all cursor-pointer"
+              className="h-10 px-3 bg-white border border-gray-200 rounded-md text-xs font-bold text-gray-600  outline-none hover:border-green-300 transition-all cursor-pointer"
             >
               <option value="">All Categories</option>
               {REPORT_CATEGORIES.map((c) => (
@@ -134,7 +134,7 @@ export default async function FeedPage({
             <select
               name="status"
               defaultValue={feedStatus}
-              className="h-10 px-3 bg-white dark:bg-[#14231a] border border-gray-200 dark:border-white/10 rounded-md text-xs font-bold text-gray-600 dark:text-gray-200 outline-none hover:border-green-300 transition-all cursor-pointer"
+              className="h-10 px-3 bg-white border border-gray-200 rounded-md text-xs font-bold text-gray-600  outline-none hover:border-green-300 transition-all cursor-pointer"
             >
               {STATUS_FILTER_OPTIONS.map((o) => (
                 <option key={o.value} value={o.value}>{o.label}</option>
@@ -144,7 +144,7 @@ export default async function FeedPage({
             <select
               name="sort"
               defaultValue={feedSort}
-              className="h-10 px-3 bg-green-50 dark:bg-green-500/10 border border-green-100 dark:border-green-500/20 rounded-md text-xs font-bold text-green-600 dark:text-green-400 outline-none cursor-pointer"
+              className="h-10 px-3 bg-green-50 border border-green-100 rounded-md text-xs font-bold text-green-600  outline-none cursor-pointer"
             >
               {SORT_OPTIONS.map((o) => (
                 <option key={o.value} value={o.value}>{o.label}</option>
@@ -153,7 +153,7 @@ export default async function FeedPage({
 
             <button
               type="submit"
-              className="flex items-center justify-center gap-2 h-10 px-4 bg-white dark:bg-[#14231a] border border-gray-200 dark:border-white/10 rounded-md text-xs font-bold text-gray-500 dark:text-gray-300 hover:border-green-300 transition-all"
+              className="flex items-center justify-center gap-2 h-10 px-4 bg-white border border-gray-200 rounded-md text-xs font-bold text-gray-500  hover:border-green-300 transition-all"
             >
               <Filter size={16} /> Apply
             </button>
@@ -161,16 +161,16 @@ export default async function FeedPage({
         </div>
 
         {/* Map */}
-        <div className="bg-white dark:bg-[#14231a] border border-gray-100 dark:border-white/10 rounded-md overflow-hidden mb-8">
-          <div className="px-4 lg:px-6 py-3 lg:py-4 border-b border-gray-100 dark:border-white/10 flex items-center gap-3">
-            <div className="w-10 h-10 bg-green-50 dark:bg-green-500/10 text-green-600 dark:text-green-400 rounded-md flex items-center justify-center">
+        <div className="bg-white border border-gray-100 rounded-md overflow-hidden mb-8">
+          <div className="px-4 lg:px-6 py-3 lg:py-4 border-b border-gray-100 flex items-center gap-3">
+            <div className="w-10 h-10 bg-green-50 text-green-600 rounded-md flex items-center justify-center">
               <MapIcon size={20} />
             </div>
             <div>
-              <h2 className="text-lg font-bold text-gray-900 dark:text-gray-100">
+              <h2 className="text-lg font-bold text-gray-900 ">
                 Issue Map
               </h2>
-              <p className="text-[10px] text-gray-400 dark:text-gray-500 font-bold uppercase tracking-widest">
+              <p className="text-[10px] text-gray-400  font-bold uppercase tracking-widest">
                 {feedMapReportsClean.length} geo-tagged reports
               </p>
             </div>
@@ -183,7 +183,7 @@ export default async function FeedPage({
         {/* Feed cards */}
         {feedReports.length === 0 ? (
           <div className="py-20 text-center">
-            <p className="text-gray-400 dark:text-gray-500 font-bold">
+            <p className="text-gray-400  font-bold">
               No issues match your filters.
             </p>
           </div>
@@ -218,20 +218,20 @@ export default async function FeedPage({
               {feedPage > 1 && (
                 <Link
                   href={`/feed?${feedParams({ page: String(feedPage - 1) })}`}
-                  className="flex items-center justify-center gap-2 px-5 lg:px-8 py-3 lg:py-4 bg-white dark:bg-[#14231a] border-2 border-gray-100 dark:border-white/10 rounded-md text-sm font-bold text-gray-500 dark:text-gray-300 hover:border-green-600 hover:text-green-600 dark:hover:text-green-400 transition-all no-underline"
+                  className="flex items-center justify-center gap-2 px-5 lg:px-8 py-3 lg:py-4 bg-white border-2 border-gray-100 rounded-md text-sm font-bold text-gray-500  hover:border-green-600 hover:text-green-600 transition-all no-underline"
                 >
                   ← Previous
                 </Link>
               )}
 
-              <span className="flex items-center justify-center px-4 lg:px-6 py-3 lg:py-4 bg-green-50 dark:bg-green-500/10 text-green-600 dark:text-green-400 font-bold text-sm rounded-md border border-green-100 dark:border-green-500/20">
+              <span className="flex items-center justify-center px-4 lg:px-6 py-3 lg:py-4 bg-green-50 text-green-600 font-bold text-sm rounded-md border border-green-100">
                 Page {feedPage} of {feedTotalPages}
               </span>
 
               {feedPage < feedTotalPages && (
                 <Link
                   href={`/feed?${feedParams({ page: String(feedPage + 1) })}`}
-                  className="group flex items-center justify-center gap-2 px-5 lg:px-8 py-3 lg:py-4 bg-white dark:bg-[#14231a] border-2 border-gray-100 dark:border-white/10 rounded-md text-sm font-bold text-gray-500 dark:text-gray-300 hover:border-green-600 hover:text-green-600 dark:hover:text-green-400 transition-all no-underline"
+                  className="group flex items-center justify-center gap-2 px-5 lg:px-8 py-3 lg:py-4 bg-white border-2 border-gray-100 rounded-md text-sm font-bold text-gray-500  hover:border-green-600 hover:text-green-600 transition-all no-underline"
                 >
                   Load More <ChevronRight size={18} className="group-hover:translate-x-1 transition-transform" />
                 </Link>

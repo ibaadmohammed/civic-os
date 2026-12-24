@@ -82,18 +82,17 @@ export default function FeedCard({
   return (
     <Link
       href={`/reports/${id}`}
-      className="group flex flex-col overflow-hidden rounded-xl border no-underline shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg"
-      style={{
-        background: "var(--surface)",
-        borderColor: "var(--border)",
-        color: "var(--text-primary)",
-      }}
+      className="
+        group flex flex-col overflow-hidden rounded-xl
+        border border-gray-200 bg-white text-gray-900
+        no-underline shadow-sm transition-all duration-300
+        hover:-translate-y-1 hover:border-green-400 hover:shadow-lg
+          
+         
+      "
     >
       {/* Report Image */}
-      <div
-        className="relative h-56 w-full shrink-0 overflow-hidden"
-        style={{ background: "var(--surface-tint)" }}
-      >
+      <div className="relative h-56 w-full shrink-0 overflow-hidden bg-gray-100 ">
         {imgSrc ? (
           <img
             src={imgSrc}
@@ -101,13 +100,10 @@ export default function FeedCard({
             className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
           />
         ) : (
-          <div
-            className="flex h-full w-full items-center justify-center"
-            style={{ background: "var(--surface-tint)" }}
-          >
+          <div className="flex h-full w-full items-center justify-center bg-green-50/30 ">
             <FileText
+              className="text-green-600/40 "
               size={40}
-              style={{ color: "var(--primary)", opacity: 0.5 }}
             />
           </div>
         )}
@@ -130,51 +126,35 @@ export default function FeedCard({
       </div>
 
       {/* Report Information */}
-      <div className="flex flex-1 flex-col p-4 transition-colors lg:p-6">
+      <div className="flex flex-1 flex-col bg-white p-4 transition-colors  lg:p-6">
         {/* Title and location */}
         <div className="mb-4">
-          <h2
-            className="line-clamp-1 text-lg font-bold transition-colors group-hover:text-[var(--primary)]"
-            style={{ color: "var(--text-heading)" }}
-          >
+          <h2 className="line-clamp-1 text-lg font-bold text-gray-900 transition-colors group-hover:text-green-600  ">
             {title}
           </h2>
 
           <div className="mt-2 flex items-center gap-2">
             <MapPin
               size={13}
-              className="shrink-0"
-              style={{ color: "var(--text-secondary)" }}
+              className="shrink-0 text-gray-400 "
             />
 
-            <p
-              className="text-[11px] font-bold uppercase tracking-widest"
-              style={{ color: "var(--text-body)" }}
-            >
+            <p className="text-[11px] font-bold uppercase tracking-widest text-gray-500 ">
               {areaName}
             </p>
           </div>
         </div>
 
         {/* Category */}
-        <p
-          className="mb-6 text-xs font-medium"
-          style={{ color: "var(--text-body)" }}
-        >
+        <p className="mb-6 text-xs font-medium text-gray-500 ">
           Category:{" "}
-          <span
-            className="font-bold"
-            style={{ color: "var(--text-primary)" }}
-          >
+          <span className="font-bold text-gray-900 ">
             {category.replaceAll("_", " ")}
           </span>
         </p>
 
         {/* Footer */}
-        <div
-          className="mt-auto flex items-center justify-between border-t pt-4"
-          style={{ borderColor: "var(--border)" }}
-        >
+        <div className="mt-auto flex items-center justify-between border-t border-gray-200 pt-4 ">
           <div className="flex items-center gap-4">
             {/* Upvote */}
             <button
@@ -183,53 +163,27 @@ export default function FeedCard({
               disabled={upvoteMutation.isPending}
               className={`flex items-center gap-2 rounded-md px-4 py-2 text-xs font-bold transition-all ${
                 userUpvoted
-                  ? "shadow-md shadow-green-600/20"
-                  : "border hover:border-green-500"
-              } ${
-                upvoteMutation.isPending
-                  ? "cursor-wait opacity-70"
-                  : ""
-              }`}
-              style={
-                userUpvoted
-                  ? {
-                      background: "var(--primary)",
-                      color: "var(--text-on-primary)",
-                      borderColor: "var(--primary)",
-                    }
-                  : {
-                      background: "var(--surface-tint)",
-                      color: "var(--text-primary)",
-                      borderColor: "var(--border)",
-                    }
-              }
+                  ? "bg-green-600 text-white shadow-md shadow-green-600/20"
+                  : "border border-gray-200 bg-gray-50 text-gray-700 hover:bg-green-50 hover:text-green-700      "
+              } ${upvoteMutation.isPending ? "cursor-wait opacity-70" : ""}`}
             >
               <ArrowUp
                 className={`h-3.5 w-3.5 ${
                   userUpvoted ? "animate-bounce" : ""
                 } ${upvoteMutation.isPending ? "animate-pulse" : ""}`}
               />
-
               <span>{upvoteCount}</span>
             </button>
 
             {/* Comments */}
-            <div
-              className="flex items-center gap-1.5"
-              style={{ color: "var(--text-body)" }}
-            >
+            <div className="flex items-center gap-1.5 text-gray-500 ">
               <MessageSquare size={14} />
-              <span className="text-[11px] font-bold">
-                {commentCount}
-              </span>
+              <span className="text-[11px] font-bold">{commentCount}</span>
             </div>
           </div>
 
           {/* Navigation */}
-          <div
-            className="transition-colors group-hover:text-[var(--primary)]"
-            style={{ color: "var(--text-secondary)" }}
-          >
+          <div className="text-green-600 ">
             <ChevronRight
               size={18}
               className="transition-transform group-hover:translate-x-1"

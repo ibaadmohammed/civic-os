@@ -1,23 +1,7 @@
-
 "use client";
 
-import {
-  BarChart,
-  Bar,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-  ResponsiveContainer,
-} from "recharts";
-
-import {
-  PieChart,
-  Pie,
-  Cell,
-  Legend,
-  ResponsiveContainer as PieResponsive,
-} from "recharts";
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
+import { PieChart, Pie, Cell, Legend, ResponsiveContainer as PieResponsive } from "recharts";
 
 const STATUS_COLORS: Record<string, string> = {
   open: "#f59e0b",
@@ -39,25 +23,10 @@ const CATEGORY_COLORS = [
 
 type Props = {
   byCategory: Record<string, number>;
-  statusBreakdown: {
-    open: number;
-    resolved: number;
-    reopened: number;
-    rejected: number;
-  };
+  statusBreakdown: { open: number; resolved: number; reopened: number; rejected: number };
 };
 
-const tooltipStyle = {
-  background: "var(--surface)",
-  border: "1px solid var(--border)",
-  borderRadius: "8px",
-  color: "var(--text-primary)",
-};
-
-export default function MlaProfileCharts({
-  byCategory,
-  statusBreakdown,
-}: Props) {
+export default function MlaProfileCharts({ byCategory, statusBreakdown }: Props) {
   const categoryData = Object.entries(byCategory)
     .map(([name, count]) => ({
       name: name.replace(/_/g, " "),
@@ -67,32 +36,16 @@ export default function MlaProfileCharts({
 
   const statusData = [
     { name: "Open", value: statusBreakdown.open, fill: STATUS_COLORS.open },
-    {
-      name: "Resolved",
-      value: statusBreakdown.resolved,
-      fill: STATUS_COLORS.resolved,
-    },
-    {
-      name: "Reopened",
-      value: statusBreakdown.reopened,
-      fill: STATUS_COLORS.reopened,
-    },
-    {
-      name: "Rejected",
-      value: statusBreakdown.rejected,
-      fill: STATUS_COLORS.rejected,
-    },
+    { name: "Resolved", value: statusBreakdown.resolved, fill: STATUS_COLORS.resolved },
+    { name: "Reopened", value: statusBreakdown.reopened, fill: STATUS_COLORS.reopened },
+    { name: "Rejected", value: statusBreakdown.rejected, fill: STATUS_COLORS.rejected },
   ].filter((d) => d.value > 0);
 
   return (
     <div className="grid gap-8 lg:grid-cols-2">
-      {/* Issues by Category */}
       <div
         className="rounded-md border p-6"
-        style={{
-          background: "var(--surface)",
-          borderColor: "var(--border)",
-        }}
+        style={{ background: "var(--surface)", borderColor: "var(--border)" }}
       >
         <h3
           className="text-base font-semibold"
@@ -100,48 +53,19 @@ export default function MlaProfileCharts({
         >
           Issues by Category
         </h3>
-
         <div style={{ height: 280 }} className="mt-4">
           {categoryData.length > 0 ? (
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart
-                data={categoryData}
-                margin={{ top: 5, right: 5, left: 0, bottom: 5 }}
-              >
-                <CartesianGrid
-                  strokeDasharray="3 3"
-                  stroke="var(--border)"
-                />
-
+              <BarChart data={categoryData} margin={{ top: 5, right: 5, left: 0, bottom: 5 }}>
+                <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
                 <XAxis
                   dataKey="name"
-                  tick={{
-                    fontSize: 11,
-                    fill: "var(--text-body)",
-                  }}
-                  tickFormatter={(v) =>
-                    v.length > 12 ? v.slice(0, 10) + "…" : v
-                  }
+                  tick={{ fontSize: 11 }}
+                  tickFormatter={(v) => (v.length > 12 ? v.slice(0, 10) + "�" : v)}
                 />
-
-                <YAxis
-                  tick={{
-                    fontSize: 11,
-                    fill: "var(--text-body)",
-                  }}
-                />
-
-                <Tooltip
-                  contentStyle={tooltipStyle}
-                  labelStyle={{ color: "var(--text-primary)" }}
-                  itemStyle={{ color: "var(--text-body)" }}
-                />
-
-                <Bar
-                  dataKey="count"
-                  fill="var(--primary)"
-                  radius={[4, 4, 0, 0]}
-                />
+                <YAxis tick={{ fontSize: 11 }} />
+                <Tooltip />
+                <Bar dataKey="count" fill="var(--primary)" radius={[4, 4, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           ) : (
@@ -155,13 +79,9 @@ export default function MlaProfileCharts({
         </div>
       </div>
 
-      {/* Status Breakdown */}
       <div
         className="rounded-md border p-6"
-        style={{
-          background: "var(--surface)",
-          borderColor: "var(--border)",
-        }}
+        style={{ background: "var(--surface)", borderColor: "var(--border)" }}
       >
         <h3
           className="text-base font-semibold"
@@ -169,7 +89,6 @@ export default function MlaProfileCharts({
         >
           Status Breakdown
         </h3>
-
         <div style={{ height: 280 }} className="mt-4">
           {statusData.length > 0 ? (
             <PieResponsive width="100%" height="100%">
@@ -183,26 +102,16 @@ export default function MlaProfileCharts({
                   paddingAngle={2}
                   dataKey="value"
                 >
-                  {statusData.map((entry) => (
+                  {statusData.map((entry, index) => (
                     <Cell key={entry.name} fill={entry.fill} />
                   ))}
                 </Pie>
-
                 <Tooltip
-                  contentStyle={tooltipStyle}
-                  labelStyle={{ color: "var(--text-primary)" }}
-                  itemStyle={{ color: "var(--text-body)" }}
                   formatter={(v) => [
                     typeof v === "number" ? v : Number(v) || 0,
                     "",
                   ]}
-                />
-
-                <Legend
-                  wrapperStyle={{
-                    color: "var(--text-body)",
-                  }}
-                />
+                />                <Legend />
               </PieChart>
             </PieResponsive>
           ) : (

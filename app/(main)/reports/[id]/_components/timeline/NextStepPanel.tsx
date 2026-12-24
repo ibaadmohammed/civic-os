@@ -66,7 +66,7 @@ const CITIZEN_ACTION_LABELS: Record<CitizenAction, string> = {
 };
 
 const INPUT_CLASS =
-  "w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2.5 text-sm text-[var(--text-heading)] placeholder:text-[var(--text-muted,var(--text-body))] outline-none transition-colors focus:border-green-500 focus:ring-2 focus:ring-green-500/20";
+  "w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2.5 text-sm text-[var(--text-heading)] placeholder:text-[var(--text-muted)] outline-none transition-colors focus:border-green-500 focus:ring-2 focus:ring-green-500/20";
 
 const ACTION_BUTTON_CLASS =
   "rounded-lg border px-3 py-2 text-xs font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-500 focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--surface)]";
@@ -109,7 +109,7 @@ function LiveClock({
 }) {
   if (!clock || !clock.endsAt) {
     return (
-      <div className="flex items-center gap-2 text-xs font-medium text-[var(--text-muted,var(--text-body))]">
+      <div className="flex items-center gap-2 text-xs font-medium text-[var(--text-muted)]">
         <Clock3 size={14} />
         No active clock
       </div>
@@ -126,8 +126,8 @@ function LiveClock({
         size={14}
         className={
           overdue
-            ? "text-red-600 dark:text-red-400"
-            : "text-green-700 dark:text-green-300"
+            ? "text-red-600 "
+            : "text-green-700 "
         }
       />
 
@@ -138,7 +138,7 @@ function LiveClock({
       <span
         className={`text-xs font-bold tabular-nums ${
           overdue
-            ? "text-red-700 dark:text-red-300"
+            ? "text-red-700 "
             : "text-[var(--text-heading)]"
         }`}
       >
@@ -146,7 +146,7 @@ function LiveClock({
         {parts.d}d {parts.h}h {parts.m}m {parts.s}s
       </span>
 
-      <span className="text-[10px] text-[var(--text-muted,var(--text-body))]">
+      <span className="text-[10px] text-[var(--text-muted)]">
         due {formatExact(clock.endsAt)}
       </span>
     </div>
@@ -164,13 +164,13 @@ function MlaCard({ model }: { model: TimelineViewModel }) {
           className="h-10 w-10 rounded-full object-cover ring-2 ring-violet-500/30"
         />
       ) : (
-        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-violet-500/10 text-violet-700 dark:text-violet-300 ring-2 ring-violet-500/30">
+        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-violet-500/10 text-violet-700 ring-2 ring-violet-500/30 ">
           <Landmark size={16} />
         </div>
       )}
 
       <div className="min-w-0">
-        <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--text-muted,var(--text-body))]">
+        <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--text-muted)]">
           Escalation contact
         </p>
 
@@ -197,13 +197,13 @@ function PhotoInput({
   required?: boolean;
 }) {
   return (
-    <label className="flex cursor-pointer items-center justify-center gap-2 rounded-lg border-2 border-dashed border-green-500/30 bg-green-500/5 px-3 py-3 transition-colors hover:border-green-500/60 hover:bg-green-500/10 focus-within:ring-2 focus-within:ring-green-500/30">
+    <label className="flex cursor-pointer items-center justify-center gap-2 rounded-lg border-2 border-dashed border-green-500/30 bg-green-500/5 px-3 py-3 transition-colors hover:border-green-500/60 hover:bg-green-500/10 focus-within:ring-2 focus-within:ring-green-500/30 ">
       <Upload
         size={14}
-        className="shrink-0 text-green-700 dark:text-green-300"
+        className="shrink-0 text-green-700 "
       />
 
-      <span className="text-xs font-bold text-green-800 dark:text-green-200">
+      <span className="text-xs font-bold text-green-800 ">
         {label}
         {required ? " (required)" : " (optional)"}
       </span>
@@ -270,7 +270,7 @@ function DepartmentActions({
   return (
     <div className="rounded-xl border border-sky-500/20 bg-sky-500/5 p-4">
       <div className="mb-3 flex items-center gap-2">
-        <Shield size={15} className="text-sky-700 dark:text-sky-300" />
+        <Shield size={15} className="text-sky-700 " />
 
         <h4 className="text-sm font-bold text-[var(--text-heading)]">
           Department actions
@@ -285,7 +285,7 @@ function DepartmentActions({
             onClick={() => setMode(mode === action ? "" : action)}
             className={`${ACTION_BUTTON_CLASS} ${
               mode === action
-                ? "border-sky-500 bg-sky-500/15 text-sky-800 dark:text-sky-200"
+                ? "border-sky-500 bg-sky-500/15 text-sky-800 "
                 : "border-[var(--border)] bg-[var(--surface)] text-[var(--text-body)] hover:border-sky-400 hover:bg-sky-500/5"
             }`}
           >
@@ -330,7 +330,7 @@ function DepartmentActions({
             <div className="flex items-center gap-2 rounded-lg border border-green-500/20 bg-green-500/5 px-3 py-2">
               <CheckCircle2
                 size={14}
-                className="shrink-0 text-green-700 dark:text-green-300"
+                className="shrink-0 text-green-700 "
               />
 
               <p className="min-w-0 truncate text-[11px] font-medium text-[var(--text-body)]">
@@ -340,7 +340,7 @@ function DepartmentActions({
               <button
                 type="button"
                 onClick={() => setFile(null)}
-                className="ml-auto shrink-0 rounded p-1 text-[var(--text-muted,var(--text-body))] hover:bg-[var(--surface-hover)] hover:text-[var(--text-heading)]"
+                className="ml-auto shrink-0 rounded p-1 text-[var(--text-muted)] hover:bg-[var(--surface-hover)] hover:text-[var(--text-heading)]"
                 aria-label="Remove selected photo"
               >
                 <XCircle size={15} />
@@ -352,7 +352,7 @@ function DepartmentActions({
             type="button"
             onClick={submit}
             disabled={pending}
-            className="w-full rounded-lg bg-sky-700 px-4 py-2.5 text-sm font-bold text-white transition-colors hover:bg-sky-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--surface)] disabled:cursor-not-allowed disabled:opacity-50"
+            className="w-full rounded-lg bg-sky-700 px-4 py-2.5 text-sm font-bold text-white transition-colors hover:bg-sky-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--surface)] disabled:cursor-not-allowed disabled:opacity-50  "
           >
             {pending ? "Submitting..." : "Submit"}
           </button>
@@ -405,7 +405,7 @@ function MlaActions({
   return (
     <div className="rounded-xl border border-violet-500/20 bg-violet-500/5 p-4">
       <div className="mb-3 flex items-center gap-2">
-        <Users size={15} className="text-violet-700 dark:text-violet-300" />
+        <Users size={15} className="text-violet-700 " />
 
         <h4 className="text-sm font-bold text-[var(--text-heading)]">
           MLA actions
@@ -420,7 +420,7 @@ function MlaActions({
             onClick={() => setMode(mode === action ? "" : action)}
             className={`${ACTION_BUTTON_CLASS} ${
               mode === action
-                ? "border-violet-500 bg-violet-500/15 text-violet-800 dark:text-violet-200"
+                ? "border-violet-500 bg-violet-500/15 text-violet-800 "
                 : "border-[var(--border)] bg-[var(--surface)] text-[var(--text-body)] hover:border-violet-400 hover:bg-violet-500/5"
             }`}
           >
@@ -451,7 +451,7 @@ function MlaActions({
             type="button"
             onClick={submit}
             disabled={pending}
-            className="w-full rounded-lg bg-violet-700 px-4 py-2.5 text-sm font-bold text-white transition-colors hover:bg-violet-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--surface)] disabled:cursor-not-allowed disabled:opacity-50"
+            className="w-full rounded-lg bg-violet-700 px-4 py-2.5 text-sm font-bold text-white transition-colors hover:bg-violet-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--surface)] disabled:cursor-not-allowed disabled:opacity-50  "
           >
             {pending ? "Submitting..." : "Submit"}
           </button>
@@ -507,7 +507,7 @@ function CitizenActions({
       <div className="mb-3 flex items-center gap-2">
         <CheckCircle2
           size={15}
-          className="text-green-700 dark:text-green-300"
+          className="text-green-700 "
         />
 
         <h4 className="text-sm font-bold text-[var(--text-heading)]">
@@ -524,8 +524,8 @@ function CitizenActions({
             disabled={!!pending}
             className={`flex items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-500 focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--surface)] disabled:cursor-not-allowed disabled:opacity-50 ${
               action === "NOT_FIXED" || action === "DISPUTE_REJECTION"
-                ? "border-red-500/30 bg-red-500/10 text-red-700 dark:text-red-300 hover:bg-red-500/20"
-                : "border-green-500/30 bg-green-500/10 text-green-800 dark:text-green-200 hover:bg-green-500/20"
+                ? "border-red-500/30 bg-red-500/10 text-red-700 hover:bg-red-500/20 "
+                : "border-green-500/30 bg-green-500/10 text-green-800 hover:bg-green-500/20 "
             }`}
           >
             {action === "CONFIRM_FIXED" && <CheckCircle2 size={13} />}
@@ -575,9 +575,9 @@ export default function NextStepPanel({
   if (!model) {
     return (
       <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-sm">
-        <div className="h-5 w-40 animate-pulse rounded-lg bg-[var(--surface-muted,var(--surface-tint))]" />
+        <div className="h-5 w-40 animate-pulse rounded-lg bg-[var(--surface-muted)]" />
 
-        <div className="mt-4 h-16 animate-pulse rounded-xl bg-[var(--surface-muted,var(--surface-tint))]" />
+        <div className="mt-4 h-16 animate-pulse rounded-xl bg-[var(--surface-muted)]" />
       </div>
     );
   }
@@ -590,7 +590,7 @@ export default function NextStepPanel({
   return (
     <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-sm">
       <div className="flex items-center gap-3">
-        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-green-500/10 text-green-700 dark:text-green-300">
+        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-green-500/10 text-green-700 ">
           <ChevronDown size={17} className="rotate-90" />
         </div>
 
@@ -599,7 +599,7 @@ export default function NextStepPanel({
             What happens next
           </h3>
 
-          <p className="text-[11px] text-[var(--text-muted,var(--text-body))]">
+          <p className="text-[11px] text-[var(--text-muted)]">
             Current status and required action
           </p>
         </div>
@@ -639,7 +639,7 @@ export default function NextStepPanel({
             />
           </div>
         ) : (
-          <p className="rounded-xl border border-[var(--border)] bg-[var(--surface-muted,var(--surface-tint))] px-4 py-3 text-xs font-medium text-[var(--text-muted,var(--text-body))]">
+          <p className="rounded-xl border border-[var(--border)] bg-[var(--surface-muted)] px-4 py-3 text-xs font-medium text-[var(--text-muted)]">
             You are viewing this report read-only.
           </p>
         )}

@@ -6,7 +6,7 @@ import dynamic from "next/dynamic";
 const SingleMap = dynamic(() => import("./SingleMap"), {
   ssr: false,
   loading: () => (
-    <div className="h-full flex items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--surface-muted, var(--surface-tint))] text-xs font-bold text-[var(--text-muted, var(--text-body))]">
+    <div className="h-full flex items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--surface-muted)] text-xs font-bold text-[var(--text-muted)]">
       Loading Map...
     </div>
   ),

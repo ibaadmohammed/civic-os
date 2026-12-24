@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState, useRef, useEffect } from "react";
@@ -602,11 +601,11 @@ export default function MLUploadPage() {
                 <CheckCircle2 className="h-6 w-6 text-emerald-600" />
 
                 <div>
-                  <h3 className="font-bold text-emerald-900 dark:text-emerald-300">
+                  <h3 className="font-bold text-emerald-900">
                     Report Created Successfully!
                   </h3>
 
-                  <p className="text-xs text-emerald-700 dark:text-emerald-400">
+                  <p className="text-xs text-emerald-700">
                     Redirecting to your report...
                   </p>
                 </div>
@@ -770,13 +769,13 @@ export default function MLUploadPage() {
                 <XCircle className="h-6 w-6 text-red-600" />
 
                 <div>
-                  <h3 className="font-bold text-red-900 dark:text-red-300">
+                  <h3 className="font-bold text-red-900">
                     {errorType === "rejection"
                       ? "Image rejected"
                       : "Something went wrong, please try again"}
                   </h3>
 
-                  <p className="text-xs text-red-700 dark:text-red-400">
+                  <p className="text-xs text-red-700">
                     {errorType === "rejection"
                       ? "Please upload a valid civic issue photo from within GHMC."
                       : "Our service could not process your request. Please try again."}

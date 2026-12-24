@@ -109,13 +109,7 @@ export default function CivicHotspotMap({
       heatRef.current = null;
     }
 
-    const validReports = reports.filter(
-      (report) =>
-        Number.isFinite(report.latitude) &&
-        Number.isFinite(report.longitude)
-    );
-
-    const heatPoints = validReports.map(
+    const heatPoints = reports.map(
       (report) =>
         [
           report.latitude,
@@ -142,13 +136,6 @@ export default function CivicHotspotMap({
     }
 
     hotspots.forEach((hotspot) => {
-      if (
-        !Number.isFinite(hotspot.latitude) ||
-        !Number.isFinite(hotspot.longitude)
-      ) {
-        return;
-      }
-
       const selected = hotspot.id === selectedHotspot;
       const radius = Math.min(14 + hotspot.totalReports * 2, 36);
 
@@ -156,7 +143,7 @@ export default function CivicHotspotMap({
         [hotspot.latitude, hotspot.longitude],
         {
           radius: selected ? radius + 5 : radius,
-          color: selected ? "#16a34a" : "#ffffff",
+          color: selected ? "#166534" : "#ffffff",
           weight: selected ? 4 : 2,
           fillColor: hotspot.criticalReports > 0 ? "#ef4444" : "#16a34a",
           fillOpacity: 0.85,
@@ -166,7 +153,7 @@ export default function CivicHotspotMap({
       circle.bindPopup(`
         <div class="civic-hotspot-popup" style="min-width:170px;font-family:Arial,sans-serif">
           <strong class="civic-hotspot-popup-title" style="font-size:14px">
-            ${escapeHtml(hotspot.areas?.[0] || "Civic hotspot")}
+            ${escapeHtml(hotspot.areas[0] || "Civic hotspot")}
           </strong>
           <p class="civic-hotspot-popup-muted" style="margin:7px 0 3px;font-size:12px">
             ${hotspot.totalReports} nearby reports
@@ -177,7 +164,7 @@ export default function CivicHotspotMap({
           <p class="civic-hotspot-popup-muted" style="margin:3px 0;font-size:12px">
             ${hotspot.criticalReports} critical reports
           </p>
-          <p class="civic-hotspot-popup-accent" style="margin:6px 0 0;font-size:11px;font-weight:600">
+          <p style="margin:6px 0 0;color:#16a34a;font-size:11px;font-weight:600">
             ${escapeHtml(hotspot.dominantCategory.replaceAll("_", " "))}
           </p>
         </div>
@@ -190,12 +177,9 @@ export default function CivicHotspotMap({
       circle.addTo(layers);
     });
 
-    if (validReports.length > 0) {
+    if (reports.length > 0) {
       const bounds = L.latLngBounds(
-        validReports.map(
-          (report) =>
-            [report.latitude, report.longitude] as [number, number]
-        )
+        reports.map((report) => [report.latitude, report.longitude])
       );
 
       map.fitBounds(bounds, {
@@ -206,12 +190,12 @@ export default function CivicHotspotMap({
   }, [reports, hotspots, selectedHotspot, onSelectHotspot]);
 
   return (
-    <div className="civic-hotspot-map relative overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm dark:border-white/10 dark:bg-[#14231a]">
-      <div className="absolute left-3 top-3 z-[500] rounded-xl border border-gray-100 bg-white/95 px-3 py-2 shadow-sm backdrop-blur dark:border-white/10 dark:bg-[#14231a]/95">
-        <p className="text-xs font-bold text-gray-900 dark:text-gray-100">
+    <div className="relative overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">
+      <div className="absolute left-3 top-3 z-[500] rounded-xl border border-gray-100 bg-white/95 px-3 py-2 shadow-sm backdrop-blur">
+        <p className="text-xs font-bold text-gray-900">
           Civic density map
         </p>
-        <p className="mt-0.5 text-[10px] text-gray-700 dark:text-gray-300">
+        <p className="mt-0.5 text-[10px] text-gray-700">
           Complaint concentration and severity
         </p>
       </div>
@@ -221,84 +205,67 @@ export default function CivicHotspotMap({
         className="h-[360px] w-full sm:h-[450px] lg:h-[540px]"
       />
 
-      <div className="flex flex-wrap items-center gap-4 border-t border-gray-100 bg-white px-4 py-3 dark:border-white/10 dark:bg-[#14231a]">
-        <div className="flex items-center gap-2 text-xs text-gray-900 dark:text-gray-100">
+      <div className="flex flex-wrap items-center gap-4 border-t border-gray-100 bg-white px-4 py-3">
+        <div className="flex items-center gap-2 text-xs text-gray-900">
           <span className="h-3 w-3 rounded-full bg-red-500" />
           Critical hotspot
         </div>
 
-        <div className="flex items-center gap-2 text-xs text-gray-600 dark:text-gray-300">
+        <div className="flex items-center gap-2 text-xs text-gray-600">
           <span className="h-3 w-3 rounded-full bg-green-500" />
           Other hotspot
         </div>
 
-        <div className="flex items-center gap-2 text-xs text-gray-600 dark:text-gray-300">
+        <div className="flex items-center gap-2 text-xs text-gray-600">
           <span className="h-3 w-3 rounded-full bg-orange-400 opacity-70" />
           Complaint density
         </div>
       </div>
 
       <style jsx global>{`
-        .civic-hotspot-map .leaflet-container {
-          background: var(--bg);
+        .leaflet-container .leaflet-popup-content-wrapper,
+        .leaflet-container .leaflet-popup-tip {
+          background: #ffffff !important;
+          color: #1e293b !important;
+          border: 1px solid #e2e8f0;
         }
 
-        .civic-hotspot-map .leaflet-popup-content-wrapper,
-        .civic-hotspot-map .leaflet-popup-tip {
-          background: var(--surface) !important;
-          color: var(--text-primary) !important;
-          border: 1px solid var(--border) !important;
-          box-shadow: var(--shadow-lg);
-        }
-
-        .civic-hotspot-map .leaflet-popup-content {
-          color: var(--text-primary) !important;
+        .leaflet-container .leaflet-popup-content {
+          color: #1e293b !important;
           margin: 12px 14px;
         }
 
-        .civic-hotspot-map .civic-hotspot-popup-title {
-          color: var(--text-heading) !important;
+        .leaflet-container .civic-hotspot-popup-title {
+          color: #0f172a !important;
         }
 
-        .civic-hotspot-map .civic-hotspot-popup-muted {
-          color: var(--text-body) !important;
+        .leaflet-container .civic-hotspot-popup-muted {
+          color: #475569 !important;
         }
 
-        .civic-hotspot-map .civic-hotspot-popup-accent {
-          color: var(--primary) !important;
+        .leaflet-container .leaflet-popup-close-button {
+          color: #64748b !important;
         }
 
-        .civic-hotspot-map .leaflet-popup-close-button {
-          color: var(--text-muted) !important;
+        .leaflet-container .leaflet-popup-close-button:hover {
+          color: #0f172a !important;
         }
 
-        .civic-hotspot-map .leaflet-popup-close-button:hover {
-          color: var(--primary) !important;
-        }
-
-        .civic-hotspot-map .leaflet-control-zoom {
-          border: 1px solid var(--border) !important;
+        .leaflet-container .leaflet-control-zoom {
+          border: 1px solid #e2e8f0 !important;
           border-radius: 10px !important;
           overflow: hidden;
         }
 
-        .civic-hotspot-map .leaflet-control-zoom a {
-          background: var(--surface) !important;
-          color: var(--text-primary) !important;
-          border-color: var(--border) !important;
+        .leaflet-container .leaflet-control-zoom a {
+          background: #ffffff !important;
+          color: #1e293b !important;
+          border-color: #e2e8f0 !important;
         }
 
-        .civic-hotspot-map .leaflet-control-zoom a:hover {
-          background: var(--surface-tint) !important;
-          color: var(--primary) !important;
-        }
-
-        .dark .civic-hotspot-map .leaflet-tile {
-          filter: brightness(0.72) invert(1) contrast(0.85) hue-rotate(180deg) saturate(0.7);
-        }
-
-        .dark .civic-hotspot-map .leaflet-container {
-          background: #101a15;
+        .leaflet-container .leaflet-control-zoom a:hover {
+          background: #f1f5f9 !important;
+          color: #0f172a !important;
         }
       `}</style>
     </div>

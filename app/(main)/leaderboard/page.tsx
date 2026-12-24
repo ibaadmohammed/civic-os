@@ -1,3 +1,4 @@
+
 import type { Metadata } from "next";
 import Link from "next/link";
 import { prisma } from "@/server/db/prisma";
@@ -171,7 +172,7 @@ export default async function LeaderboardPage({
       label: "Resolved",
       value: overview.totalResolved,
       icon: CheckCircle2,
-      accent: "text-green-500",
+      accent: "text-green-500 dark:text-green-400",
       surface: "bg-green-500/10",
     },
     {
@@ -319,8 +320,6 @@ export default async function LeaderboardPage({
               />
             )}
           </section>
-
-
         </div>
       </main>
     </PageShell>
@@ -481,7 +480,7 @@ function RankingList({
                   {r.sub}
                 </p>
               </div>
-              <span className="shrink-0 text-xs font-bold tabular-nums text-green-600">
+              <span className="shrink-0 text-xs font-bold tabular-nums text-green-600 dark:text-green-400">
                 {r.metric}
               </span>
             </li>
@@ -771,7 +770,7 @@ function MlaTableRow({
       </td>
       <td className="px-3 py-3">
         {row.ranked ? (
-          <span className="text-sm font-semibold tabular-nums text-green-600">
+          <span className="text-sm font-semibold tabular-nums text-green-600 dark:text-green-400">
             {row.ackRate.toFixed(0)}%
           </span>
         ) : (

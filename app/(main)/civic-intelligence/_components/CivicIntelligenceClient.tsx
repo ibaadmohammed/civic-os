@@ -19,24 +19,21 @@ const NearbyCommunityExplorer = dynamic(
   {
     ssr: false,
     loading: () => (
-      <div className="flex h-[300px] items-center justify-center rounded-2xl border border-gray-100 bg-white text-sm text-gray-500   ">
+      <div className="flex h-[300px] items-center justify-center rounded-2xl border border-gray-100 bg-white text-sm text-gray-500 dark:border-white/10 dark:bg-[#14231a] dark:text-gray-400">
         Loading Nearby Community Explorer...
       </div>
     ),
   }
 );
 
-const CivicHotspotMap = dynamic(
-  () => import("./CivicHotspotMap"),
-  {
-    ssr: false,
-    loading: () => (
-      <div className="flex h-[450px] items-center justify-center rounded-2xl border border-gray-100 bg-white text-sm text-gray-500   ">
-        Loading geographic intelligence map...
-      </div>
-    ),
-  }
-);
+const CivicHotspotMap = dynamic(() => import("./CivicHotspotMap"), {
+  ssr: false,
+  loading: () => (
+    <div className="flex h-[450px] items-center justify-center rounded-2xl border border-gray-100 bg-white text-sm text-gray-500 dark:border-white/10 dark:bg-[#14231a] dark:text-gray-400">
+      Loading geographic intelligence map...
+    </div>
+  ),
+});
 
 type CivicReport = {
   id: string;
@@ -87,13 +84,13 @@ const formatCategory = (value: string) =>
   value
     .replaceAll("_", " ")
     .toLowerCase()
-    .replace(/\b\w/g, (c) => c.toUpperCase());
+    .replace(/\b\w/g, (character) => character.toUpperCase());
 
 const formatStatus = (value: string) =>
   value
     .replaceAll("_", " ")
     .toLowerCase()
-    .replace(/\b\w/g, (c) => c.toUpperCase());
+    .replace(/\b\w/g, (character) => character.toUpperCase());
 
 function StatCard({
   label,
@@ -107,21 +104,21 @@ function StatCard({
   icon: React.ElementType;
 }) {
   return (
-    <div className="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm  ">
+    <div className="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm dark:border-white/10 dark:bg-[#14231a]">
       <div className="mb-4 flex items-center justify-between">
-        <p className="text-sm font-medium text-gray-500 ">
+        <p className="text-sm font-medium text-gray-500 dark:text-gray-400">
           {label}
         </p>
-        <div className="rounded-xl bg-green-50 p-2.5 text-green-600  ">
+        <div className="rounded-xl bg-[var(--surface-tint)] p-2.5 text-[var(--primary)]">
           <Icon size={19} />
         </div>
       </div>
 
-      <p className="text-3xl font-bold tracking-tight text-gray-900 ">
+      <p className="text-3xl font-bold tracking-tight text-gray-900 dark:text-gray-100">
         {value.toLocaleString()}
       </p>
 
-      <p className="mt-1 text-xs text-gray-400 ">
+      <p className="mt-1 text-xs text-gray-400 dark:text-gray-500">
         {description}
       </p>
     </div>
@@ -148,16 +145,20 @@ export default function CivicIntelligenceClient() {
         throw new Error("Could not load civic intelligence data.");
       }
 
-      const result: { data: IntelligenceData } = await response.json();
+      const result = await response.json();
+      const payload = result?.data as IntelligenceData | undefined;
 
-if (
-  !Array.isArray(result.data?.hotspots) ||
-  !Array.isArray(result.data?.reports)
-) {
-  throw new Error("Invalid civic intelligence response.");
-}
+      if (
+        !payload ||
+        !payload.summary ||
+        !Array.isArray(payload.hotspots) ||
+        !Array.isArray(payload.reports) ||
+        !Array.isArray(payload.categoryBreakdown)
+      ) {
+        throw new Error("Invalid civic intelligence response.");
+      }
 
-setData(result.data);
+      setData(payload);
       setSelectedHotspot(null);
     } catch (err) {
       setError(
@@ -193,20 +194,21 @@ setData(result.data);
   }, [data, categoryFilter]);
 
   const activeHotspot =
-    filteredHotspots.find((h) => h.id === selectedHotspot) ?? null;
+    filteredHotspots.find((hotspot) => hotspot.id === selectedHotspot) ??
+    null;
 
   if (loading) {
     return (
-      <div className="flex min-h-[360px] items-center justify-center rounded-2xl border border-gray-100 bg-white  ">
+      <div className="flex min-h-[360px] items-center justify-center rounded-2xl border border-gray-100 bg-white dark:border-white/10 dark:bg-[#14231a]">
         <div className="text-center">
           <RefreshCw
-            className="mx-auto mb-3 animate-spin text-green-600"
+            className="mx-auto mb-3 animate-spin text-[var(--primary)]"
             size={28}
           />
-          <p className="text-sm font-medium text-gray-600 ">
+          <p className="text-sm font-medium text-gray-600 dark:text-gray-300">
             Analysing civic complaint clusters...
           </p>
-          <p className="mt-1 text-xs text-gray-400 ">
+          <p className="mt-1 text-xs text-gray-400 dark:text-gray-500">
             Processing geotagged reports
           </p>
         </div>
@@ -216,20 +218,17 @@ setData(result.data);
 
   if (error || !data) {
     return (
-      <div className="rounded-2xl border border-red-100 bg-white p-8 text-center  ">
-        <AlertTriangle
-          className="mx-auto mb-3 text-red-500"
-          size={30}
-        />
-        <p className="font-semibold text-gray-800 ">
+      <div className="rounded-2xl border border-red-200 bg-white p-8 text-center dark:border-red-500/30 dark:bg-[#14231a]">
+        <AlertTriangle className="mx-auto mb-3 text-red-500" size={30} />
+        <p className="font-semibold text-gray-800 dark:text-gray-100">
           Unable to load intelligence
         </p>
-        <p className="mt-1 text-sm text-gray-500 ">
+        <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
           {error}
         </p>
         <button
           onClick={() => void loadData()}
-          className="mt-5 rounded-xl bg-green-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-green-700"
+          className="mt-5 rounded-xl bg-[var(--primary)] px-5 py-2.5 text-sm font-semibold text-[var(--text-on-primary)] transition hover:opacity-90"
         >
           Try again
         </button>
@@ -241,7 +240,6 @@ setData(result.data);
     <div className="space-y-6">
       <NearbyCommunityExplorer />
 
-      {/* Statistics */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard
           label="Geotagged Reports"
@@ -272,13 +270,12 @@ setData(result.data);
         />
       </div>
 
-      {/* Hotspot Analysis Header and Filters */}
-      <div className="flex flex-col gap-3 rounded-2xl border border-gray-100 bg-white p-4 shadow-sm   sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-3 rounded-2xl border border-gray-100 bg-white p-4 shadow-sm dark:border-white/10 dark:bg-[#14231a] sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h2 className="font-semibold text-gray-900 ">
+          <h2 className="font-semibold text-gray-900 dark:text-gray-100">
             Hotspot analysis
           </h2>
-          <p className="mt-1 text-xs text-gray-500 ">
+          <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
             Geographic clusters based on actual citizen reports.
           </p>
         </div>
@@ -286,11 +283,11 @@ setData(result.data);
         <div className="flex flex-wrap items-center gap-2">
           <select
             value={categoryFilter}
-            onChange={(e) => {
-              setCategoryFilter(e.target.value);
+            onChange={(event) => {
+              setCategoryFilter(event.target.value);
               setSelectedHotspot(null);
             }}
-            className="min-w-40 rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm text-gray-700 outline-none focus:border-green-500   "
+            className="min-w-40 rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm text-gray-700 outline-none focus:border-[var(--primary)] dark:border-white/10 dark:bg-[#17271e] dark:text-gray-200"
           >
             <option value="ALL">All categories</option>
             {data.categoryBreakdown.map((item) => (
@@ -302,7 +299,7 @@ setData(result.data);
 
           <button
             onClick={() => void loadData()}
-            className="inline-flex items-center gap-2 rounded-xl border border-gray-200 px-3 py-2 text-sm font-medium text-gray-600 hover:bg-gray-50   "
+            className="inline-flex items-center gap-2 rounded-xl border border-gray-200 px-3 py-2 text-sm font-medium text-gray-600 transition hover:bg-[var(--surface-tint)] dark:border-white/10 dark:text-gray-300"
           >
             <RefreshCw size={15} />
             Refresh
@@ -310,7 +307,6 @@ setData(result.data);
         </div>
       </div>
 
-      {/* Civic Density Map */}
       <CivicHotspotMap
         reports={filteredReports}
         hotspots={filteredHotspots}
@@ -319,32 +315,30 @@ setData(result.data);
       />
 
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-[1.6fr_1fr]">
-        {/* Hotspot Overview */}
-        <section className="overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm  ">
-          <div className="flex items-center justify-between border-b border-gray-100 p-5 ">
+        <section className="overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm dark:border-white/10 dark:bg-[#14231a]">
+          <div className="flex items-center justify-between border-b border-gray-100 p-5 dark:border-white/10">
             <div>
-              <h3 className="font-semibold text-gray-900 ">
+              <h3 className="font-semibold text-gray-900 dark:text-gray-100">
                 Hotspot overview
               </h3>
-              <p className="mt-1 text-xs text-gray-500 ">
+              <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
                 {filteredHotspots.length} clusters match your filter
               </p>
             </div>
-
-            <Crosshair className="text-green-600" size={20} />
+            <Crosshair className="text-[var(--primary)]" size={20} />
           </div>
 
           <div className="space-y-3 p-4">
             {filteredHotspots.length === 0 ? (
               <div className="py-12 text-center">
                 <MapPin
-                  className="mx-auto mb-3 text-gray-300 "
+                  className="mx-auto mb-3 text-gray-300 dark:text-gray-600"
                   size={32}
                 />
-                <p className="font-medium text-gray-700 ">
+                <p className="font-medium text-gray-700 dark:text-gray-200">
                   No hotspots found
                 </p>
-                <p className="mt-1 text-sm text-gray-400 ">
+                <p className="mt-1 text-sm text-gray-400 dark:text-gray-500">
                   There are no clusters matching this category.
                 </p>
               </div>
@@ -359,55 +353,55 @@ setData(result.data);
                   }
                   className={`w-full rounded-xl border p-4 text-left transition ${
                     selectedHotspot === hotspot.id
-  ? "border-green-400 bg-green-50/60"
-  : "border-gray-100 hover:border-green-200 hover:bg-gray-50"
+                      ? "border-[var(--primary)] bg-[var(--surface-tint)]"
+                      : "border-gray-100 hover:border-[var(--primary)] hover:bg-[var(--surface-tint)] dark:border-white/10"
                   }`}
                 >
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div className="flex items-start gap-3">
-                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-green-100 text-sm font-bold text-green-700  ">
+                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--surface-tint)] text-sm font-bold text-[var(--primary)]">
                         {index + 1}
                       </div>
 
                       <div>
-                        <p className="font-semibold text-gray-900 ">
-                          {hotspot.areas[0] || "Unspecified area"}
+                        <p className="font-semibold text-gray-900 dark:text-gray-100">
+                          {hotspot.areas?.[0] || "Unspecified area"}
                         </p>
-                        <p className="mt-1 text-xs text-gray-500 ">
+                        <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
                           {formatCategory(hotspot.dominantCategory)}
                         </p>
                       </div>
                     </div>
 
-                    <span className="rounded-lg bg-green-50 px-2.5 py-1 text-xs font-semibold text-green-700  ">
+                    <span className="rounded-lg bg-[var(--surface-tint)] px-2.5 py-1 text-xs font-semibold text-[var(--primary)]">
                       {hotspot.totalReports} reports
                     </span>
                   </div>
 
                   <div className="mt-4 grid grid-cols-3 gap-2">
                     <div>
-                      <p className="text-lg font-bold text-gray-900 ">
+                      <p className="text-lg font-bold text-gray-900 dark:text-gray-100">
                         {hotspot.activeReports}
                       </p>
-                      <p className="text-[11px] text-gray-400 ">
+                      <p className="text-[11px] text-gray-400 dark:text-gray-500">
                         Active
                       </p>
                     </div>
 
                     <div>
-                      <p className="text-lg font-bold text-red-600 ">
+                      <p className="text-lg font-bold text-red-600 dark:text-red-400">
                         {hotspot.criticalReports}
                       </p>
-                      <p className="text-[11px] text-gray-400 ">
+                      <p className="text-[11px] text-gray-400 dark:text-gray-500">
                         Critical
                       </p>
                     </div>
 
                     <div>
-                      <p className="text-lg font-bold text-green-600 ">
+                      <p className="text-lg font-bold text-green-600 dark:text-green-400">
                         {hotspot.resolvedReports}
                       </p>
-                      <p className="text-[11px] text-gray-400 ">
+                      <p className="text-[11px] text-gray-400 dark:text-gray-500">
                         Resolved
                       </p>
                     </div>
@@ -418,20 +412,18 @@ setData(result.data);
           </div>
         </section>
 
-        {/* Category Distribution and Selected Hotspot */}
         <section className="space-y-6">
-          {/* Category Distribution */}
-          <div className="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm  ">
+          <div className="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm dark:border-white/10 dark:bg-[#14231a]">
             <div className="mb-5 flex items-center gap-2">
-              <TrendingUp className="text-green-600" size={19} />
-              <h3 className="font-semibold text-gray-900 ">
+              <TrendingUp className="text-[var(--primary)]" size={19} />
+              <h3 className="font-semibold text-gray-900 dark:text-gray-100">
                 Category distribution
               </h3>
             </div>
 
             <div className="space-y-4">
               {data.categoryBreakdown.length === 0 ? (
-                <p className="text-sm text-gray-400 ">
+                <p className="text-sm text-gray-400 dark:text-gray-500">
                   No geotagged reports yet.
                 </p>
               ) : (
@@ -444,18 +436,17 @@ setData(result.data);
                   return (
                     <div key={item.category}>
                       <div className="mb-1.5 flex justify-between gap-2 text-xs">
-                        <span className="font-medium text-gray-600 ">
+                        <span className="font-medium text-gray-600 dark:text-gray-300">
                           {formatCategory(item.category)}
                         </span>
-
-                        <span className="font-semibold text-gray-800 ">
+                        <span className="font-semibold text-gray-800 dark:text-gray-100">
                           {item.count}
                         </span>
                       </div>
 
-                      <div className="h-2 overflow-hidden rounded-full bg-gray-100 ">
+                      <div className="h-2 overflow-hidden rounded-full bg-[var(--surface-tint)]">
                         <div
-                          className="h-full rounded-full bg-green-500"
+                          className="h-full rounded-full bg-[var(--primary)]"
                           style={{ width: `${percentage}%` }}
                         />
                       </div>
@@ -466,50 +457,49 @@ setData(result.data);
             </div>
           </div>
 
-          {/* Selected Hotspot */}
-          <div className="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm  ">
+          <div className="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm dark:border-white/10 dark:bg-[#14231a]">
             <div className="mb-4 flex items-center gap-2">
-              <CheckCircle2 className="text-green-600" size={19} />
-              <h3 className="font-semibold text-gray-900 ">
+              <CheckCircle2 className="text-[var(--primary)]" size={19} />
+              <h3 className="font-semibold text-gray-900 dark:text-gray-100">
                 Selected hotspot
               </h3>
             </div>
 
             {activeHotspot ? (
               <>
-                <p className="text-lg font-bold text-gray-900 ">
-                  {activeHotspot.areas.join(", ") || "Unspecified area"}
+                <p className="text-lg font-bold text-gray-900 dark:text-gray-100">
+                  {activeHotspot.areas?.join(", ") || "Unspecified area"}
                 </p>
 
-                <p className="mt-1 text-sm text-gray-500 ">
+                <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
                   {formatCategory(activeHotspot.dominantCategory)}
                 </p>
 
                 <div className="mt-3 flex flex-wrap gap-2 text-xs">
-                  <span className="rounded-lg bg-gray-100 px-2.5 py-1.5 text-gray-700  ">
+                  <span className="rounded-lg bg-[var(--surface-tint)] px-2.5 py-1.5 text-gray-700 dark:text-gray-200">
                     {activeHotspot.totalReports} reports
                   </span>
 
-                  <span className="rounded-lg bg-orange-50 px-2.5 py-1.5 text-orange-700  ">
+                  <span className="rounded-lg bg-orange-50 px-2.5 py-1.5 text-orange-700 dark:bg-orange-500/15 dark:text-orange-300">
                     {activeHotspot.activeReports} active
                   </span>
 
-                  <span className="rounded-lg bg-red-50 px-2.5 py-1.5 text-red-700  ">
+                  <span className="rounded-lg bg-red-50 px-2.5 py-1.5 text-red-700 dark:bg-red-500/15 dark:text-red-300">
                     {activeHotspot.criticalReports} critical
                   </span>
                 </div>
 
                 <div className="mt-4 space-y-2">
-                  {activeHotspot.reports.map((report) => (
+                  {(activeHotspot.reports ?? []).map((report) => (
                     <div
                       key={report.id}
-                      className="rounded-xl bg-gray-50 p-3 "
+                      className="rounded-xl bg-[var(--surface-tint)] p-3"
                     >
-                      <p className="text-sm font-medium text-gray-800 ">
+                      <p className="text-sm font-medium text-gray-800 dark:text-gray-100">
                         {report.title}
                       </p>
 
-                      <p className="mt-1 text-xs text-gray-500 ">
+                      <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
                         {formatStatus(report.status)}
                         {report.severity
                           ? ` · ${formatCategory(report.severity)} severity`
@@ -520,7 +510,7 @@ setData(result.data);
                 </div>
               </>
             ) : (
-              <p className="text-sm leading-6 text-gray-500 ">
+              <p className="text-sm leading-6 text-gray-500 dark:text-gray-400">
                 Select a hotspot on the map or in the hotspot overview to
                 inspect its location, complaint concentration, severity,
                 and individual reports.
@@ -530,7 +520,7 @@ setData(result.data);
         </section>
       </div>
 
-      <p className="text-right text-xs text-gray-400 ">
+      <p className="text-right text-xs text-gray-400 dark:text-gray-500">
         Analysis generated {new Date(data.generatedAt).toLocaleString()}
       </p>
     </div>

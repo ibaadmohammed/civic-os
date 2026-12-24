@@ -31,7 +31,7 @@ export default function ReportGoogleMap({ areaName, mapAreaText, latitude, longi
         <iframe src={mapUrl} width="100%" height="100%" style={{ border: 0 }} allowFullScreen loading="lazy" />
       </div>
 
-      <p className="mt-2 text-sm" style={{ color: "var(--text-muted)" }}>
+      <p className="mt-2 text-sm" style={{ color: "var(--text-muted, var(--text-body))" }}>
         {mapAreaText || areaName}
       </p>
     </div>

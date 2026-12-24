@@ -150,7 +150,7 @@ export default function CitizenRewards() {
   if (loading) {
     return (
       <section className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-8">
-        <div className="flex items-center justify-center gap-3 text-[var(--text-secondary)]">
+        <div className="flex items-center justify-center gap-3 text-[var(--text-body)]">
           <Loader2 className="h-5 w-5 animate-spin" />
           Loading citizen rewards...
         </div>
@@ -167,7 +167,7 @@ export default function CitizenRewards() {
             <h2 className="font-semibold text-[var(--text-primary)]">
               Citizen Rewards
             </h2>
-            <p className="mt-1 text-sm text-[var(--text-secondary)]">
+            <p className="mt-1 text-sm text-[var(--text-body)]">
               Rewards information will be available once your citizen
               account is connected.
             </p>
@@ -209,12 +209,12 @@ export default function CitizenRewards() {
               Citizen Rewards
             </h2>
           </div>
-          <p className="mt-1 text-sm text-[var(--text-secondary)]">
+          <p className="mt-1 text-sm text-[var(--text-body)]">
             Every meaningful contribution makes your community stronger.
           </p>
         </div>
 
-        <span className="rounded-full border border-green-500/30 bg-green-500/5 px-3 py-1 text-xs font-semibold text-green-600 ">
+        <span className="rounded-full border border-green-500/30 bg-green-500/5 px-3 py-1 text-xs font-semibold text-green-600 dark:text-green-400">
           {currentLevel.name} LEVEL
         </span>
       </div>
@@ -223,7 +223,7 @@ export default function CitizenRewards() {
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5">
           <div className="flex items-center justify-between">
-            <span className="text-sm text-[var(--text-secondary)]">
+            <span className="text-sm text-[var(--text-body)]">
               Civic Points
             </span>
             <Star className="h-5 w-5 text-amber-500" />
@@ -231,14 +231,14 @@ export default function CitizenRewards() {
           <p className="mt-3 text-3xl font-bold tabular-nums text-[var(--text-primary)]">
             {points.toLocaleString("en-IN")}
           </p>
-          <p className="mt-1 text-xs text-[var(--text-secondary)]">
+          <p className="mt-1 text-xs text-[var(--text-body)]">
             Total earned points
           </p>
         </div>
 
         <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5">
           <div className="flex items-center justify-between">
-            <span className="text-sm text-[var(--text-secondary)]">
+            <span className="text-sm text-[var(--text-body)]">
               Confirmed Fixes
             </span>
             <ShieldCheck className="h-5 w-5 text-green-500" />
@@ -246,14 +246,14 @@ export default function CitizenRewards() {
           <p className="mt-3 text-3xl font-bold tabular-nums text-[var(--text-primary)]">
             {data.profile.confirmedReports}
           </p>
-          <p className="mt-1 text-xs text-[var(--text-secondary)]">
+          <p className="mt-1 text-xs text-[var(--text-body)]">
             Issues successfully resolved
           </p>
         </div>
 
         <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5">
           <div className="flex items-center justify-between">
-            <span className="text-sm text-[var(--text-secondary)]">
+            <span className="text-sm text-[var(--text-body)]">
               Badges Earned
             </span>
             <Medal className="h-5 w-5 text-green-500" />
@@ -261,14 +261,14 @@ export default function CitizenRewards() {
           <p className="mt-3 text-3xl font-bold tabular-nums text-[var(--text-primary)]">
             {data.badges.length}
           </p>
-          <p className="mt-1 text-xs text-[var(--text-secondary)]">
+          <p className="mt-1 text-xs text-[var(--text-body)]">
             Achievements unlocked
           </p>
         </div>
 
         <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5">
           <div className="flex items-center justify-between">
-            <span className="text-sm text-[var(--text-secondary)]">
+            <span className="text-sm text-[var(--text-body)]">
               Leaderboard Rank
             </span>
             <Trophy className="h-5 w-5 text-amber-500" />
@@ -276,7 +276,7 @@ export default function CitizenRewards() {
           <p className="mt-3 text-3xl font-bold tabular-nums text-[var(--text-primary)]">
             {data.profile.rank ? `#${data.profile.rank}` : "-"}
           </p>
-          <p className="mt-1 text-xs text-[var(--text-secondary)]">
+          <p className="mt-1 text-xs text-[var(--text-body)]">
             Citizen ranking
           </p>
         </div>
@@ -289,7 +289,7 @@ export default function CitizenRewards() {
             <h3 className="font-semibold text-[var(--text-primary)]">
               Your Civic Journey
             </h3>
-            <p className="mt-1 text-sm text-[var(--text-secondary)]">
+            <p className="mt-1 text-sm text-[var(--text-body)]">
               {nextLevel
                 ? `${nextLevel.minimum - points} more points to reach ${nextLevel.name}.`
                 : "You've reached the highest civic level!"}
@@ -300,14 +300,14 @@ export default function CitizenRewards() {
           </span>
         </div>
 
-        <div className="mt-5 h-3 overflow-hidden rounded-full bg-[var(--surface-muted)]">
+        <div className="mt-5 h-3 overflow-hidden rounded-full bg-[var(--surface-tint)]">
           <div
             className="h-full rounded-full bg-gradient-to-r from-green-500 to-lime-400 transition-all duration-700"
             style={{ width: `${progress}%` }}
           />
         </div>
 
-        <div className="mt-3 flex justify-between text-xs text-[var(--text-secondary)]">
+        <div className="mt-3 flex justify-between text-xs text-[var(--text-body)]">
           <span>{currentLevel.name}</span>
           <span>{nextLevel ? nextLevel.name : "MAX LEVEL"}</span>
         </div>
@@ -322,19 +322,19 @@ export default function CitizenRewards() {
                 className={`rounded-xl border p-3 text-center ${
                   reached
                     ? "border-green-500/40 bg-green-500/10"
-                    : "border-[var(--border)] bg-[var(--surface-muted)]"
+                    : "border-[var(--border)] bg-[var(--surface-tint)]"
                 }`}
               >
                 <p
                   className={`text-xs font-bold ${
                     reached
-                      ? "text-green-600 "
-                      : "text-[var(--text-secondary)]"
+                      ? "text-green-600 dark:text-green-400"
+                      : "text-[var(--text-body)]"
                   }`}
                 >
                   {level.name}
                 </p>
-                <p className="mt-1 text-[10px] text-[var(--text-secondary)]">
+                <p className="mt-1 text-[10px] text-[var(--text-body)]">
                   {level.minimum}+ pts
                 </p>
               </div>
@@ -350,7 +350,7 @@ export default function CitizenRewards() {
             <h3 className="font-semibold text-[var(--text-primary)]">
               Achievement Collection
             </h3>
-            <p className="mt-1 text-sm text-[var(--text-secondary)]">
+            <p className="mt-1 text-sm text-[var(--text-body)]">
               Unlock badges through meaningful civic participation.
             </p>
           </div>
@@ -368,14 +368,14 @@ export default function CitizenRewards() {
                 className={`flex items-start gap-3 rounded-xl border p-4 ${
                   earned
                     ? "border-green-500/40 bg-green-500/5"
-                    : "border-[var(--border)] bg-[var(--surface-muted)] opacity-70"
+                    : "border-[var(--border)] bg-[var(--surface-tint)] opacity-70"
                 }`}
               >
                 <div
                   className={`rounded-xl p-3 ${
                     earned
                       ? "bg-green-500/15 text-green-500"
-                      : "bg-[var(--surface)] text-[var(--text-secondary)]"
+                      : "bg-[var(--surface)] text-[var(--text-body)]"
                   }`}
                 >
                   <Icon className="h-5 w-5" />
@@ -390,10 +390,10 @@ export default function CitizenRewards() {
                       <ShieldCheck className="h-4 w-4 shrink-0 text-green-500" />
                     )}
                   </div>
-                  <p className="mt-1 text-xs leading-relaxed text-[var(--text-secondary)]">
+                  <p className="mt-1 text-xs leading-relaxed text-[var(--text-body)]">
                     {badge.description}
                   </p>
-                  <p className="mt-2 text-[10px] font-semibold uppercase tracking-wide text-[var(--text-secondary)]">
+                  <p className="mt-2 text-[10px] font-semibold uppercase tracking-wide text-[var(--text-body)]">
                     {earned ? "Unlocked" : "Locked"}
                   </p>
                 </div>
@@ -424,7 +424,7 @@ export default function CitizenRewards() {
                     <p className="truncate text-sm font-medium text-[var(--text-primary)]">
                       {activity.reason}
                     </p>
-                    <p className="mt-1 text-xs text-[var(--text-secondary)]">
+                    <p className="mt-1 text-xs text-[var(--text-body)]">
                       {formatDate(activity.createdAt)}
                     </p>
                   </div>
@@ -434,7 +434,7 @@ export default function CitizenRewards() {
                 </div>
               ))
             ) : (
-              <p className="py-6 text-center text-sm text-[var(--text-secondary)]">
+              <p className="py-6 text-center text-sm text-[var(--text-body)]">
                 Your first reward is waiting. Keep contributing!
               </p>
             )}
@@ -460,10 +460,10 @@ export default function CitizenRewards() {
                     className={`flex items-center gap-3 rounded-xl p-3 ${
                       isCurrentUser
                         ? "border border-green-500/30 bg-green-500/5"
-                        : "bg-[var(--surface-muted)]"
+                        : "bg-[var(--surface-tint)]"
                     }`}
                   >
-                    <span className="w-7 text-center text-sm font-bold text-[var(--text-secondary)]">
+                    <span className="w-7 text-center text-sm font-bold text-[var(--text-body)]">
                       #{citizen.rank}
                     </span>
 
@@ -489,7 +489,7 @@ export default function CitizenRewards() {
                 );
               })
             ) : (
-              <p className="py-6 text-center text-sm text-[var(--text-secondary)]">
+              <p className="py-6 text-center text-sm text-[var(--text-body)]">
                 The leaderboard will appear as citizens earn points.
               </p>
             )}

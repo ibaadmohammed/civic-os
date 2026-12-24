@@ -8,8 +8,11 @@ import {
   X,
   QrCode,
   Menu,
+  Sun,
+  Moon,
 } from "lucide-react";
 import { signOut } from "next-auth/react";
+import { useTheme } from "next-themes";
 import QRCodeLib from "qrcode";
 import { useUIStore } from "@/store/ui";
 
@@ -20,6 +23,52 @@ type NavbarProps = {
     role: "CITIZEN" | "AUTHORITY";
   } | null;
 };
+
+function ThemeToggle() {
+  const { theme, setTheme } = useTheme();
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  if (!mounted) {
+    return (
+      <button
+        type="button"
+        disabled
+        className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-2.5 text-[var(--text-muted)] opacity-60"
+        aria-label="Loading theme preference"
+      >
+        <Sun size={18} />
+      </button>
+    );
+  }
+
+  const isDark = theme === "dark";
+
+  return (
+    <button
+      type="button"
+      onClick={() => setTheme(isDark ? "light" : "dark")}
+      className="group rounded-xl border border-[var(--border)] bg-[var(--surface)] p-2.5 text-[var(--text-body)] shadow-sm transition-all duration-200 hover:border-primary/40 hover:bg-[var(--surface-tint)] hover:text-primary"
+      aria-label={`Switch to ${isDark ? "light" : "dark"} mode`}
+      title={`Switch to ${isDark ? "light" : "dark"} mode`}
+    >
+      {isDark ? (
+        <Sun
+          size={18}
+          className="transition-transform duration-300 group-hover:rotate-45"
+        />
+      ) : (
+        <Moon
+          size={18}
+          className="transition-transform duration-300 group-hover:-rotate-12"
+        />
+      )}
+    </button>
+  );
+}
 
 function QrModal({ onClose }: { onClose: () => void }) {
   const [qrSrc, setQrSrc] = useState<string | null>(null);
@@ -52,7 +101,7 @@ function QrModal({ onClose }: { onClose: () => void }) {
     <div
       ref={overlayRef}
       onClick={handleOverlayClick}
-      className="fixed inset-0 z-[9999] flex items-center justify-center bg-slate-950/50 p-4 backdrop-blur-md"
+      className="fixed inset-0 z-[9999] flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-md"
     >
       <div className="relative flex w-full max-w-sm flex-col items-center gap-5 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-7 shadow-2xl">
         <button
@@ -68,9 +117,11 @@ function QrModal({ onClose }: { onClose: () => void }) {
           <div className="mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-xl bg-[var(--surface-tint)] text-primary">
             <QrCode size={22} />
           </div>
+
           <p className="text-lg font-semibold tracking-tight text-[var(--text-primary)]">
             Scan to Report
           </p>
+
           <p className="mt-1 text-sm text-[var(--text-muted)]">
             Point your phone camera at the code
           </p>
@@ -136,6 +187,7 @@ export default function Navbar({ user }: NavbarProps) {
                 className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--text-muted)] transition-colors group-focus-within:text-primary"
                 size={17}
               />
+
               <input
                 type="text"
                 placeholder="Search reports, areas, or categories..."
@@ -143,6 +195,7 @@ export default function Navbar({ user }: NavbarProps) {
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className={inputClasses}
               />
+
               <span className="pointer-events-none absolute right-3 top-1/2 hidden -translate-y-1/2 rounded-md border border-[var(--border)] px-1.5 py-0.5 text-[10px] font-medium text-[var(--text-muted)] xl:block">
                 Search
               </span>
@@ -158,6 +211,7 @@ export default function Navbar({ user }: NavbarProps) {
                 <span className="max-w-[10rem] truncate text-xs font-semibold text-[var(--text-primary)]">
                   Acting as {user.name}
                 </span>
+
                 <button
                   type="button"
                   onClick={() => signOut({ callbackUrl: "/authorities" })}
@@ -167,6 +221,9 @@ export default function Navbar({ user }: NavbarProps) {
                 </button>
               </div>
             )}
+
+            {/* Theme toggle */}
+            <ThemeToggle />
 
             {/* Mobile search */}
             <button
@@ -189,7 +246,7 @@ export default function Navbar({ user }: NavbarProps) {
               <QrCode size={18} />
             </button>
 
-            {/* Quick Report (AI) */}
+            {/* Quick Report */}
             <Link
               href="/upload"
               className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-primary to-green-600 px-3.5 py-2.5 text-sm font-semibold text-white shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md active:translate-y-0"
@@ -206,6 +263,7 @@ export default function Navbar({ user }: NavbarProps) {
               >
                 <path d="M10 4v12M4 10h12" />
               </svg>
+
               <span className="hidden sm:inline">Report Issue</span>
             </Link>
           </div>
@@ -219,6 +277,7 @@ export default function Navbar({ user }: NavbarProps) {
                 className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--text-muted)] transition-colors group-focus-within:text-primary"
                 size={17}
               />
+
               <input
                 type="text"
                 placeholder="Search reports, areas..."

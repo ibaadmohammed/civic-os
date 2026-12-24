@@ -2,22 +2,20 @@ import type { Metadata } from "next";
 import React from "react";
 import Link from "next/link";
 import { prisma } from "@/server/db/prisma";
-
-export const metadata: Metadata = { title: "Dashboard" };
 import { requireServerSession } from "@/server/auth/session";
-import { escalateIfOverdue, UNRESOLVED_STATUSES } from "@/server/rules/escalation";
+import {
+  escalateIfOverdue,
+  UNRESOLVED_STATUSES,
+} from "@/server/rules/escalation";
 import { computeWardCounts } from "@/server/stats/wardCounts";
 import { getMlaStatsFromReports } from "@/server/stats/mlaStats";
 import { AREA_TO_MLA } from "@/server/routing/areaToMla";
-import { REPORT_CATEGORIES } from "@/lib/reports/categories";
 import {
   DashboardMapWrapper,
   DashboardCharts,
-  FeedCard,
   CompareMapWrapper,
   CitizenRewards,
 } from "./_components";
-import { ReportsGlobalMapClient } from "@/app/_components/maps";
 import { getStatusStyle } from "@/lib/reports/styleHelpers";
 import {
   FileText,
@@ -29,11 +27,11 @@ import {
   Trophy,
   TrendingUp,
   TrendingDown,
-  Filter,
-  ChevronRight,
   ArrowLeftRight,
   GitCompare,
 } from "lucide-react";
+
+export const metadata: Metadata = { title: "Dashboard" };
 
 const STATUS_CONFIG: Record<string, { label: string }> = {
   REPORTED: { label: "Reported" },
@@ -44,14 +42,6 @@ const STATUS_CONFIG: Record<string, { label: string }> = {
   REOPENED: { label: "Reopened" },
   REJECTED: { label: "Rejected" },
 };
-
-const STATUS_FILTER_OPTIONS = [
-  { value: "", label: "All Status" },
-  { value: "open", label: "Open" },
-  { value: "in_progress", label: "In Progress" },
-  { value: "resolved", label: "Resolved" },
-  { value: "reopened", label: "Reopened" },
-] as const;
 
 const SORT_OPTIONS = [
   { value: "latest", label: "Newest First" },
@@ -77,8 +67,8 @@ export default async function DashboardPage({
 }) {
   const params = await searchParams;
 
-  const feedSort = (SORT_OPTIONS.find((s) => s.value === params.sort)?.value ??
-    "latest") as (typeof SORT_OPTIONS)[number]["value"];
+  const feedSort =
+    SORT_OPTIONS.find((s) => s.value === params.sort)?.value ?? "latest";
   const feedCategory = params.category ?? "";
   const feedStatus = params.status ?? "";
   const feedPage = Math.max(1, parseInt(params.page ?? "1", 10));
@@ -96,6 +86,7 @@ export default async function DashboardPage({
         mlaId?: string | null;
       }
     | undefined;
+
   const userId = user?.id ?? null;
 
   const overdueReports = await prisma.report.findMany({
@@ -114,11 +105,14 @@ export default async function DashboardPage({
     },
     take: 100,
   });
-  await Promise.all(overdueReports.map((r : any) => escalateIfOverdue(r)));
+
+  await Promise.all(overdueReports.map((r: any) => escalateIfOverdue(r)));
 
   let authorityReports: any[] = [];
+
   if (user?.role === "AUTHORITY" && user?.id) {
     const isMla = user.authorityBody === "MLA";
+
     authorityReports = await prisma.report.findMany({
       where: isMla
         ? user.mlaId
@@ -189,6 +183,7 @@ export default async function DashboardPage({
       longitude: true,
     },
   });
+
   const mapReports = fullReportsForMap
     .filter((r: any) => r.latitude != null && r.longitude != null)
     .map((r: any) => ({
@@ -205,18 +200,25 @@ export default async function DashboardPage({
     string,
     { unresolvedCount: number; totalCount: number }
   > = {};
+
   try {
     const fs = await import("fs");
     const path = await import("path");
+
     const geoRaw = fs.readFileSync(
       path.join(process.cwd(), "public", "data", "ghmc-wards.geojson"),
       "utf-8",
     );
+
     const counts = computeWardCounts(JSON.parse(geoRaw), allReports as any);
+
     wardCounts = Object.fromEntries(
       counts.map((c: any) => [
         c.wardName,
-        { unresolvedCount: c.unresolvedCount, totalCount: c.totalCount },
+        {
+          unresolvedCount: c.unresolvedCount,
+          totalCount: c.totalCount,
+        },
       ]),
     );
   } catch {
@@ -224,7 +226,9 @@ export default async function DashboardPage({
   }
 
   const feedWhere: Record<string, unknown> = {};
+
   if (feedCategory) feedWhere.category = feedCategory;
+
   if (feedSort === "oldest-unresolved") {
     feedWhere.status = {
       in: [
@@ -236,14 +240,18 @@ export default async function DashboardPage({
       ],
     };
   }
-  if (feedStatus === "open")
+
+  if (feedStatus === "open") {
     feedWhere.status = { in: ["REPORTED", "ASSIGNED"] };
-  else if (feedStatus === "in_progress") feedWhere.status = "IN_PROGRESS";
-  else if (feedStatus === "resolved")
+  } else if (feedStatus === "in_progress") {
+    feedWhere.status = "IN_PROGRESS";
+  } else if (feedStatus === "resolved") {
     feedWhere.status = {
       in: ["CONFIRMED_FIXED", "RESOLVED_PENDING_VERIFICATION"],
     };
-  else if (feedStatus === "reopened") feedWhere.status = "REOPENED";
+  } else if (feedStatus === "reopened") {
+    feedWhere.status = "REOPENED";
+  }
 
   const feedOrderBy =
     feedSort === "upvoted"
@@ -269,14 +277,21 @@ export default async function DashboardPage({
   const upvotedIds = userId
     ? (
         await prisma.upvote.findMany({
-          where: { userId, issueId: { in: feedReports.map((r: any) => r.id) } },
+          where: {
+            userId,
+            issueId: { in: feedReports.map((r: any) => r.id) },
+          },
           select: { issueId: true },
         })
       ).map((u: any) => u.issueId)
     : [];
 
   const feedMapReports = await prisma.report.findMany({
-    where: { latitude: { not: null }, longitude: { not: null }, ...feedWhere },
+    where: {
+      latitude: { not: null },
+      longitude: { not: null },
+      ...feedWhere,
+    },
     select: {
       id: true,
       title: true,
@@ -286,6 +301,7 @@ export default async function DashboardPage({
       longitude: true,
     },
   });
+
   const feedMapReportsClean = feedMapReports
     .filter((r: any) => r.latitude !== null && r.longitude !== null)
     .map((r: any) => ({
@@ -300,12 +316,14 @@ export default async function DashboardPage({
   const feedTotalPages = Math.ceil(feedTotal / PAGE_SIZE);
 
   const mlas = await getMlaStatsFromReports();
+
   const byConstituency = Object.fromEntries(
     mlas.map((m) => [m.constituency, m]),
   );
 
   const mla1Data = AREA_TO_MLA.find((a) => a.area === area1);
   const mla2Data = AREA_TO_MLA.find((a) => a.area === area2);
+
   const mla1 = mla1Data ? byConstituency[mla1Data.constituency] : null;
   const mla2 = mla2Data ? byConstituency[mla2Data.constituency] : null;
 
@@ -349,6 +367,7 @@ export default async function DashboardPage({
 
   const compareMapReports1 = toMapReports(compareReports1);
   const compareMapReports2 = toMapReports(compareReports2);
+
   const r1 = mla1?.resolutionRate ?? 0;
   const r2 = mla2?.resolutionRate ?? 0;
   const winner = r1 > r2 ? 1 : r2 > r1 ? 2 : 0;
@@ -359,7 +378,6 @@ export default async function DashboardPage({
       label: "Total Reports",
       value: totalReports.toLocaleString(),
       icon: FileText,
-      color: "bg-green-600",
       trend: "+12%",
       desc: "Active civic requests",
     },
@@ -368,7 +386,6 @@ export default async function DashboardPage({
       label: "Resolved",
       value: resolvedThisMonth.toLocaleString(),
       icon: CheckCircle2,
-      color: "bg-green-600",
       trend: "+8%",
       desc: "Completed this month",
     },
@@ -378,7 +395,6 @@ export default async function DashboardPage({
       value:
         avgResolutionDays != null ? `${avgResolutionDays.toFixed(1)}d` : "-",
       icon: Clock,
-      color: "bg-amber-500",
       trend: "Days avg",
       desc: "Time to resolve issues",
     },
@@ -387,21 +403,10 @@ export default async function DashboardPage({
       label: "MLAs Tracked",
       value: mlaCount.toLocaleString(),
       icon: MapPin,
-      color: "bg-gray-800",
       trend: `${userCount} citizens`,
       desc: "Active constituencies",
     },
   ];
-
-  const feedParams = (overrides: Record<string, string>) =>
-    new URLSearchParams({
-      ...(feedSort && { sort: feedSort }),
-      ...(feedCategory && { category: feedCategory }),
-      ...(feedStatus && { status: feedStatus }),
-      ...(params.ward1 && { ward1: params.ward1 }),
-      ...(params.ward2 && { ward2: params.ward2 }),
-      ...overrides,
-    }).toString();
 
   return (
     <div className="mx-auto w-full max-w-[1600px] overflow-x-hidden px-4 py-6 text-[var(--text-primary)] sm:px-6 lg:px-8">
@@ -409,23 +414,24 @@ export default async function DashboardPage({
       <section className="mb-8 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {statCards.map((stat) => {
           const Icon = stat.icon;
+
           const accent =
             stat.id === 3
               ? {
-                  icon: "bg-amber-50 text-amber-600  ",
+                  icon: "bg-amber-500/10 text-amber-600 dark:text-amber-400",
                   trend:
-                    "bg-amber-50 text-amber-700  ",
+                    "bg-amber-500/10 text-amber-700 dark:text-amber-300",
                 }
               : stat.id === 4
                 ? {
-                    icon: "bg-slate-100 text-slate-700  ",
+                    icon:
+                      "bg-[var(--surface-tint)] text-[var(--text-secondary)]",
                     trend:
-                      "bg-slate-100 text-slate-600  ",
+                      "bg-[var(--surface-tint)] text-[var(--text-secondary)]",
                   }
                 : {
                     icon: "bg-primary/10 text-primary",
-                    trend:
-                      "bg-emerald-50 text-emerald-700  ",
+                    trend: "bg-primary/10 text-primary",
                   };
 
           return (
@@ -436,6 +442,7 @@ export default async function DashboardPage({
               <div className="pointer-events-none absolute -right-5 -top-5 opacity-[0.035] transition-transform duration-300 group-hover:scale-110">
                 <Icon size={112} />
               </div>
+
               <div className="relative z-10">
                 <div className="mb-5 flex items-center justify-between gap-3">
                   <div
@@ -443,18 +450,22 @@ export default async function DashboardPage({
                   >
                     <Icon size={21} strokeWidth={2} />
                   </div>
+
                   <span
                     className={`rounded-full px-2.5 py-1 text-[11px] font-semibold ${accent.trend}`}
                   >
                     {stat.trend}
                   </span>
                 </div>
+
                 <p className="text-3xl font-bold tracking-tight text-[var(--text-primary)]">
                   {stat.value}
                 </p>
+
                 <h3 className="mt-2 text-sm font-semibold text-[var(--text-primary)]">
                   {stat.label}
                 </h3>
+
                 <p className="mt-1 text-xs text-[var(--text-muted)]">
                   {stat.desc}
                 </p>
@@ -471,6 +482,7 @@ export default async function DashboardPage({
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
               <MapIcon size={20} />
             </div>
+
             <div>
               <h2 className="text-base font-semibold text-[var(--text-primary)]">
                 Issue Map
@@ -479,13 +491,18 @@ export default async function DashboardPage({
                 Geographic distribution of civic reports
               </p>
             </div>
-            <div className="ml-auto flex items-center gap-2 rounded-full bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-700  ">
-              <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-500" />
+
+            <div className="ml-auto flex items-center gap-2 rounded-full border border-primary/20 bg-primary/10 px-3 py-1.5 text-xs font-semibold text-primary">
+              <span className="h-2 w-2 animate-pulse rounded-full bg-primary" />
               Live data
             </div>
           </div>
+
           <div className="h-[min(55vh,400px)] lg:h-[650px]">
-            <DashboardMapWrapper reports={mapReports} wardCounts={wardCounts} />
+            <DashboardMapWrapper
+              reports={mapReports}
+              wardCounts={wardCounts}
+            />
           </div>
         </section>
 
@@ -495,6 +512,7 @@ export default async function DashboardPage({
             <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary/10 text-primary">
               <TrendingUp size={22} />
             </div>
+
             <div>
               <h2 className="text-base font-semibold text-[var(--text-primary)]">
                 Resolution Trends
@@ -504,6 +522,7 @@ export default async function DashboardPage({
               </p>
             </div>
           </div>
+
           <div className="p-4 sm:p-6 lg:p-8">
             <DashboardCharts />
           </div>
@@ -517,6 +536,7 @@ export default async function DashboardPage({
                 <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
                   <AlertTriangle size={20} />
                 </div>
+
                 <div>
                   <h2 className="text-base font-semibold text-[var(--text-primary)]">
                     Your Assigned Issues
@@ -525,11 +545,13 @@ export default async function DashboardPage({
                     Your oldest assigned reports, first
                   </p>
                 </div>
+
                 <span className="ml-auto rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 py-1 text-xs font-semibold text-[var(--text-muted)]">
                   {authorityReports.length} assigned
                 </span>
               </div>
             </div>
+
             <div className="grid grid-cols-1 gap-3 p-5 md:grid-cols-2 lg:grid-cols-3 lg:p-6">
               {authorityReports.length === 0 ? (
                 <p className="text-sm text-[var(--text-muted)]">
@@ -539,6 +561,7 @@ export default async function DashboardPage({
                 authorityReports.slice(0, 6).map((r: any) => {
                   const sc = STATUS_CONFIG[r.status] ?? { label: r.status };
                   const statusStyle = getStatusStyle(r.status as any);
+
                   return (
                     <Link
                       key={r.id}
@@ -548,6 +571,7 @@ export default async function DashboardPage({
                       <span className="truncate text-sm font-medium text-[var(--text-primary)]">
                         {r.title}
                       </span>
+
                       <span
                         className="shrink-0 rounded-full px-2 py-1 text-[10px] font-semibold"
                         style={statusStyle}
@@ -562,14 +586,13 @@ export default async function DashboardPage({
           </section>
         )}
 
-
-
         {/* Ward comparison */}
         <section className="space-y-6">
           <div className="flex items-center gap-3">
             <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary/10 text-primary">
               <GitCompare size={21} />
             </div>
+
             <div>
               <h2 className="text-2xl font-bold tracking-tight text-[var(--text-primary)] lg:text-3xl">
                 Ward Comparison
@@ -589,52 +612,66 @@ export default async function DashboardPage({
             {feedCategory && (
               <input type="hidden" name="category" value={feedCategory} />
             )}
+
             {feedStatus && (
               <input type="hidden" name="status" value={feedStatus} />
             )}
+
             {feedSort !== "latest" && (
               <input type="hidden" name="sort" value={feedSort} />
             )}
+
             <p className="mb-4 text-xs font-semibold uppercase tracking-[0.14em] text-[var(--text-muted)]">
               Select areas to compare
             </p>
+
             <div className="flex flex-col gap-4 lg:flex-row lg:items-end">
-              <div className="min-w-0 flex-1"  style={{ color: "white" }}>
-               
+              <div className="min-w-0 flex-1">
                 <select
                   name="ward1"
                   defaultValue={area1}
                   className="h-11 w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 text-sm text-[var(--text-primary)] outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/15"
                 >
                   {uniqueAreas.map((a) => (
-                    <option key={a} value={a}>
+                    <option
+                      key={a}
+                      value={a}
+                      className="bg-[var(--surface)] text-[var(--text-primary)]"
+                    >
                       {a}
                     </option>
                   ))}
                 </select>
               </div>
+
               <div className="flex h-11 items-center justify-center text-[var(--text-muted)]">
                 <ArrowLeftRight size={20} />
               </div>
+
               <div className="min-w-0 flex-1">
-                
                 <select
                   name="ward2"
                   defaultValue={area2}
                   className="h-11 w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 text-sm text-[var(--text-primary)] outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/15"
                 >
                   {uniqueAreas.map((a) => (
-                    <option key={a} value={a}>
+                    <option
+                      key={a}
+                      value={a}
+                      className="bg-[var(--surface)] text-[var(--text-primary)]"
+                    >
                       {a}
                     </option>
                   ))}
                 </select>
               </div>
+
               <button
                 type="submit"
                 className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-primary px-6 text-sm font-semibold text-white shadow-sm transition hover:bg-primary/90"
               >
-                <GitCompare size={16} /> Compare areas
+                <GitCompare size={16} />
+                Compare areas
               </button>
             </div>
           </form>
@@ -660,42 +697,48 @@ export default async function DashboardPage({
               ] as const
             ).map(({ area, mlaData, mla, mapReports, side }) => {
               const isWinner = winner === side;
+
               const accent =
                 side === 1
-                  ? "text-primary bg-primary/5 border-primary/15"
-                  : "text-teal-700 bg-teal-50 border-teal-100   ";
-              const barColor = side === 1 ? "bg-primary" : "bg-teal-600";
+                  ? "text-primary bg-primary/5 border-primary/20"
+                  : "text-[var(--text-primary)] bg-[var(--surface-tint)] border-[var(--border)]";
+
+              const barColor =
+                side === 1 ? "bg-primary" : "bg-primary/70";
 
               return (
                 <article
                   key={side}
-                  className={`relative overflow-hidden rounded-2xl border bg-[var(--surface)] shadow-sm ${isWinner ? "border-primary/50 ring-2 ring-primary/15" : "border-[var(--border)]"}`}
+                  className={`relative overflow-hidden rounded-2xl border bg-[var(--surface)] shadow-sm ${
+                    isWinner
+                      ? "border-primary/50 ring-2 ring-primary/15"
+                      : "border-[var(--border)]"
+                  }`}
                 >
                   {isWinner && (
-                    <div className="absolute right-4 top-4 z-10 inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-white backdrop-blur">
-                      <Trophy size={12} /> Leading
+                    <div className="absolute right-4 top-4 z-10 inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-black/20 px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-white backdrop-blur">
+                      <Trophy size={12} />
+                      Leading
                     </div>
                   )}
+
                   <div
                     className="relative overflow-hidden px-6 py-6"
                     style={{
                       background:
-                        side === 1
-                          ? "linear-gradient(135deg, #4f46e5, #312e81)"
-                          : "linear-gradient(135deg, #0d9488, #134e4a)",
+                        "linear-gradient(135deg, var(--primary), var(--primary-dark))",
                     }}
                   >
                     <div className="pointer-events-none absolute -bottom-10 -right-8 opacity-10">
                       <GitCompare size={140} color="white" />
                     </div>
+
                     <div className="relative z-10">
-                      <p className="mb-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-white/70">
-                    
-                      </p>
                       <h3 className="text-xl font-bold tracking-tight text-white">
                         {area}
                       </h3>
-                      <p className="mt-2 text-sm "  style={{ color: "white" }}>
+
+                      <p className="mt-2 text-sm text-white/80">
                         MLA:{" "}
                         <span className="font-semibold text-white">
                           {mlaData?.mla_name ?? "-"}
@@ -732,8 +775,13 @@ export default async function DashboardPage({
                           key={label}
                           className={`rounded-xl border p-3 text-center sm:p-4 ${accent}`}
                         >
-                          <Icon size={16} className="mx-auto mb-2 opacity-70" />
+                          <Icon
+                            size={16}
+                            className="mx-auto mb-2 opacity-70"
+                          />
+
                           <div className="text-lg font-bold">{value}</div>
+
                           <div className="mt-1 text-[9px] font-semibold uppercase tracking-wider opacity-70">
                             {label}
                           </div>
@@ -747,11 +795,12 @@ export default async function DashboardPage({
                           <span className="text-xs font-semibold text-[var(--text-muted)]">
                             Resolution rate
                           </span>
+
                           <div className="flex items-center gap-1.5">
                             {isWinner ? (
                               <TrendingUp
                                 size={14}
-                                className="text-emerald-600"
+                                className="text-primary"
                               />
                             ) : (
                               <TrendingDown
@@ -759,15 +808,22 @@ export default async function DashboardPage({
                                 className="text-[var(--text-muted)]"
                               />
                             )}
+
                             <span className="text-sm font-bold text-[var(--text-primary)]">
                               {mla.resolutionRate.toFixed(1)}%
                             </span>
                           </div>
                         </div>
+
                         <div className="h-2 overflow-hidden rounded-full bg-[var(--surface-tint)]">
                           <div
                             className={`h-full rounded-full ${barColor}`}
-                            style={{ width: `${mla.resolutionRate}%` }}
+                            style={{
+                              width: `${Math.min(
+                                100,
+                                Math.max(0, mla.resolutionRate),
+                              )}%`,
+                            }}
                           />
                         </div>
                       </div>
@@ -778,10 +834,12 @@ export default async function DashboardPage({
                         <p className="text-xs font-semibold text-[var(--text-primary)]">
                           Issue map
                         </p>
+
                         <span className="text-[11px] text-[var(--text-muted)]">
                           {mapReports.length} geo-tagged issues
                         </span>
                       </div>
+
                       <div
                         className="overflow-hidden rounded-xl border border-[var(--border)]"
                         style={{ height: 190 }}
@@ -795,12 +853,13 @@ export default async function DashboardPage({
             })}
           </div>
         </section>
+
         {/* Citizen Rewards & Reputation */}
-{user?.role === "CITIZEN" && (
-  <div className="mb-8">
-    <CitizenRewards />
-  </div>
-)}
+        {user?.role === "CITIZEN" && (
+          <div className="mb-8">
+            <CitizenRewards />
+          </div>
+        )}
       </div>
     </div>
   );

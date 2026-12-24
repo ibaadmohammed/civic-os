@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -68,7 +67,6 @@ declare global {
 
 /**
  * Converts common Markdown formatting into clean conversational text.
- * This is a display formatter, not a replacement for the AI system prompt.
  */
 function cleanAssistantResponse(value: string): string {
   if (!value) return "";
@@ -98,7 +96,6 @@ function cleanAssistantResponse(value: string): string {
       continue;
     }
 
-    // Convert Markdown tables into ordinary sentences.
     if (
       currentLine.includes("|") &&
       index + 1 < lines.length &&
@@ -133,31 +130,21 @@ function cleanAssistantResponse(value: string): string {
       continue;
     }
 
-    // Remove horizontal separators.
     if (/^[-*_]{3,}$/.test(currentLine)) {
       continue;
     }
 
     let line = currentLine;
 
-    // Remove Markdown heading markers.
     line = line.replace(/^#{1,6}\s*/, "");
-
-    // Remove blockquote markers.
     line = line.replace(/^>\s?/, "");
-
-    // Remove bullet and numbered-list markers.
     line = line.replace(/^[-*+]\s+/, "");
     line = line.replace(/^\d+[.)]\s+/, "");
 
-    // Convert Markdown links and images into their visible text.
     line = line.replace(/!\[([^\]]*)\]\([^)]+\)/g, "$1");
     line = line.replace(/\[([^\]]+)\]\([^)]+\)/g, "$1");
-
-    // Remove inline code formatting.
     line = line.replace(/`([^`]+)`/g, "$1");
 
-    // Remove bold, italic and strikethrough formatting.
     line = line.replace(/\*\*\*(.*?)\*\*\*/g, "$1");
     line = line.replace(/\*\*(.*?)\*\*/g, "$1");
     line = line.replace(/\*(.*?)\*/g, "$1");
@@ -166,10 +153,7 @@ function cleanAssistantResponse(value: string): string {
     line = line.replace(/_(.*?)_/g, "$1");
     line = line.replace(/~~(.*?)~~/g, "$1");
 
-    // Remove leftover Markdown emphasis characters.
     line = line.replace(/^[*_~]+|[*_~]+$/g, "");
-
-    // Remove unnecessary whitespace.
     line = line.replace(/\s+/g, " ").trim();
 
     if (line) {
@@ -579,7 +563,7 @@ export default function CivicAssistant() {
           type="button"
           onClick={() => setIsOpen(true)}
           aria-label="Open CivicOS AI Assistant"
-          className="fixed bottom-6 right-6 z-[9999] group flex h-14 w-14 items-center justify-center rounded-md bg-[#16a34a] text-white shadow-[0_10px_35px_rgba(22,163,74,0.3)] transition-all duration-300 hover:-translate-y-1 hover:bg-[#15803d] hover:shadow-[0_14px_40px_rgba(22,163,74,0.4)] active:scale-95 sm:h-auto sm:w-auto sm:gap-3 sm:px-4 sm:py-3.5"
+          className="group fixed bottom-6 right-6 z-[9999] flex h-14 w-14 items-center justify-center rounded-md bg-[#16a34a] text-white shadow-[0_10px_35px_rgba(22,163,74,0.3)] transition-all duration-300 hover:-translate-y-1 hover:bg-[#15803d] hover:shadow-[0_14px_40px_rgba(22,163,74,0.4)] active:scale-95 sm:h-auto sm:w-auto sm:gap-3 sm:px-4 sm:py-3.5"
         >
           <span className="relative flex h-9 w-9 items-center justify-center rounded-full bg-white/15">
             <Bot size={23} />
@@ -813,7 +797,7 @@ export default function CivicAssistant() {
 
           {/* Error */}
           {error && (
-            <div className="mx-4 mb-2 flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2.5 text-xs text-red-700">
+            <div className="mx-4 mb-2 flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2.5 text-xs text-red-700 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-300">
               <AlertCircle size={15} className="mt-0.5 shrink-0" />
               <span className="flex-1">{error}</span>
               <button
@@ -878,7 +862,7 @@ export default function CivicAssistant() {
                 className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg transition disabled:cursor-not-allowed disabled:opacity-40 ${
                   isListening
                     ? "animate-pulse bg-red-500 text-white hover:bg-red-600"
-                    : "bg-[var(--surface-tint)] text-[var(--text-green)] hover:bg-green-100"
+                    : "bg-[var(--surface-tint)] text-[var(--text-green)] hover:bg-green-100 dark:hover:bg-green-500/15"
                 }`}
               >
                 {isListening ? <MicOff size={18} /> : <Mic size={18} />}
@@ -908,3 +892,4 @@ export default function CivicAssistant() {
     </>
   );
 }
+

@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState, useRef, useEffect } from "react";
@@ -22,6 +21,7 @@ import { useSession, signIn } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import { uploadMlImage } from "@/lib/api/client";
+import { TELANGANA_CONSTITUENCIES } from "@/lib/locations/constituencies";
 
 const ClientMap = dynamic(
   () => import("@/app/_components/maps/ClientMap"),
@@ -111,10 +111,8 @@ export default function MLUploadPage() {
 
   const [steps, setSteps] = useState<StepDisplay[]>([]);
   const [result, setResult] = useState<any>(null);
-
   const [review, setReview] = useState<ReviewForm>(INITIAL_REVIEW);
 
-  // Map location picker state
   const [showLocationPicker, setShowLocationPicker] = useState(false);
   const [mapSelection, setMapSelection] =
     useState<MapLocation | null>(null);
@@ -221,17 +219,13 @@ export default function MLUploadPage() {
 
   const handleDrop = (e: React.DragEvent) => {
     e.preventDefault();
-
     const file = e.dataTransfer.files[0];
-
     if (file) handleFileSelect(file);
   };
 
   const handleCapture = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-
     if (file) handleFileSelect(file);
-
     e.target.value = "";
   };
 
@@ -263,17 +257,12 @@ export default function MLUploadPage() {
     });
   };
 
-  // Open map using existing coordinates when available
   const openLocationPicker = () => {
     const latitude =
-      review.latitude.trim() !== ""
-        ? Number(review.latitude)
-        : null;
+      review.latitude.trim() !== "" ? Number(review.latitude) : null;
 
     const longitude =
-      review.longitude.trim() !== ""
-        ? Number(review.longitude)
-        : null;
+      review.longitude.trim() !== "" ? Number(review.longitude) : null;
 
     if (
       latitude !== null &&
@@ -285,19 +274,14 @@ export default function MLUploadPage() {
       longitude >= -180 &&
       longitude <= 180
     ) {
-      setMapSelection({
-        lat: latitude,
-        lng: longitude,
-      });
+      setMapSelection({ lat: latitude, lng: longitude });
     } else {
-      // Default map center: Hyderabad
       setMapSelection(null);
     }
 
     setShowLocationPicker(true);
   };
 
-  // Get GPS position while the map picker is open
   const useCurrentLocation = () => {
     if (!navigator.geolocation) {
       toast.error("Geolocation is not supported by your browser.");
@@ -308,14 +292,12 @@ export default function MLUploadPage() {
 
     navigator.geolocation.getCurrentPosition(
       (position) => {
-        const nextLocation = {
+        setMapSelection({
           lat: position.coords.latitude,
           lng: position.coords.longitude,
-        };
+        });
 
-        setMapSelection(nextLocation);
         setLocating(false);
-
         toast.success("Your current location has been found.");
       },
       (geoError) => {
@@ -326,9 +308,7 @@ export default function MLUploadPage() {
             "Location permission denied. Please allow location access in your browser.",
           );
         } else if (geoError.code === geoError.TIMEOUT) {
-          toast.error(
-            "Location request timed out. Please try again.",
-          );
+          toast.error("Location request timed out. Please try again.");
         } else {
           toast.error("Unable to determine your current location.");
         }
@@ -341,7 +321,6 @@ export default function MLUploadPage() {
     );
   };
 
-  // Save selected map coordinates into the review form
   const confirmMapLocation = () => {
     if (!mapSelection) {
       toast.error("Please select a location on the map first.");
@@ -391,12 +370,15 @@ export default function MLUploadPage() {
       category: draft.category ?? "OTHER",
       severity: draft.severity ?? "MEDIUM",
       tags: Array.isArray(draft.tags) ? draft.tags.join(", ") : "",
-      areaName: draft.areaName ?? "",
-      latitude:
-        draft.latitude != null ? String(draft.latitude) : "",
-      longitude:
-        draft.longitude != null ? String(draft.longitude) : "",
-      locationText: draft.locationText ?? draft.areaName ?? "",
+
+      // The citizen must explicitly choose an area from the dropdown.
+      areaName: "",
+
+      latitude: draft.latitude != null ? String(draft.latitude) : "",
+      longitude: draft.longitude != null ? String(draft.longitude) : "",
+
+      // Additional location details remain editable by the citizen.
+      locationText: draft.locationText ?? "",
     });
 
     setPublishError(null);
@@ -497,7 +479,6 @@ export default function MLUploadPage() {
 
       while (true) {
         const { done, value } = await reader.read();
-
         if (done) break;
 
         buffer += decoder.decode(value, { stream: true });
@@ -512,10 +493,7 @@ export default function MLUploadPage() {
             const event: PipelineEvent = JSON.parse(line);
             processEvent(event);
           } catch (parseError) {
-            console.error(
-              "Failed to parse pipeline event:",
-              parseError,
-            );
+            console.error("Failed to parse pipeline event:", parseError);
           }
 
           if (streamFailed) break;
@@ -534,10 +512,7 @@ export default function MLUploadPage() {
           const event: PipelineEvent = JSON.parse(buffer);
           processEvent(event);
         } catch (parseError) {
-          console.error(
-            "Failed to parse final pipeline event:",
-            parseError,
-          );
+          console.error("Failed to parse final pipeline event:", parseError);
         }
       }
 
@@ -574,6 +549,13 @@ export default function MLUploadPage() {
       return;
     }
 
+    if (!TELANGANA_CONSTITUENCIES.includes(areaName)) {
+      setPublishError(
+        "Please select a valid area or constituency from the dropdown.",
+      );
+      return;
+    }
+
     if (title.length > 200) {
       setPublishError("Title must not exceed 200 characters.");
       return;
@@ -597,23 +579,17 @@ export default function MLUploadPage() {
     }
 
     const latitude =
-      review.latitude.trim() === ""
-        ? null
-        : Number(review.latitude);
+      review.latitude.trim() === "" ? null : Number(review.latitude);
 
     const longitude =
-      review.longitude.trim() === ""
-        ? null
-        : Number(review.longitude);
+      review.longitude.trim() === "" ? null : Number(review.longitude);
 
     if (
       (latitude === null) !== (longitude === null) ||
       (latitude !== null && !Number.isFinite(latitude)) ||
       (longitude !== null && !Number.isFinite(longitude)) ||
-      (latitude !== null &&
-        (latitude < -90 || latitude > 90)) ||
-      (longitude !== null &&
-        (longitude < -180 || longitude > 180))
+      (latitude !== null && (latitude < -90 || latitude > 90)) ||
+      (longitude !== null && (longitude < -180 || longitude > 180))
     ) {
       setPublishError(
         "Please enter valid latitude and longitude coordinates.",
@@ -671,7 +647,6 @@ export default function MLUploadPage() {
       }
 
       toast.success("Your report has been published!");
-
       router.push(`/reports/${reportId}`);
     } catch (err) {
       const message =
@@ -694,7 +669,6 @@ export default function MLUploadPage() {
       >
         <div className="text-center">
           <Loader2 className="mx-auto mb-4 h-12 w-12 animate-spin text-[var(--primary)]" />
-
           <p className="text-sm font-bold text-[var(--text-heading)]">
             {status === "loading"
               ? "Loading..."
@@ -713,7 +687,6 @@ export default function MLUploadPage() {
           <h1 className="text-3xl font-extrabold text-[var(--text-heading)] sm:text-4xl">
             Quick Report
           </h1>
-
           <p className="mt-2 text-sm text-[var(--text-muted)]">
             Snap a photo. Our AI will analyze the civic issue for you.
           </p>
@@ -743,7 +716,6 @@ export default function MLUploadPage() {
               <label className="inline-flex h-12 cursor-pointer items-center justify-center gap-2 rounded-xl bg-[var(--primary)] px-6 text-sm font-bold text-white shadow-lg transition-transform hover:scale-105">
                 <Camera size={18} />
                 Take Photo
-
                 <input
                   ref={fileInputRef}
                   type="file"
@@ -757,7 +729,6 @@ export default function MLUploadPage() {
               <label className="inline-flex h-12 cursor-pointer items-center justify-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-6 text-sm font-bold text-[var(--text-heading)] transition-colors hover:border-[var(--primary)] hover:text-[var(--primary)]">
                 <Upload size={18} />
                 Choose File
-
                 <input
                   type="file"
                   accept="image/*"
@@ -788,7 +759,6 @@ export default function MLUploadPage() {
                   <p className="text-sm font-bold text-[var(--text-heading)]">
                     {image?.name}
                   </p>
-
                   <p className="text-xs text-[var(--text-muted)]">
                     {((image?.size || 0) / 1024 / 1024).toFixed(2)} MB
                   </p>
@@ -811,7 +781,6 @@ export default function MLUploadPage() {
                 )}
               </div>
 
-              {/* Live Progress */}
               {uploading && steps.length > 0 && (
                 <div className="mb-4 space-y-2">
                   <div className="flex items-center justify-between text-sm">
@@ -844,14 +813,12 @@ export default function MLUploadPage() {
                                 className="animate-spin text-[var(--primary)]"
                               />
                             )}
-
                             {step.status === "done" && (
                               <CheckCircle2
                                 size={16}
                                 className="text-emerald-600"
                               />
                             )}
-
                             {step.status === "failed" && (
                               <XCircle
                                 size={16}
@@ -880,7 +847,6 @@ export default function MLUploadPage() {
                             >
                               {step.message}
                             </p>
-
                             {step.detail && (
                               <p className="mt-0.5 text-xs text-[var(--text-muted)]">
                                 {step.detail}
@@ -917,7 +883,6 @@ export default function MLUploadPage() {
                     size={16}
                     className="mt-0.5 shrink-0 text-[var(--primary)]"
                   />
-
                   <p className="text-xs text-[var(--text-muted)]">
                     Your image has been analyzed. Review the generated
                     information before publishing your report.
@@ -938,17 +903,14 @@ export default function MLUploadPage() {
             <div className="border-b border-[var(--primary)]/20 bg-[var(--primary-light)] px-6 py-4">
               <div className="flex items-start gap-3">
                 <CheckCircle2 className="mt-0.5 h-6 w-6 shrink-0 text-[var(--primary)]" />
-
                 <div>
                   <h3 className="font-bold text-[var(--text-heading)]">
                     AI Analysis Complete
                   </h3>
-
                   <p className="mt-1 text-xs text-[var(--text-muted)]">
                     Review and edit the generated information before
                     publishing your civic report.
                   </p>
-
                   {result.expiresAt && (
                     <p className="mt-2 text-xs font-semibold text-amber-700">
                       Draft expires:{" "}
@@ -965,7 +927,6 @@ export default function MLUploadPage() {
                 <label className="mb-2 block text-sm font-bold text-[var(--text-heading)]">
                   Report Title *
                 </label>
-
                 <input
                   type="text"
                   maxLength={200}
@@ -986,7 +947,6 @@ export default function MLUploadPage() {
                 <label className="mb-2 block text-sm font-bold text-[var(--text-heading)]">
                   Description *
                 </label>
-
                 <textarea
                   rows={5}
                   value={review.description}
@@ -1007,7 +967,6 @@ export default function MLUploadPage() {
                   <label className="mb-2 block text-sm font-bold text-[var(--text-heading)]">
                     Category *
                   </label>
-
                   <select
                     value={review.category}
                     onChange={(e) =>
@@ -1030,7 +989,6 @@ export default function MLUploadPage() {
                   <label className="mb-2 block text-sm font-bold text-[var(--text-heading)]">
                     Severity *
                   </label>
-
                   <select
                     value={review.severity}
                     onChange={(e) =>
@@ -1050,24 +1008,42 @@ export default function MLUploadPage() {
                 </div>
               </div>
 
-              {/* Area */}
+              {/* Area / Location Name Dropdown */}
               <div>
-                <label className="mb-2 block text-sm font-bold text-[var(--text-heading)]">
+                <label
+                  htmlFor="areaName"
+                  className="mb-2 block text-sm font-bold text-[var(--text-heading)]"
+                >
                   Area / Location Name *
                 </label>
 
-                <input
-                  type="text"
+                <select
+                  id="areaName"
                   value={review.areaName}
-                  onChange={(e) =>
+                  required
+                  onChange={(e) => {
                     setReview((prev) => ({
                       ...prev,
                       areaName: e.target.value,
-                    }))
-                  }
+                    }));
+                    setPublishError(null);
+                  }}
                   className="w-full rounded-xl border border-[var(--border)] bg-[var(--bg)] px-4 py-3 text-sm text-[var(--text-heading)] outline-none focus:border-[var(--primary)]"
-                  placeholder="Enter the affected area"
-                />
+                >
+                  <option value="">
+                    Select your area / constituency
+                  </option>
+
+                  {TELANGANA_CONSTITUENCIES.map((constituency) => (
+                    <option key={constituency} value={constituency}>
+                      {constituency}
+                    </option>
+                  ))}
+                </select>
+
+                <p className="mt-2 text-xs text-[var(--text-muted)]">
+                  Select the constituency where the civic issue is located.
+                </p>
               </div>
 
               {/* Additional Location Details */}
@@ -1075,7 +1051,6 @@ export default function MLUploadPage() {
                 <label className="mb-2 block text-sm font-bold text-[var(--text-heading)]">
                   Additional Location Details
                 </label>
-
                 <input
                   type="text"
                   value={review.locationText}
@@ -1097,7 +1072,6 @@ export default function MLUploadPage() {
                     <label className="mb-2 block text-sm font-bold text-[var(--text-heading)]">
                       Latitude
                     </label>
-
                     <input
                       type="number"
                       step="any"
@@ -1117,7 +1091,6 @@ export default function MLUploadPage() {
                     <label className="mb-2 block text-sm font-bold text-[var(--text-heading)]">
                       Longitude
                     </label>
-
                     <input
                       type="number"
                       step="any"
@@ -1134,7 +1107,6 @@ export default function MLUploadPage() {
                   </div>
                 </div>
 
-                {/* Choose on Map Button */}
                 <div className="mt-4">
                   <button
                     type="button"
@@ -1144,7 +1116,6 @@ export default function MLUploadPage() {
                     <MapPin size={18} />
                     Choose Location on Map
                   </button>
-
                   <p className="mt-2 text-xs text-[var(--text-muted)]">
                     Select the exact location of the civic issue on
                     OpenStreetMap. You can click the map or drag the marker.
@@ -1157,7 +1128,6 @@ export default function MLUploadPage() {
                 <label className="mb-2 block text-sm font-bold text-[var(--text-heading)]">
                   Tags
                 </label>
-
                 <input
                   type="text"
                   value={review.tags}
@@ -1170,7 +1140,6 @@ export default function MLUploadPage() {
                   className="w-full rounded-xl border border-[var(--border)] bg-[var(--bg)] px-4 py-3 text-sm text-[var(--text-heading)] outline-none focus:border-[var(--primary)]"
                   placeholder="pothole, road, safety (comma separated)"
                 />
-
                 <p className="mt-1 text-xs text-[var(--text-muted)]">
                   Separate multiple tags with commas.
                 </p>
@@ -1179,15 +1148,10 @@ export default function MLUploadPage() {
               {/* Read-only AI Metadata */}
               <div className="rounded-xl border border-[var(--border)] bg-[var(--bg)] p-4">
                 <div className="mb-3 flex items-center gap-2">
-                  <Sparkles
-                    size={16}
-                    className="text-[var(--primary)]"
-                  />
-
+                  <Sparkles size={16} className="text-[var(--primary)]" />
                   <h4 className="text-sm font-bold text-[var(--text-heading)]">
                     AI Analysis Metadata
                   </h4>
-
                   <span className="ml-auto rounded-full bg-[var(--primary-light)] px-2 py-1 text-[10px] font-bold text-[var(--primary)]">
                     READ ONLY
                   </span>
@@ -1199,7 +1163,6 @@ export default function MLUploadPage() {
                       <span className="text-xs text-[var(--text-muted)]">
                         AI Confidence
                       </span>
-
                       <span className="text-xs font-bold text-[var(--text-heading)]">
                         {typeof result.draft.aiConfidence === "number"
                           ? `${(
@@ -1232,7 +1195,6 @@ export default function MLUploadPage() {
                       <p className="text-[var(--text-muted)]">
                         Category Source
                       </p>
-
                       <p className="mt-1 font-semibold text-[var(--text-heading)]">
                         {result.draft.categorySource || "Unavailable"}
                       </p>
@@ -1242,7 +1204,6 @@ export default function MLUploadPage() {
                       <p className="text-[var(--text-muted)]">
                         Needs Review
                       </p>
-
                       <p className="mt-1 font-semibold text-[var(--text-heading)]">
                         {result.draft.needsReview ? "Yes" : "No"}
                       </p>
@@ -1252,7 +1213,6 @@ export default function MLUploadPage() {
                       <p className="text-[var(--text-muted)]">
                         Location Source
                       </p>
-
                       <p className="mt-1 font-semibold text-[var(--text-heading)]">
                         {result.draft.locationSource || "Unavailable"}
                       </p>
@@ -1262,10 +1222,8 @@ export default function MLUploadPage() {
                       <p className="text-[var(--text-muted)]">
                         Location Accuracy
                       </p>
-
                       <p className="mt-1 font-semibold text-[var(--text-heading)]">
-                        {typeof result.draft.locationAccuracyM ===
-                        "number"
+                        {typeof result.draft.locationAccuracyM === "number"
                           ? `${result.draft.locationAccuracyM.toFixed(1)} m`
                           : "Unavailable"}
                       </p>
@@ -1278,7 +1236,6 @@ export default function MLUploadPage() {
                         <p className="mb-2 text-xs font-semibold text-[var(--text-muted)]">
                           Detected Objects
                         </p>
-
                         <div className="flex flex-wrap gap-2">
                           {result.draft.detections.map(
                             (detection: any, index: number) => (
@@ -1311,7 +1268,6 @@ export default function MLUploadPage() {
                     className="flex w-full items-center justify-between text-xs font-semibold uppercase text-[var(--text-muted)] hover:text-[var(--text-heading)]"
                   >
                     Pipeline Details
-
                     {showDetails ? (
                       <ChevronUp size={14} />
                     ) : (
@@ -1335,7 +1291,6 @@ export default function MLUploadPage() {
                             <span className="text-[var(--text-muted)]">
                               {step.message}
                             </span>
-
                             {step.ms !== undefined && (
                               <span className="font-mono text-[var(--text-muted)]">
                                 {step.ms}ms
@@ -1348,7 +1303,6 @@ export default function MLUploadPage() {
                           <span className="text-[var(--text-heading)]">
                             Total analysis time
                           </span>
-
                           <span className="font-mono text-[var(--text-heading)]">
                             {formatTime(elapsedTime)}s
                           </span>
@@ -1407,14 +1361,12 @@ export default function MLUploadPage() {
             <div className="border-b border-red-500/20 bg-red-500/10 px-6 py-4">
               <div className="flex items-center gap-3">
                 <XCircle className="h-6 w-6 text-red-600" />
-
                 <div>
                   <h3 className="font-bold text-red-900">
                     {errorType === "rejection"
                       ? "Image rejected"
                       : "Something went wrong, please try again"}
                   </h3>
-
                   <p className="text-xs text-red-700">
                     {errorType === "rejection"
                       ? "Please upload a valid civic issue photo from within GHMC."
@@ -1428,7 +1380,6 @@ export default function MLUploadPage() {
               <p className="text-sm text-[var(--text-heading)]">
                 {error}
               </p>
-
               <button
                 onClick={() => {
                   setImage(null);
@@ -1472,13 +1423,11 @@ export default function MLUploadPage() {
               aria-labelledby="location-picker-title"
               className="flex max-h-[95vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl bg-[var(--surface)] shadow-2xl"
             >
-              {/* Modal Header */}
               <div className="flex items-center justify-between gap-3 border-b border-[var(--border)] px-4 py-4 sm:px-6">
                 <div className="flex items-center gap-3">
                   <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--primary-light)] text-[var(--primary)]">
                     <MapPin size={21} />
                   </div>
-
                   <div>
                     <h2
                       id="location-picker-title"
@@ -1486,7 +1435,6 @@ export default function MLUploadPage() {
                     >
                       Choose Issue Location
                     </h2>
-
                     <p className="text-xs text-[var(--text-muted)]">
                       Click on the map or move the marker to the exact spot.
                     </p>
@@ -1503,13 +1451,11 @@ export default function MLUploadPage() {
                 </button>
               </div>
 
-              {/* Map Controls */}
               <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border)] bg-[var(--bg)] px-4 py-3 sm:px-6">
                 <p className="text-xs text-[var(--text-muted)]">
                   Select the actual location of the problem, not necessarily
                   your current location.
                 </p>
-
                 <button
                   type="button"
                   onClick={useCurrentLocation}
@@ -1525,7 +1471,6 @@ export default function MLUploadPage() {
                 </button>
               </div>
 
-              {/* Map */}
               <div className="relative h-[45vh] min-h-[300px] w-full sm:h-[55vh]">
                 <ClientMap
                   marker={mapSelection}
@@ -1533,7 +1478,6 @@ export default function MLUploadPage() {
                 />
               </div>
 
-              {/* Selected Coordinates */}
               <div className="border-t border-[var(--border)] bg-[var(--bg)] px-4 py-4 sm:px-6">
                 {mapSelection ? (
                   <div className="mb-4 grid grid-cols-2 gap-3">
@@ -1541,17 +1485,14 @@ export default function MLUploadPage() {
                       <p className="text-[10px] font-semibold uppercase tracking-wide text-[var(--text-muted)]">
                         Selected Latitude
                       </p>
-
                       <p className="mt-1 break-all font-mono text-sm font-bold text-[var(--text-heading)]">
                         {mapSelection.lat.toFixed(7)}
                       </p>
                     </div>
-
                     <div className="rounded-lg border border-[var(--border)] bg-[var(--surface)] p-3">
                       <p className="text-[10px] font-semibold uppercase tracking-wide text-[var(--text-muted)]">
                         Selected Longitude
                       </p>
-
                       <p className="mt-1 break-all font-mono text-sm font-bold text-[var(--text-heading)]">
                         {mapSelection.lng.toFixed(7)}
                       </p>
@@ -1572,7 +1513,6 @@ export default function MLUploadPage() {
                   >
                     Cancel
                   </button>
-
                   <button
                     type="button"
                     onClick={confirmMapLocation}

@@ -1,4 +1,3 @@
-
 import { NextRequest, NextResponse } from "next/server";
 import {
   Prisma,
@@ -12,6 +11,7 @@ import { assignReport } from "@/server/routing/assignReport";
 import { validateLocation } from "@/server/ml/location";
 import { findMlaRecordByConstituency } from "@/server/stats/mlaStats";
 import { notifyOnReportCreatedAsync } from "@/server/notifications/notifyOnReportCreated";
+import { isValidTelanganaConstituency } from "@/lib/locations/constituencies";
 
 type DraftPayload = {
   reportData: {
@@ -122,7 +122,10 @@ export async function POST(req: NextRequest) {
         data: { status: "EXPIRED" },
       });
 
-      return errorResponse("This draft has expired. Please upload again.", 410);
+      return errorResponse(
+        "This draft has expired. Please upload again.",
+        410,
+      );
     }
 
     const payload = draft.payload as unknown as DraftPayload;
@@ -161,14 +164,25 @@ export async function POST(req: NextRequest) {
         : "";
 
     if (!title || title.length > 200) {
-  return errorResponse("Title is required and must be under 200 characters", 400);
-    }
-    if (!description || description.length > 5000) {
-      return errorResponse("Description is required and must be under 5000 characters", 400);
+      return errorResponse(
+        "Title is required and must be under 200 characters",
+        400,
+      );
     }
 
-    if (!areaName || areaName.length > 200) {
-      return errorResponse("A valid area name is required", 400);
+    if (!description || description.length > 5000) {
+      return errorResponse(
+        "Description is required and must be under 5000 characters",
+        400,
+      );
+    }
+
+    // The area must exactly match an entry in the shared JSON allowlist.
+    if (!isValidTelanganaConstituency(areaName)) {
+      return errorResponse(
+        "Please select a valid Telangana constituency.",
+        400,
+      );
     }
 
     if (!CATEGORY_VALUES.includes(category as ReportCategory)) {
@@ -189,13 +203,15 @@ export async function POST(req: NextRequest) {
           (tag) =>
             typeof tag === "string" &&
             tag.trim().length > 0 &&
-            tag.trim().length <= 40
+            tag.trim().length <= 40,
         )
       ) {
         return errorResponse("Invalid tags", 400);
       }
 
-      tags = [...new Set(body.tags.map((tag: string) => tag.trim()))];
+      tags = [
+        ...new Set(body.tags.map((tag: string) => tag.trim())),
+      ];
     }
 
     // 5. Validate edited coordinates
@@ -214,7 +230,10 @@ export async function POST(req: NextRequest) {
           : Number(body.longitude);
 
     if ((latitude === null) !== (longitude === null)) {
-      return errorResponse("Both latitude and longitude are required together", 400);
+      return errorResponse(
+        "Both latitude and longitude are required together",
+        400,
+      );
     }
 
     if (
@@ -235,14 +254,18 @@ export async function POST(req: NextRequest) {
       validatedLocation = validateLocation(
         latitude,
         longitude,
-        coordinatesChanged ? "MANUAL" : payload.locationSource ?? "GPS",
-        coordinatesChanged ? undefined : payload.accuracyMeters ?? undefined
+        coordinatesChanged
+          ? "MANUAL"
+          : payload.locationSource ?? "GPS",
+        coordinatesChanged
+          ? undefined
+          : payload.accuracyMeters ?? undefined,
       );
 
       if (!validatedLocation.isValid) {
         return errorResponse(
           "The selected coordinates are outside the supported GHMC area. Please choose a valid location.",
-          400
+          400,
         );
       }
     }
@@ -299,8 +322,8 @@ export async function POST(req: NextRequest) {
     const actorName = session.user.name?.trim() || "Citizen";
 
     // 7. Atomically claim the draft and publish
-    const result = await prisma.$transaction(async (tx) => {
-      // Conditional update prevents simultaneous/double publishing.
+    const result = await prisma.$transaction(
+  async (tx) => {
       const claimed = await tx.mlReportDraft.updateMany({
         where: {
           id: draft.id,
@@ -420,7 +443,12 @@ export async function POST(req: NextRequest) {
       });
 
       return report;
-    });
+  },
+  {
+    maxWait: 10000,
+    timeout: 20000,
+  },
+);
 
     // 8. Notify only after the transaction commits.
     await notifyOnReportCreatedAsync({
@@ -438,14 +466,14 @@ export async function POST(req: NextRequest) {
         reportId: result.id,
         report: result,
       },
-      { status: 201 }
+      { status: 201 },
     );
   } catch (error) {
     if (error instanceof Error) {
       if (error.message === "DRAFT_ALREADY_CLAIMED") {
         return errorResponse(
           "This draft has already been published or expired",
-          409
+          409,
         );
       }
 
@@ -453,7 +481,7 @@ export async function POST(req: NextRequest) {
         console.error("[ML Publish] Pipeline run not found");
         return errorResponse(
           "Unable to publish this draft. Please contact support.",
-          409
+          409,
         );
       }
     }
